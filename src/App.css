@@ -1,0 +1,402 @@
+:root {
+  --text-color: #1a1c20;
+  --accent: #2a6b4f;
+  --accent-warm: #c4653a;
+  --linkedin: #0077b5;
+  --github: #24292e;
+  --background-color: #f1ece4;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Outfit", sans-serif;
+  background-color: var(--background-color);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+/* Flexbox NavBar */
+.navbar {
+  background-color: var(--background-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  padding-top: 50px;
+  height: 100px;
+}
+
+/* Brand name styling */
+.navbar .brand {
+  font-size: 30px;
+  color: #1b160e;
+  font-weight: 500;
+  margin-left: 20px;
+}
+.navbar .brand:hover {
+  color: var(--accent);
+}
+
+/* Navigation links styling */
+.navbar .nav-links a {
+  margin-right: 50px;
+  font-size: 30px;
+  color: #1b160e;
+}
+
+/* Hover effect */
+.navbar .nav-links a:hover {
+  color: var(--accent);
+}
+
+/* hero section */
+.hero-section {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 50px;
+  margin: 50px 0;
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 350px;
+}
+
+.hero-section .text {
+  flex: 5;
+}
+.hero-section .text h2 {
+  font-size: 100px;
+}
+.hero-section .text p {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.hero-section .socials {
+  display: flex;
+  margin-top: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  font-family: "Outfit", sans-serif;
+}
+
+.btn i {
+  font-size: 18px;
+}
+
+.btn-linkedin {
+  background-color: var(--linkedin);
+  color: #fff;
+}
+
+.btn-github {
+  background-color: var(--github);
+  color: #fff;
+}
+
+.btn-contact {
+  background-color: var(--accent-warm);
+  color: #fff;
+}
+
+.hero-section .headshot {
+  flex: 2;
+  display: flex;
+  justify-content: right;
+}
+.hero-section .headshot img {
+  vertical-align: middle;
+  width: 428px;
+  height: 500px;
+  border-radius: 50%;
+}
+
+/* about section */
+.about-section {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 50px;
+  margin: 50px 0;
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 500px;
+}
+.about-section .text {
+  flex: 5;
+}
+
+.about-section .text h1 {
+  font-size: 100px;
+  font-weight: 500px;
+}
+
+.work-section {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 50px;
+  margin: 50px 0;
+  align-items: center;
+  gap: 40px;
+  margin-bottom: 500px;
+}
+
+.work-section .text {
+  flex: 5;
+}
+
+.work-section .text h1 {
+  font-size: 100px;
+  font-weight: 500px;
+}
+
+/* projects section */
+.projects-section {
+  padding: 0 50px;
+  margin: 50px 0;
+  margin-bottom: 500px;
+}
+
+.projects-section .text {
+  margin-bottom: 40px;
+}
+
+.projects-section .text h1 {
+  font-size: 100px;
+  font-weight: 500;
+}
+
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+.project-card {
+  background-color: #e8e2d8;
+  border-top: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.project-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.project-card-header h3 {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.project-card-header a {
+  font-size: 22px;
+  color: var(--text-color);
+  transition: color 0.2s ease;
+}
+
+.project-card-header a:hover {
+  color: var(--accent);
+}
+
+.project-card p {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.5;
+}
+
+.tech-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.tag {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background-color: var(--background-color);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+/* films section */
+.films-section {
+  padding: 0 50px;
+  margin: 50px 0;
+  margin-bottom: 500px;
+}
+
+.films-section .text {
+  margin-bottom: 40px;
+}
+
+.films-section .text h1 {
+  font-size: 100px;
+  font-weight: 500;
+}
+
+.films-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.film-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 0;
+  border-bottom: 1px solid #d4cec4;
+  text-decoration: none;
+  transition: padding-left 0.2s ease, background-color 0.2s ease;
+}
+
+.film-card:first-child {
+  border-top: 1px solid #d4cec4;
+}
+
+.film-card:hover {
+  padding-left: 16px;
+  background-color: #e8e2d8;
+}
+
+.film-info h3 {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.film-role {
+  font-size: 15px;
+  color: #777;
+  margin-top: 2px;
+  display: block;
+}
+
+.film-year {
+  font-size: 18px;
+  font-weight: 500;
+  color: #999;
+}
+
+@media (max-width: 900px) {
+  .projects-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  /* hide nav on mobile */
+  .navbar {
+    display: none;
+  }
+
+  /* hero stacks vertically, image first */
+  .hero-section {
+    flex-direction: column-reverse;
+    padding: 0 20px;
+    margin: 30px 0;
+    margin-bottom: 80px;
+    gap: 24px;
+  }
+
+  .hero-section .text h2 {
+    font-size: 36px;
+  }
+
+  .hero-section .text p {
+    font-size: 16px;
+  }
+
+  .hero-section .socials {
+    gap: 10px;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    font-size: 14px;
+  }
+
+  .btn i {
+    font-size: 16px;
+  }
+
+  .hero-section .headshot img {
+    width: 200px;
+    height: 233px;
+  }
+
+  /* scale down all section headings + spacing */
+  .about-section,
+  .work-section,
+  .projects-section,
+  .films-section {
+    padding: 0 20px;
+    margin: 30px 0;
+    margin-bottom: 80px;
+  }
+
+  .about-section .text h1,
+  .work-section .text h1,
+  .projects-section .text h1,
+  .films-section .text h1 {
+    font-size: 36px;
+  }
+
+  /* single column project cards */
+  .projects-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .project-card {
+    padding: 20px 16px;
+  }
+
+  /* tighter film rows */
+  .film-info h3 {
+    font-size: 18px;
+  }
+
+  .film-role {
+    font-size: 13px;
+  }
+
+  .film-year {
+    font-size: 15px;
+  }
+}
