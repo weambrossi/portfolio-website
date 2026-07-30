@@ -4,7 +4,7 @@ const sections = [
   { id: 'hero', label: null },
   { id: 'experience', label: 'Experience' },
   { id: 'projects', label: 'Projects' },
-  { id: 'mentorships', label: 'Mentorships' },
+  { id: 'leadership', label: 'Leadership' },
   { id: 'studio', label: 'Studio' },
   { id: 'contact', label: 'Contact' },
 ]
@@ -95,6 +95,113 @@ const experience = [
   },
 ]
 
+// Leadership & mentorship history — same shape as experience, grouped by year.
+// Ids are prefixed `l` so anchors don't collide with the experience rail.
+const leadership = [
+  {
+    id: 'l2026',
+    year: '2026',
+    entries: [
+      {
+        org: 'Trinity College — Great Conversations Seminar',
+        meta: 'First-Year Seminar Mentor · Hartford, CT · Fall 2026',
+        bullets: [
+          'Mentoring incoming students through the Great Conversations first-year seminar, supporting their academic transition and discussion-based coursework.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'l2025',
+    year: '2025',
+    entries: [
+      {
+        org: 'Trinity F1RST Pre-Orientation Program',
+        meta: 'F1RST-GEN Mentor · Hartford, CT · Aug 2025 – May 2027',
+        bullets: [
+          'Supported a personal pod of 4 first-year students through 1-on-1 mentorship, offering guidance on navigating Trinity as a first-generation college student and sharing insights on academic and social transition.',
+          'Contributed to panel discussions for a cohort of 50 incoming students, speaking to the first-gen experience, and collaborated with a team of 14 mentors to coordinate and execute programming that built community and eased the transition to college.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'l2023',
+    year: '2023',
+    entries: [
+      {
+        org: 'Prep for Prep',
+        meta: 'Summer Advisor / Teaching Assistant · New York, NY · Jun – Aug 2023',
+        bullets: [
+          'Delivered targeted instruction in Physics 1, using interactive and differentiated teaching strategies to support the comprehension of 2D kinematics for a cohort of 33 middle school students.',
+          'Mentored 76 rising 7th and 8th graders, providing academic guidance and personalized strategies to help them navigate the transition to competitive boarding schools, with a focus on time management, goal-setting, and self-advocacy.',
+        ],
+      },
+    ],
+  },
+]
+
+// Ongoing campus roles — rendered as a plain list, not bullet points.
+const organizations = [
+  { org: 'Trinity College Entrepreneurship Club', role: 'VP of Public Relations' },
+  { org: 'Men of Color Alliance', role: 'Community Outreach Chair' },
+  { org: 'Trinity College Chapel Singers', role: 'Secretary' },
+  { org: 'Trinity College Accidentals', role: 'Business Manager' },
+]
+
+// Studio — films & experiments. No case studies; each cell links out to YouTube.
+// `ratio` shapes the placeholder until real stills / YouTube covers land.
+const studio = [
+  {
+    id: 'squirrel',
+    title: 'Squirrel Documentary',
+    season: 'Spring',
+    year: '2026',
+    ratio: '16 / 9',
+    url: 'https://www.youtube.com/',
+  },
+  {
+    id: 'night-drive',
+    title: 'Night Drive',
+    season: 'Fall',
+    year: '2025',
+    ratio: '3 / 4',
+    url: 'https://www.youtube.com/',
+  },
+  {
+    id: 'blue-hour',
+    title: 'Blue Hour',
+    season: 'Summer',
+    year: '2025',
+    ratio: '4 / 3',
+    url: 'https://www.youtube.com/',
+  },
+  {
+    id: 'static',
+    title: 'Static',
+    season: 'Winter',
+    year: '2024',
+    ratio: '1 / 1',
+    url: 'https://www.youtube.com/',
+  },
+  {
+    id: 'rehearsal',
+    title: 'Rehearsal',
+    season: 'Spring',
+    year: '2024',
+    ratio: '16 / 10',
+    url: 'https://www.youtube.com/',
+  },
+  {
+    id: 'hallway',
+    title: 'Hallway',
+    season: 'Fall',
+    year: '2023',
+    ratio: '2 / 3',
+    url: 'https://www.youtube.com/',
+  },
+]
+
 // Masonry index of shipped work. Each card links through to a case study at
 // #/projects/<slug>. `ratio` shapes the placeholder until real screenshots land.
 // Cards grouped in the same inner array stay stacked together in one column.
@@ -123,6 +230,7 @@ function Home() {
   const [index, setIndex] = useState(0)
   const [activeYear, setActiveYear] = useState(experience[0].id)
   const [activeProjYear, setActiveProjYear] = useState(projYears[0].id)
+  const [activeLeadYear, setActiveLeadYear] = useState(leadership[0].id)
   const [projCols, setProjCols] = useState(getProjCols)
   const indexRef = useRef(0)
   const animatingRef = useRef(false)
@@ -395,10 +503,103 @@ function Home() {
             </div>
           </section>
 
+          {/* LEADERSHIP — same rail + internally scrolling cards as experience */}
+          <section className="section leadership" id="leadership">
+            <div
+              className="section-scroll"
+              ref={(el) => (scrollRefs.current[3] = el)}
+              onScroll={makeScrollSpy(leadership, setActiveLeadYear)}
+            >
+              <div className="exp-layout">
+                <aside className="exp-rail">
+                  <div className="exp-rail-inner">
+                    <h2 className="exp-rail-header">leadership</h2>
+                    <nav className="exp-years">
+                      {leadership.map((group) => (
+                        <a
+                          key={group.id}
+                          href={`#${group.id}`}
+                          className={activeLeadYear === group.id ? 'active' : ''}
+                          onClick={(e) => jumpToYear(e, group.id, setActiveLeadYear)}
+                        >
+                          {group.year}
+                        </a>
+                      ))}
+                    </nav>
+                  </div>
+                </aside>
+
+                <div className="exp-content">
+                  {leadership.map((group) => (
+                    <div className="exp-year-group" id={group.id} key={group.id}>
+                      {group.entries.map((card, i) => (
+                        <article className="exp-card" key={i}>
+                          <h3 className="exp-card-title">{card.org}</h3>
+                          <p className="exp-card-meta">{card.meta}</p>
+                          <ul className="exp-card-bullets">
+                            {card.bullets.map((b, bi) => (
+                              <li key={bi}>{b}</li>
+                            ))}
+                          </ul>
+                        </article>
+                      ))}
+                    </div>
+                  ))}
+
+                  {/* Ongoing campus roles — plain list, not bullets */}
+                  <div className="exp-year-group">
+                    <article className="exp-card">
+                      <h3 className="exp-card-title">Organizations</h3>
+                      <ul className="exp-card-roles">
+                        {organizations.map((o) => (
+                          <li key={o.org}>
+                            <span className="role-org">{o.org}</span>
+                            <span className="role-title">, {o.role}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* STUDIO — full-bleed masonry, no rail; cells link out to YouTube */}
+          <section className="section studio" id="studio">
+            <div
+              className="section-scroll"
+              ref={(el) => (scrollRefs.current[4] = el)}
+            >
+              <div className="studio-layout">
+                <div className="studio-masonry">
+                  {studio.map((item) => (
+                    <a
+                      className="studio-card"
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      key={item.id}
+                    >
+                      <div
+                        className="studio-thumb"
+                        style={{ aspectRatio: item.ratio }}
+                      />
+                      <p className="studio-caption">
+                        <span className="studio-title">{item.title}</span>
+                        <span className="studio-date">{`, ${item.season} ${item.year}`}</span>
+                      </p>
+                    </a>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </section>
+
           {/* PLACEHOLDER SECTIONS */}
-          {sections.slice(3).map((s, i) => (
+          {sections.slice(5).map((s, i) => (
             <section className="section placeholder" id={s.id} key={s.id}>
-              <span className="section-index">{String(i + 3).padStart(2, '0')}</span>
+              <span className="section-index">{String(i + 5).padStart(2, '0')}</span>
               <h2 className="section-label">{s.label}</h2>
             </section>
           ))}

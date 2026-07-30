@@ -251,6 +251,30 @@ body {
   color: var(--gray);
 }
 
+/* Organizations — a quiet list (no bullet markers): org in ink, role in gray */
+.exp-card-roles {
+  list-style: none;
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.exp-card-roles li {
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 1.1vw, 1.05rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.exp-card-roles .role-org {
+  color: var(--ink);
+}
+
+.exp-card-roles .role-title {
+  color: var(--gray);
+}
+
 @media (max-width: 720px) {
   .exp-layout {
     grid-template-columns: 1fr;
@@ -322,6 +346,90 @@ body {
   font-size: clamp(0.85rem, 1vw, 0.95rem);
   color: var(--gray);
   margin-top: 0.25rem;
+}
+
+/* ==========================================================================
+   Studio — full-bleed masonry, no rail; cells link out to YouTube
+   See docs/design-spec-studio.md
+   ========================================================================== */
+.studio-layout {
+  width: 100%;
+  padding: clamp(5rem, 9vh, 7rem) clamp(1.5rem, 2.5vw, 2.5rem) clamp(4rem, 8vh, 6rem);
+}
+
+.studio-masonry {
+  columns: 2;
+  column-gap: clamp(2.5rem, 4vw, 4rem);
+}
+
+.studio-card {
+  display: inline-block;
+  width: 100%;
+  break-inside: avoid;
+  margin-bottom: clamp(2.5rem, 4vw, 4rem);
+  text-decoration: none;
+  color: inherit;
+}
+
+.studio-thumb {
+  position: relative;
+  width: 100%;
+  background: #ededee;
+  overflow: hidden;
+  transition: filter 0.25s ease;
+}
+
+/* Play triangle — hidden at rest, fades in on hover */
+.studio-thumb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 12px 0 12px 20px;
+  border-color: transparent transparent transparent #fff;
+  transform: translate(-40%, -50%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+
+.studio-card:hover .studio-thumb {
+  filter: brightness(0.88);
+}
+
+.studio-card:hover .studio-thumb::after {
+  opacity: 1;
+}
+
+.studio-caption {
+  font-family: var(--font-serif);
+  font-size: clamp(0.88rem, 1vw, 0.95rem);
+  line-height: 1.4;
+  margin-top: 0.85rem;
+}
+
+.studio-title {
+  color: var(--ink);
+}
+
+.studio-date {
+  color: var(--gray);
+}
+
+@media (min-width: 1400px) {
+  .studio-masonry {
+    columns: 3;
+  }
+}
+
+@media (max-width: 720px) {
+  .studio-masonry {
+    columns: 1;
+  }
 }
 
 /* ==========================================================================
