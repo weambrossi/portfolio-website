@@ -317,6 +317,17 @@ body {
   transition: opacity 0.25s ease;
 }
 
+.proj-cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.proj-cover img {
+  display: block;
+  height: auto;
+}
+
 .proj-card:hover .proj-image {
   opacity: 0.82;
 }
@@ -504,6 +515,82 @@ body {
 .cs-block-body {
   min-height: 1.5rem;
   margin-top: 0.85rem;
+  font-family: var(--font-serif);
+  font-size: clamp(1.02rem, 1.2vw, 1.12rem);
+  line-height: 1.65;
+  color: var(--ink);
+}
+
+.cs-block-body p + p {
+  margin-top: 1em;
+}
+
+/* Lede — the one-paragraph summary under the meta line */
+.cs-lede {
+  font-family: var(--font-serif);
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+  line-height: 1.55;
+  color: var(--ink);
+  margin-top: clamp(1.5rem, 3vh, 2.25rem);
+}
+
+/* Screenshot rows — phone shots side by side, native aspect ratio */
+.cs-figure {
+  margin-top: clamp(2.5rem, 5vh, 3.75rem);
+}
+
+.cs-hero {
+  margin-top: clamp(2.5rem, 6vh, 4rem);
+}
+
+.cs-figure-row {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  max-width: calc(var(--cols) * 260px);
+  margin: 0 auto;
+}
+
+.cs-figure-row img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: clamp(10px, 1.6vw, 18px);
+  border: 1px solid rgba(26, 26, 26, 0.08);
+}
+
+.cs-figure-wide .cs-figure-row {
+  max-width: none;
+}
+
+.cs-figure-wide .cs-figure-row img {
+  border-radius: 6px;
+}
+
+.cs-caption {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  color: var(--gray);
+  text-align: center;
+  margin-top: 0.9rem;
+}
+
+.cs-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.cs-links a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.cs-links a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 0.5px;
 }
 
 /* Footer nav — prev · back · next */
@@ -533,6 +620,10 @@ body {
 
 .cs-footer-back {
   text-align: center;
+}
+
+.cs-footer-next {
+  text-align: right;
 }
 
 /* Tagline row — caption on the left, contact links pushed to the right edge
