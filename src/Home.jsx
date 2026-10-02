@@ -143,7 +143,6 @@ const leadership = [
 
 // Ongoing campus roles — rendered as a plain list, not bullet points.
 const organizations = [
-  { org: 'Trinity College Entrepreneurship Club', role: 'VP of Public Relations' },
   { org: 'Men of Color Alliance', role: 'Community Outreach Chair' },
   { org: 'Trinity College Chapel Singers', role: 'Secretary' },
   { org: 'Trinity College Accidentals', role: 'Business Manager' },
@@ -157,6 +156,7 @@ const studio = [
     id: 'the-territory',
     title: 'The Territory',
     date: 'April 2026',
+    thumb: '/studio/the-territory.jpg',
     url: 'https://youtu.be/9IZmrQc8bKo',
   },
   {
