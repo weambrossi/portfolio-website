@@ -15,7 +15,9 @@ function App() {
 
   const caseStudyMatch = hash.match(/^#\/projects\/([^/]+)$/)
   if (caseStudyMatch) {
-    return <CaseStudy slug={decodeURIComponent(caseStudyMatch[1])} />
+    const slug = decodeURIComponent(caseStudyMatch[1])
+    // Keyed so prev/next mounts a fresh page scrolled to the top.
+    return <CaseStudy key={slug} slug={slug} />
   }
 
   return <Home />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { projectGroups, projectsOrdered } from './projects.js'
 
 const sections = [
   { id: 'hero', label: null },
@@ -194,21 +195,7 @@ const getStudioCols = () => {
 const distributeRows = (items, cols) =>
   Array.from({ length: cols }, (_, c) => items.filter((_, i) => i % cols === c))
 
-// Masonry index of shipped work. Each card links through to a case study at
-// #/projects/<slug>. `ratio` shapes the placeholder until real screenshots land.
-// Cards grouped in the same inner array stay stacked together in one column.
-const projectGroups = [
-  [{ slug: 'traypal', title: 'TrayPal', type: 'Full-Stack', year: '2025', ratio: '4 / 3' }],
-  [{ slug: 'pagemind', title: 'PageMind', type: 'AI · Full-Stack', year: '2025', ratio: '3 / 4' }],
-  [
-    { slug: 'project-atlas', title: 'Project Atlas', type: 'Web', year: '2025', ratio: '1 / 1' },
-    { slug: 'shellycli', title: 'ShellyCLI', type: 'CLI Tool', year: '2024', ratio: '16 / 9' },
-  ],
-  [{ slug: 'project-ember', title: 'Project Ember', type: 'Web', year: '2023', ratio: '3 / 2' }],
-]
-
 // Rail years + per-year anchor slugs, derived from reading order.
-const projectsOrdered = projectGroups.flat()
 const projYears = []
 const yearFirstSlug = {}
 for (const item of projectsOrdered) {
@@ -268,6 +255,13 @@ function Home() {
       vp.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onScroll)
     }
+  }, [])
+
+  // Arriving with a section hash (e.g. #projects from a case study's back
+  // link) jumps straight to that section instead of the hero.
+  useEffect(() => {
+    const id = window.location.hash.slice(1)
+    if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' })
   }, [])
 
   useEffect(() => {
@@ -407,10 +401,23 @@ function Home() {
                           href={`#/projects/${p.slug}`}
                           key={p.slug}
                         >
-                          <div
-                            className="proj-image"
-                            style={{ aspectRatio: p.ratio }}
-                          />
+                          {p.cover ? (
+                            <div
+                              className="proj-image proj-cover"
+                              style={{ aspectRatio: p.ratio, background: p.cover.bg }}
+                            >
+                              <img
+                                src={p.cover.logo}
+                                alt={`${p.title} logo`}
+                                style={{ width: p.cover.width }}
+                              />
+                            </div>
+                          ) : (
+                            <div
+                              className="proj-image"
+                              style={{ aspectRatio: p.ratio }}
+                            />
+                          )}
                           <h3 className="proj-title">{p.title}</h3>
                           <p className="proj-meta">
                             {p.type}

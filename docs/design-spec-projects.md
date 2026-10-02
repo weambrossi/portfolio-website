@@ -71,7 +71,7 @@ The detail page carries its own lightweight nav — distinct from the homepage's
 
 ### Projects vs. Studio
 
-- **Projects** = this masonry index → case-study pattern. Real, shipped work (TrayPal, PageMind). Each has a detail page. Structured enough to be credible, sparse enough to stay elegant.
+- **Projects** = this masonry index → case-study pattern. Real, shipped work (TrayPal, Wright). Each has a detail page. Structured enough to be credible, sparse enough to stay elegant.
 - **Studio** = the genuinely *unstructured* stuff. Experiments, visual play, generative pieces, the squirrel documentary, one-offs that don't warrant a case study. Caption-optional, vibe-driven, no click-through. This is where "less structured" belongs — Studio is the release valve so Projects can stay disciplined.
 
 Don't make one page do both jobs.
