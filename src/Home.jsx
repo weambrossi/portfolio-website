@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 const sections = [
   { id: 'hero', label: null },
@@ -149,58 +149,50 @@ const organizations = [
   { org: 'Trinity College Accidentals', role: 'Business Manager' },
 ]
 
-// Studio — films & experiments. No case studies; each cell links out to YouTube.
-// `ratio` shapes the placeholder until real stills / YouTube covers land.
+// Studio — films & experiments, newest first. No case studies; each card links
+// out to YouTube. `thumb` lives in public/studio/ (omit it to show the gray
+// placeholder until one exists).
 const studio = [
   {
-    id: 'squirrel',
-    title: 'Squirrel Documentary',
-    season: 'Spring',
-    year: '2026',
-    ratio: '16 / 9',
-    url: 'https://www.youtube.com/',
+    id: 'the-territory',
+    title: 'The Territory',
+    date: 'April 2026',
+    url: 'https://youtu.be/9IZmrQc8bKo',
   },
   {
-    id: 'night-drive',
-    title: 'Night Drive',
-    season: 'Fall',
-    year: '2025',
-    ratio: '3 / 4',
-    url: 'https://www.youtube.com/',
+    id: 'go-getter',
+    title: 'Go Getter',
+    date: 'March 2026',
+    thumb: '/studio/go-getter.jpg',
+    url: 'https://youtu.be/Aqz78lkrNLE',
   },
   {
-    id: 'blue-hour',
-    title: 'Blue Hour',
-    season: 'Summer',
-    year: '2025',
-    ratio: '4 / 3',
-    url: 'https://www.youtube.com/',
+    id: 'upon-a-hill',
+    title: 'Upon a Hill',
+    date: 'May 2023',
+    thumb: '/studio/upon-a-hill.jpg',
+    url: 'https://youtu.be/LZQCsTMrnlc',
   },
   {
-    id: 'static',
-    title: 'Static',
-    season: 'Winter',
-    year: '2024',
-    ratio: '1 / 1',
-    url: 'https://www.youtube.com/',
-  },
-  {
-    id: 'rehearsal',
-    title: 'Rehearsal',
-    season: 'Spring',
-    year: '2024',
-    ratio: '16 / 10',
-    url: 'https://www.youtube.com/',
-  },
-  {
-    id: 'hallway',
-    title: 'Hallway',
-    season: 'Fall',
-    year: '2023',
-    ratio: '2 / 3',
-    url: 'https://www.youtube.com/',
+    id: 'exorcism-of-abbadon',
+    title: 'The Exorcism of Abbadon',
+    date: 'February 2023',
+    thumb: '/studio/exorcism-of-abbadon.jpg',
+    url: 'https://youtu.be/BqrSclTRpxc',
   },
 ]
+
+// Responsive column count for the studio grid (matches the design spec).
+const getStudioCols = () => {
+  if (typeof window === 'undefined') return 2
+  const w = window.innerWidth
+  return w >= 1400 ? 3 : w > 720 ? 2 : 1
+}
+
+// Deal cards round-robin into columns so reading order runs left-to-right,
+// row by row — the newest films land in the first row.
+const distributeRows = (items, cols) =>
+  Array.from({ length: cols }, (_, c) => items.filter((_, i) => i % cols === c))
 
 // Masonry index of shipped work. Each card links through to a case study at
 // #/projects/<slug>. `ratio` shapes the placeholder until real screenshots land.
@@ -226,122 +218,71 @@ for (const item of projectsOrdered) {
   }
 }
 
+// Anchor ids the scroll-spy watches, in document order.
+const sectionIds = sections.map((s) => s.id)
+const expYearIds = experience.map((g) => g.id)
+const projYearIds = projYears.map((g) => g.id)
+const leadYearIds = leadership.map((g) => g.id)
+
+// Last id (in document order) whose element has crossed `line` (px from the
+// top of the window); falls back to the first id.
+const lastCrossed = (ids, line) => {
+  let current = ids[0]
+  for (const id of ids) {
+    const el = document.getElementById(id)
+    if (el && el.getBoundingClientRect().top <= line) current = id
+  }
+  return current
+}
+
 function Home() {
   const [index, setIndex] = useState(0)
   const [activeYear, setActiveYear] = useState(experience[0].id)
   const [activeProjYear, setActiveProjYear] = useState(projYears[0].id)
   const [activeLeadYear, setActiveLeadYear] = useState(leadership[0].id)
   const [projCols, setProjCols] = useState(getProjCols)
-  const indexRef = useRef(0)
-  const animatingRef = useRef(false)
-  // per-section internal scroll containers (only sections that overflow register one)
-  const scrollRefs = useRef([])
+  const [studioCols, setStudioCols] = useState(getStudioCols)
+  const viewportRef = useRef(null)
 
-  const go = useCallback((target) => {
-    const clamped = Math.max(0, Math.min(sections.length - 1, target))
-    if (clamped === indexRef.current || animatingRef.current) return
-    const direction = clamped > indexRef.current ? 1 : -1
-    animatingRef.current = true
-    indexRef.current = clamped
-    setIndex(clamped)
-    // land at the natural edge of the incoming section's internal scroll
-    const sc = scrollRefs.current[clamped]
-    if (sc) sc.scrollTop = direction > 0 ? 0 : sc.scrollHeight
+  // Scroll-spy: one continuous scroll drives the nav highlight and every
+  // year rail. Something is "active" once it crosses 40% down the screen.
+  useEffect(() => {
+    const vp = viewportRef.current
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const line = vp.clientHeight * 0.4
+      setIndex(sectionIds.indexOf(lastCrossed(sectionIds, line)))
+      setActiveYear(lastCrossed(expYearIds, line))
+      setActiveProjYear(lastCrossed(projYearIds, line))
+      setActiveLeadYear(lastCrossed(leadYearIds, line))
+    }
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+    update()
+    vp.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      vp.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+    }
   }, [])
 
-  const handleTransitionEnd = (e) => {
-    if (e.propertyName !== 'transform') return
-    window.setTimeout(() => {
-      animatingRef.current = false
-    }, 120)
-  }
-
   useEffect(() => {
-    const canScrollInternally = (dir) => {
-      const sc = scrollRefs.current[indexRef.current]
-      if (!sc) return false
-      const atTop = sc.scrollTop <= 0
-      const atBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1
-      return (dir > 0 && !atBottom) || (dir < 0 && !atTop)
+    const onResize = () => {
+      setProjCols(getProjCols())
+      setStudioCols(getStudioCols())
     }
-
-    const onWheel = (e) => {
-      const dir = e.deltaY > 0 ? 1 : -1
-      // let the section scroll its own content until it hits an edge
-      if (canScrollInternally(dir)) return
-      e.preventDefault()
-      if (animatingRef.current || Math.abs(e.deltaY) < 5) return
-      go(indexRef.current + dir)
-    }
-
-    let touchStartY = null
-    let startAtTop = true
-    let startAtBottom = true
-    const onTouchStart = (e) => {
-      touchStartY = e.touches[0].clientY
-      const sc = scrollRefs.current[indexRef.current]
-      if (sc) {
-        startAtTop = sc.scrollTop <= 0
-        startAtBottom = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1
-      } else {
-        startAtTop = true
-        startAtBottom = true
-      }
-    }
-    const onTouchMove = (e) => {
-      // block native page bounce only when the section can't scroll internally
-      if (!scrollRefs.current[indexRef.current]) e.preventDefault()
-    }
-    const onTouchEnd = (e) => {
-      if (touchStartY === null || animatingRef.current) return
-      const delta = touchStartY - e.changedTouches[0].clientY
-      if (Math.abs(delta) > 40) {
-        if (delta > 0 && startAtBottom) go(indexRef.current + 1)
-        else if (delta < 0 && startAtTop) go(indexRef.current - 1)
-      }
-      touchStartY = null
-    }
-
-    window.addEventListener('wheel', onWheel, { passive: false })
-    window.addEventListener('touchstart', onTouchStart, { passive: false })
-    window.addEventListener('touchmove', onTouchMove, { passive: false })
-    window.addEventListener('touchend', onTouchEnd, { passive: false })
-
-    return () => {
-      window.removeEventListener('wheel', onWheel)
-      window.removeEventListener('touchstart', onTouchStart)
-      window.removeEventListener('touchmove', onTouchMove)
-      window.removeEventListener('touchend', onTouchEnd)
-    }
-  }, [go])
-
-  useEffect(() => {
-    const onResize = () => setProjCols(getProjCols())
     window.addEventListener('resize', onResize)
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  const handleNavClick = (e, id) => {
-    e.preventDefault()
-    go(sections.findIndex((s) => s.id === id))
-  }
-
-  const jumpToYear = (e, id, setActive) => {
+  const scrollToId = (e, id) => {
     e.preventDefault()
     const el = document.getElementById(id)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    setActive(id)
-  }
-
-  const makeScrollSpy = (groups, setActive) => (e) => {
-    const container = e.currentTarget
-    const cTop = container.getBoundingClientRect().top
-    let current = groups[0].id
-    for (const group of groups) {
-      const el = document.getElementById(group.id)
-      if (el && el.getBoundingClientRect().top - cTop <= 120) current = group.id
-    }
-    setActive(current)
   }
 
   return (
@@ -354,7 +295,7 @@ function Home() {
               key={item.id}
               href={`#${item.id}`}
               className={index === sections.findIndex((s) => s.id === item.id) ? 'active' : ''}
-              onClick={(e) => handleNavClick(e, item.id)}
+              onClick={(e) => scrollToId(e, item.id)}
             >
               {item.label}
             </a>
@@ -362,20 +303,14 @@ function Home() {
         </div>
       </nav>
 
-      {/* FULL-PAGE SCROLLER */}
-      <div className="viewport">
-        <div
-          className="sections"
-          style={{ transform: `translateY(-${index * 100}vh)` }}
-          onTransitionEnd={handleTransitionEnd}
-        >
+      {/* CONTINUOUS SCROLLER */}
+      <div className="viewport" ref={viewportRef}>
+        <div className="sections">
           {/* HERO */}
           <section className="section hero" id="hero">
             <div className="tagline-row">
               <p className="tagline">
-                Software engineer and filmmaker.
-                <br />
-                Building at the intersection of engineering, story, and design.
+                Curious about almost everything.
               </p>
               <p className="tagline-links">
                 <a
@@ -399,167 +334,149 @@ function Home() {
             <h1 className="wordmark">Walter Ambrossi</h1>
           </section>
 
-          {/* EXPERIENCE — sticky left rail + internally scrolling job cards */}
+          {/* EXPERIENCE — sticky left rail + job cards */}
           <section className="section experience" id="experience">
-            <div
-              className="section-scroll"
-              ref={(el) => (scrollRefs.current[1] = el)}
-              onScroll={makeScrollSpy(experience, setActiveYear)}
-            >
-              <div className="exp-layout">
-                <aside className="exp-rail">
-                  <div className="exp-rail-inner">
-                    <h2 className="exp-rail-header">experience</h2>
-                    <nav className="exp-years">
-                      {experience.map((group) => (
-                        <a
-                          key={group.id}
-                          href={`#${group.id}`}
-                          className={activeYear === group.id ? 'active' : ''}
-                          onClick={(e) => jumpToYear(e, group.id, setActiveYear)}
-                        >
-                          {group.year}
-                        </a>
-                      ))}
-                    </nav>
-                  </div>
-                </aside>
-
-                <div className="exp-content">
-                  {experience.map((group) => (
-                    <div className="exp-year-group" id={group.id} key={group.id}>
-                      {group.entries.map((card, i) => (
-                        <article className="exp-card" key={i}>
-                          <h3 className="exp-card-title">{card.org}</h3>
-                          <p className="exp-card-meta">{card.meta}</p>
-                          <ul className="exp-card-bullets">
-                            {card.bullets.map((b, bi) => (
-                              <li key={bi}>{b}</li>
-                            ))}
-                          </ul>
-                        </article>
-                      ))}
-                    </div>
-                  ))}
+            <div className="exp-layout">
+              <aside className="exp-rail">
+                <div className="exp-rail-inner">
+                  <h2 className="exp-rail-header">experience</h2>
+                  <nav className="exp-years">
+                    {experience.map((group) => (
+                      <a
+                        key={group.id}
+                        href={`#${group.id}`}
+                        className={activeYear === group.id ? 'active' : ''}
+                        onClick={(e) => scrollToId(e, group.id)}
+                      >
+                        {group.year}
+                      </a>
+                    ))}
+                  </nav>
                 </div>
+              </aside>
+
+              <div className="exp-content">
+                {experience.map((group) => (
+                  <div className="exp-year-group" id={group.id} key={group.id}>
+                    {group.entries.map((card, i) => (
+                      <article className="exp-card" key={i}>
+                        <h3 className="exp-card-title">{card.org}</h3>
+                        <p className="exp-card-meta">{card.meta}</p>
+                        <ul className="exp-card-bullets">
+                          {card.bullets.map((b, bi) => (
+                            <li key={bi}>{b}</li>
+                          ))}
+                        </ul>
+                      </article>
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
           </section>
 
           {/* PROJECTS — masonry index; each card links to a case study */}
           <section className="section projects" id="projects">
-            <div
-              className="section-scroll"
-              ref={(el) => (scrollRefs.current[2] = el)}
-              onScroll={makeScrollSpy(projYears, setActiveProjYear)}
-            >
-              <div className="exp-layout">
-                <aside className="exp-rail">
-                  <div className="exp-rail-inner">
-                    <h2 className="exp-rail-header">projects</h2>
-                    <nav className="exp-years">
-                      {projYears.map((group) => (
+            <div className="exp-layout">
+              <aside className="exp-rail">
+                <div className="exp-rail-inner">
+                  <h2 className="exp-rail-header">projects</h2>
+                  <nav className="exp-years">
+                    {projYears.map((group) => (
+                      <a
+                        key={group.id}
+                        href={`#${group.id}`}
+                        className={activeProjYear === group.id ? 'active' : ''}
+                        onClick={(e) => scrollToId(e, group.id)}
+                      >
+                        {group.year}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              </aside>
+
+              <div className="exp-content proj-content">
+                <div className="proj-masonry">
+                  {distributeGroups(projectGroups, projCols).map((column, ci) => (
+                    <div className="proj-col" key={ci}>
+                      {column.map((p) => (
                         <a
-                          key={group.id}
-                          href={`#${group.id}`}
-                          className={activeProjYear === group.id ? 'active' : ''}
-                          onClick={(e) => jumpToYear(e, group.id, setActiveProjYear)}
+                          id={yearFirstSlug[p.year] === p.slug ? `yp${p.year}` : undefined}
+                          className="proj-card"
+                          href={`#/projects/${p.slug}`}
+                          key={p.slug}
                         >
-                          {group.year}
+                          <div
+                            className="proj-image"
+                            style={{ aspectRatio: p.ratio }}
+                          />
+                          <h3 className="proj-title">{p.title}</h3>
+                          <p className="proj-meta">
+                            {p.type}
+                            {'\u2003\u2003'}
+                            {p.year}
+                          </p>
                         </a>
                       ))}
-                    </nav>
-                  </div>
-                </aside>
-
-                <div className="exp-content proj-content">
-                  <div className="proj-masonry">
-                    {distributeGroups(projectGroups, projCols).map((column, ci) => (
-                      <div className="proj-col" key={ci}>
-                        {column.map((p) => (
-                          <a
-                            id={yearFirstSlug[p.year] === p.slug ? `yp${p.year}` : undefined}
-                            className="proj-card"
-                            href={`#/projects/${p.slug}`}
-                            key={p.slug}
-                          >
-                            <div
-                              className="proj-image"
-                              style={{ aspectRatio: p.ratio }}
-                            />
-                            <h3 className="proj-title">{p.title}</h3>
-                            <p className="proj-meta">
-                              {p.type}
-                              {'\u2003\u2003'}
-                              {p.year}
-                            </p>
-                          </a>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
           </section>
 
-          {/* LEADERSHIP — same rail + internally scrolling cards as experience */}
+          {/* LEADERSHIP — same rail + cards as experience */}
           <section className="section leadership" id="leadership">
-            <div
-              className="section-scroll"
-              ref={(el) => (scrollRefs.current[3] = el)}
-              onScroll={makeScrollSpy(leadership, setActiveLeadYear)}
-            >
-              <div className="exp-layout">
-                <aside className="exp-rail">
-                  <div className="exp-rail-inner">
-                    <h2 className="exp-rail-header">leadership</h2>
-                    <nav className="exp-years">
-                      {leadership.map((group) => (
-                        <a
-                          key={group.id}
-                          href={`#${group.id}`}
-                          className={activeLeadYear === group.id ? 'active' : ''}
-                          onClick={(e) => jumpToYear(e, group.id, setActiveLeadYear)}
-                        >
-                          {group.year}
-                        </a>
-                      ))}
-                    </nav>
-                  </div>
-                </aside>
+            <div className="exp-layout">
+              <aside className="exp-rail">
+                <div className="exp-rail-inner">
+                  <h2 className="exp-rail-header">leadership</h2>
+                  <nav className="exp-years">
+                    {leadership.map((group) => (
+                      <a
+                        key={group.id}
+                        href={`#${group.id}`}
+                        className={activeLeadYear === group.id ? 'active' : ''}
+                        onClick={(e) => scrollToId(e, group.id)}
+                      >
+                        {group.year}
+                      </a>
+                    ))}
+                  </nav>
+                </div>
+              </aside>
 
-                <div className="exp-content">
-                  {leadership.map((group) => (
-                    <div className="exp-year-group" id={group.id} key={group.id}>
-                      {group.entries.map((card, i) => (
-                        <article className="exp-card" key={i}>
-                          <h3 className="exp-card-title">{card.org}</h3>
-                          <p className="exp-card-meta">{card.meta}</p>
-                          <ul className="exp-card-bullets">
-                            {card.bullets.map((b, bi) => (
-                              <li key={bi}>{b}</li>
-                            ))}
-                          </ul>
-                        </article>
-                      ))}
-                    </div>
-                  ))}
-
-                  {/* Ongoing campus roles — plain list, not bullets */}
-                  <div className="exp-year-group">
-                    <article className="exp-card">
-                      <h3 className="exp-card-title">Organizations</h3>
-                      <ul className="exp-card-roles">
-                        {organizations.map((o) => (
-                          <li key={o.org}>
-                            <span className="role-org">{o.org}</span>
-                            <span className="role-title">, {o.role}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </article>
+              <div className="exp-content">
+                {leadership.map((group) => (
+                  <div className="exp-year-group" id={group.id} key={group.id}>
+                    {group.entries.map((card, i) => (
+                      <article className="exp-card" key={i}>
+                        <h3 className="exp-card-title">{card.org}</h3>
+                        <p className="exp-card-meta">{card.meta}</p>
+                        <ul className="exp-card-bullets">
+                          {card.bullets.map((b, bi) => (
+                            <li key={bi}>{b}</li>
+                          ))}
+                        </ul>
+                      </article>
+                    ))}
                   </div>
+                ))}
+
+                {/* Ongoing campus roles — plain list, not bullets */}
+                <div className="exp-year-group">
+                  <article className="exp-card">
+                    <h3 className="exp-card-title">Organizations</h3>
+                    <ul className="exp-card-roles">
+                      {organizations.map((o) => (
+                        <li key={o.org}>
+                          <span className="role-org">{o.org}</span>
+                          <span className="role-title">, {o.role}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
                 </div>
               </div>
             </div>
@@ -567,31 +484,31 @@ function Home() {
 
           {/* STUDIO — full-bleed masonry, no rail; cells link out to YouTube */}
           <section className="section studio" id="studio">
-            <div
-              className="section-scroll"
-              ref={(el) => (scrollRefs.current[4] = el)}
-            >
-              <div className="studio-layout">
-                <div className="studio-masonry">
-                  {studio.map((item) => (
-                    <a
-                      className="studio-card"
-                      href={item.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      key={item.id}
-                    >
-                      <div
-                        className="studio-thumb"
-                        style={{ aspectRatio: item.ratio }}
-                      />
-                      <p className="studio-caption">
-                        <span className="studio-title">{item.title}</span>
-                        <span className="studio-date">{`, ${item.season} ${item.year}`}</span>
-                      </p>
-                    </a>
-                  ))}
-                </div>
+            <div className="studio-layout">
+              <div className="studio-masonry">
+                {distributeRows(studio, studioCols).map((column, ci) => (
+                  <div className="studio-col" key={ci}>
+                    {column.map((item) => (
+                      <a
+                        className="studio-card"
+                        href={item.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        key={item.id}
+                      >
+                        <div className="studio-thumb">
+                          {item.thumb && (
+                            <img src={item.thumb} alt="" loading="lazy" />
+                          )}
+                        </div>
+                        <p className="studio-caption">
+                          <span className="studio-title">{item.title}</span>
+                          <span className="studio-date">{`, ${item.date}`}</span>
+                        </p>
+                      </a>
+                    ))}
+                  </div>
+                ))}
               </div>
             </div>
           </section>
