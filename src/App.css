@@ -1,402 +1,601 @@
+/* ==========================================================================
+   Design tokens — see docs/design-spec.md
+   Monochrome discipline: background + one near-black ink. No accent color.
+   ========================================================================== */
 :root {
-  --text-color: #1a1c20;
-  --accent: #2a6b4f;
-  --accent-warm: #c4653a;
-  --linkedin: #0077b5;
-  --github: #24292e;
-  --background-color: #f1ece4;
+  --bg: #f7f8f7;        /* off-white, very slightly cool-gray */
+  --ink: #1a1a1a;       /* near-black, softer than pure #000 */
+  --ink-muted: #999999; /* nav inactive / language toggle */
+  --gray: #767676;      /* meta / year / bullet "quiet" tier */
+
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
 }
 
-* {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
   margin: 0;
   padding: 0;
-  box-sizing: border-box;
 }
 
-html {
-  scroll-behavior: smooth;
+html,
+body {
+  height: 100%;
+  overflow: hidden; /* the .viewport below is the page's scroll container */
 }
 
 body {
-  font-family: "Outfit", sans-serif;
-  background-color: var(--background-color);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
-a {
-  color: var(--accent);
+/* ==========================================================================
+   Continuous scroller — sections flow one after another in a single scroll
+   ========================================================================== */
+.viewport {
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+
+.viewport::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+.section {
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* ==========================================================================
+   Nav — right-aligned, fixed above the scroller
+   Quiet workhorse serif, wide tracking, small-caps proportions
+   ========================================================================== */
+.nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  padding: clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 3rem);
+}
+
+.nav-links a.active {
+  color: var(--ink-muted);
+}
+
+.nav-links {
+  display: flex;
+  align-items: baseline;
+  gap: 1.4rem; /* tight grouping, anchored to the right toward Contact */
+}
+
+.nav-links a {
+  color: var(--ink);
   text-decoration: none;
-}
-
-/* Flexbox NavBar */
-.navbar {
-  background-color: var(--background-color);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0 20px;
-  padding-top: 50px;
-  height: 100px;
-}
-
-/* Brand name styling */
-.navbar .brand {
-  font-size: 30px;
-  color: #1b160e;
-  font-weight: 500;
-  margin-left: 20px;
-}
-.navbar .brand:hover {
-  color: var(--accent);
-}
-
-/* Navigation links styling */
-.navbar .nav-links a {
-  margin-right: 50px;
-  font-size: 30px;
-  color: #1b160e;
-}
-
-/* Hover effect */
-.navbar .nav-links a:hover {
-  color: var(--accent);
-}
-
-/* hero section */
-.hero-section {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 50px;
-  margin: 50px 0;
-  align-items: center;
-  gap: 40px;
-  margin-bottom: 350px;
-}
-
-.hero-section .text {
-  flex: 5;
-}
-.hero-section .text h2 {
-  font-size: 100px;
-}
-.hero-section .text p {
-  font-size: 20px;
-  font-weight: 500;
-}
-
-.hero-section .socials {
-  display: flex;
-  margin-top: 16px;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 500;
-  font-family: "Outfit", sans-serif;
-}
-
-.btn i {
-  font-size: 18px;
-}
-
-.btn-linkedin {
-  background-color: var(--linkedin);
-  color: #fff;
-}
-
-.btn-github {
-  background-color: var(--github);
-  color: #fff;
-}
-
-.btn-contact {
-  background-color: var(--accent-warm);
-  color: #fff;
-}
-
-.hero-section .headshot {
-  flex: 2;
-  display: flex;
-  justify-content: right;
-}
-.hero-section .headshot img {
-  vertical-align: middle;
-  width: 428px;
-  height: 500px;
-  border-radius: 50%;
-}
-
-/* about section */
-.about-section {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 50px;
-  margin: 50px 0;
-  align-items: center;
-  gap: 40px;
-  margin-bottom: 500px;
-}
-.about-section .text {
-  flex: 5;
-}
-
-.about-section .text h1 {
-  font-size: 100px;
-  font-weight: 500px;
-}
-
-.work-section {
-  display: flex;
-  justify-content: space-between;
-  padding: 0 50px;
-  margin: 50px 0;
-  align-items: center;
-  gap: 40px;
-  margin-bottom: 500px;
-}
-
-.work-section .text {
-  flex: 5;
-}
-
-.work-section .text h1 {
-  font-size: 100px;
-  font-weight: 500px;
-}
-
-/* projects section */
-.projects-section {
-  padding: 0 50px;
-  margin: 50px 0;
-  margin-bottom: 500px;
-}
-
-.projects-section .text {
-  margin-bottom: 40px;
-}
-
-.projects-section .text h1 {
-  font-size: 100px;
-  font-weight: 500;
-}
-
-.projects-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-
-.project-card {
-  background-color: #e8e2d8;
-  border-top: 3px solid var(--accent);
-  border-radius: 8px;
-  padding: 28px 24px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.project-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
-}
-
-.project-card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.project-card-header h3 {
-  font-size: 22px;
-  font-weight: 600;
-  color: var(--text-color);
-}
-
-.project-card-header a {
-  font-size: 22px;
-  color: var(--text-color);
+  font-size: 0.82rem;
+  font-weight: 400;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
   transition: color 0.2s ease;
 }
 
-.project-card-header a:hover {
-  color: var(--accent);
+.nav-links a:hover {
+  color: var(--ink-muted);
 }
 
-.project-card p {
-  font-size: 15px;
-  color: #555;
-  line-height: 1.5;
-}
-
-.tech-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: auto;
-}
-
-.tag {
-  font-size: 12px;
-  font-weight: 500;
-  padding: 4px 12px;
-  border-radius: 20px;
-  background-color: var(--background-color);
-  color: var(--accent);
-  border: 1px solid var(--accent);
-}
-
-/* films section */
-.films-section {
-  padding: 0 50px;
-  margin: 50px 0;
-  margin-bottom: 500px;
-}
-
-.films-section .text {
-  margin-bottom: 40px;
-}
-
-.films-section .text h1 {
-  font-size: 100px;
-  font-weight: 500;
-}
-
-.films-list {
+/* ==========================================================================
+   Hero — negative space as pacing: a held silence, then the payoff
+   ========================================================================== */
+.hero {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  justify-content: flex-end; /* content sits low, empty field above */
+  padding: 0 clamp(1.25rem, 3vw, 3rem) clamp(2rem, 5vh, 4.5rem);
 }
 
-.film-card {
+/* Placeholder sections — structure only, content to come */
+.placeholder {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 24px 0;
-  border-bottom: 1px solid #d4cec4;
-  text-decoration: none;
-  transition: padding-left 0.2s ease, background-color 0.2s ease;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0 clamp(1.25rem, 3vw, 3rem);
 }
 
-.film-card:first-child {
-  border-top: 1px solid #d4cec4;
+.section-index {
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
 }
 
-.film-card:hover {
-  padding-left: 16px;
-  background-color: #e8e2d8;
-}
-
-.film-info h3 {
-  font-size: 24px;
+.section-label {
+  font-family: var(--font-display);
   font-weight: 600;
-  color: var(--text-color);
+  font-optical-sizing: auto;
+  text-transform: uppercase;
+  font-size: clamp(3rem, 9vw, 11rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
 }
 
-.film-role {
-  font-size: 15px;
-  color: #777;
-  margin-top: 2px;
-  display: block;
+/* ==========================================================================
+   Experience / Works index — sticky left rail + scrolling text cards
+   See docs/design-spec-content-pages.md
+   ========================================================================== */
+.exp-layout {
+  display: grid;
+  grid-template-columns: minmax(160px, 17%) 1fr;
+  gap: clamp(2rem, 6vw, 6rem);
+  padding: clamp(5rem, 9vh, 7rem) clamp(1.25rem, 3vw, 3rem) clamp(4rem, 12vh, 9rem);
 }
 
-.film-year {
-  font-size: 18px;
+/* Left rail — the grid item stretches full-height; an inner wrapper is what
+   actually sticks, which sidesteps the shrunk-grid-item sticky quirk. */
+.exp-rail-inner {
+  position: sticky;
+  top: clamp(5rem, 9vh, 7rem);
+}
+
+.exp-rail-header {
+  font-family: var(--font-serif);
   font-weight: 500;
-  color: #999;
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+  color: var(--ink);
+  margin-bottom: 1.75rem;
+  letter-spacing: 0.01em;
 }
 
-@media (max-width: 900px) {
-  .projects-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.exp-years {
+  display: flex;
+  flex-direction: column;
 }
 
-@media (max-width: 768px) {
-  /* hide nav on mobile */
-  .navbar {
-    display: none;
-  }
+.exp-years a {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  line-height: 2;
+  letter-spacing: 0.02em;
+  color: var(--gray);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
 
-  /* hero stacks vertically, image first */
-  .hero-section {
-    flex-direction: column-reverse;
-    padding: 0 20px;
-    margin: 30px 0;
-    margin-bottom: 80px;
-    gap: 24px;
-  }
+.exp-years a:hover,
+.exp-years a.active {
+  color: var(--ink);
+}
 
-  .hero-section .text h2 {
-    font-size: 36px;
-  }
+/* Right column — reverse-chronological job cards */
+.exp-content {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 5vw, 4rem);
+  max-width: 62ch;
+}
 
-  .hero-section .text p {
-    font-size: 16px;
-  }
+.exp-year-group {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(3rem, 5vw, 4rem);
+  scroll-margin-top: clamp(5rem, 9vh, 7rem);
+}
 
-  .hero-section .socials {
-    gap: 10px;
-  }
+.exp-card {
+  display: flex;
+  flex-direction: column;
+}
 
-  .btn {
-    padding: 8px 16px;
-    font-size: 14px;
-  }
+.exp-card-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.1rem, 1.35vw, 1.25rem);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
 
-  .btn i {
-    font-size: 16px;
-  }
+.exp-card-meta {
+  font-family: var(--font-serif);
+  font-size: clamp(0.9rem, 1.05vw, 0.98rem);
+  color: var(--gray);
+  margin-top: 0.4rem;
+}
 
-  .hero-section .headshot img {
-    width: 200px;
-    height: 233px;
-  }
+.exp-card-bullets {
+  list-style: none;
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
 
-  /* scale down all section headings + spacing */
-  .about-section,
-  .work-section,
-  .projects-section,
-  .films-section {
-    padding: 0 20px;
-    margin: 30px 0;
-    margin-bottom: 80px;
-  }
+.exp-card-bullets li {
+  position: relative;
+  padding-left: 1.6rem;
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 1.1vw, 1.05rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
 
-  .about-section .text h1,
-  .work-section .text h1,
-  .projects-section .text h1,
-  .films-section .text h1 {
-    font-size: 36px;
-  }
+.exp-card-bullets li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--gray);
+}
 
-  /* single column project cards */
-  .projects-grid {
+/* Organizations — a quiet list (no bullet markers): org in ink, role in gray */
+.exp-card-roles {
+  list-style: none;
+  margin-top: 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.exp-card-roles li {
+  font-family: var(--font-serif);
+  font-size: clamp(0.98rem, 1.1vw, 1.05rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.exp-card-roles .role-org {
+  color: var(--ink);
+}
+
+.exp-card-roles .role-title {
+  color: var(--gray);
+}
+
+@media (max-width: 720px) {
+  .exp-layout {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 2rem;
   }
 
-  .project-card {
-    padding: 20px 16px;
+  .exp-rail {
+    position: static;
   }
 
-  /* tighter film rows */
-  .film-info h3 {
-    font-size: 18px;
+  .exp-years {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
   }
+}
 
-  .film-role {
-    font-size: 13px;
-  }
+/* ==========================================================================
+   Projects — masonry index (image + title + type/year), whole card links out
+   See docs/design-spec-projects.md
+   ========================================================================== */
+.proj-content {
+  max-width: none;
+}
 
-  .film-year {
-    font-size: 15px;
+/* Masonry as flex columns — JS drops each card into the shortest column so the
+   grid flows continuously across years with no hard gaps. */
+.proj-masonry {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(2rem, 3vw, 3.5rem);
+}
+
+.proj-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2.5rem, 3.5vw, 3.75rem);
+}
+
+.proj-card {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  scroll-margin-top: clamp(5rem, 9vh, 7rem);
+}
+
+.proj-image {
+  width: 100%;
+  background: #ededee;
+  transition: opacity 0.25s ease;
+}
+
+.proj-card:hover .proj-image {
+  opacity: 0.82;
+}
+
+.proj-title {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.25vw, 1.2rem);
+  color: var(--ink);
+  margin-top: 0.9rem;
+}
+
+.proj-meta {
+  font-family: var(--font-serif);
+  font-size: clamp(0.85rem, 1vw, 0.95rem);
+  color: var(--gray);
+  margin-top: 0.25rem;
+}
+
+/* ==========================================================================
+   Studio — full-bleed masonry, no rail; cells link out to YouTube
+   See docs/design-spec-studio.md
+   ========================================================================== */
+.studio-layout {
+  width: 100%;
+  padding: clamp(5rem, 9vh, 7rem) clamp(1.5rem, 2.5vw, 2.5rem) clamp(4rem, 8vh, 6rem);
+}
+
+/* Explicit columns (see distributeRows) so cards read left-to-right, newest first */
+.studio-masonry {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(2.5rem, 4vw, 4rem);
+}
+
+.studio-col {
+  flex: 1;
+  min-width: 0;
+}
+
+.studio-card {
+  display: block;
+  margin-bottom: clamp(2.5rem, 4vw, 4rem);
+  text-decoration: none;
+  color: inherit;
+}
+
+.studio-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9; /* YouTube frame */
+  background: #ededee;
+  overflow: hidden;
+  transition: filter 0.25s ease;
+}
+
+.studio-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Play triangle — hidden at rest, fades in on hover */
+.studio-thumb::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 12px 0 12px 20px;
+  border-color: transparent transparent transparent #fff;
+  transform: translate(-40%, -50%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
+}
+
+.studio-card:hover .studio-thumb {
+  filter: brightness(0.88);
+}
+
+.studio-card:hover .studio-thumb::after {
+  opacity: 1;
+}
+
+.studio-caption {
+  font-family: var(--font-serif);
+  font-size: clamp(0.88rem, 1vw, 0.95rem);
+  line-height: 1.4;
+  margin-top: 0.85rem;
+}
+
+.studio-title {
+  color: var(--ink);
+}
+
+.studio-date {
+  color: var(--gray);
+}
+
+/* ==========================================================================
+   Case-study detail page — one restrained content column, lots of air
+   See docs/design-spec-projects.md
+   ========================================================================== */
+.cs-page {
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--bg);
+  scrollbar-width: none;
+}
+
+.cs-page::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Persistent top-left back link */
+.cs-back {
+  position: fixed;
+  top: clamp(1.25rem, 2.5vw, 2rem);
+  left: clamp(1.25rem, 3vw, 3rem);
+  z-index: 10;
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.03em;
+  color: var(--gray);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.cs-back:hover {
+  color: var(--ink);
+}
+
+.cs-article {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: clamp(6rem, 14vh, 9rem) clamp(1.5rem, 5vw, 2.5rem) clamp(4rem, 10vh, 6rem);
+}
+
+/* Header — display serif title reserved for the big moment */
+.cs-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.cs-meta {
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1.1vw, 1.05rem);
+  color: var(--gray);
+  margin-top: 1.1rem;
+}
+
+/* Lead image — hero placeholder until a real screenshot lands */
+.cs-lead-image {
+  margin-top: clamp(2rem, 5vh, 3.5rem);
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #ededee;
+}
+
+/* Body blocks — quiet uppercase label header + (empty) body */
+.cs-block {
+  margin-top: clamp(2.5rem, 5vh, 3.75rem);
+}
+
+.cs-block-header {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.cs-block-body {
+  min-height: 1.5rem;
+  margin-top: 0.85rem;
+}
+
+/* Footer nav — prev · back · next */
+.cs-footer-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: clamp(4rem, 10vh, 7rem);
+  padding-top: 2rem;
+  border-top: 1px solid rgba(26, 26, 26, 0.1);
+}
+
+.cs-footer-nav a,
+.cs-footer-nav span {
+  font-family: var(--font-serif);
+  font-size: 0.9rem;
+  letter-spacing: 0.02em;
+  color: var(--gray);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.cs-footer-nav a:hover {
+  color: var(--ink);
+}
+
+.cs-footer-back {
+  text-align: center;
+}
+
+/* Tagline row — caption on the left, contact links pushed to the right edge
+   so "Email" ends flush with the right of the wordmark */
+.tagline-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-bottom: clamp(1.5rem, 4vh, 3rem);
+}
+
+/* Tagline — quiet caption in the workhorse serif, tiny relative to wordmark */
+.tagline {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.25vw, 1.15rem);
+  line-height: 1.35;
+  color: var(--ink);
+  max-width: 70ch;
+}
+
+.tagline-links {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: clamp(0.9rem, 1.25vw, 1.15rem);
+  line-height: 1.35;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.tagline a,
+.tagline-links a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 0.5px;
+  transition: color 0.2s ease;
+}
+
+.tagline a:hover,
+.tagline-links a:hover {
+  color: var(--ink-muted);
+}
+
+/* Wordmark — dramatic Didone-style display serif, full-bleed edge to edge.
+   Hierarchy carried by extreme scale contrast, not color. */
+.wordmark {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-optical-sizing: auto;
+  font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 0;
+  text-transform: uppercase;
+  line-height: 0.86;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  font-size: 10.6vw; /* scaled so the name nearly touches both edges */
+}
+
+@media (max-width: 640px) {
+  /* stack the name on two lines so it still reads large on narrow screens */
+  .wordmark {
+    white-space: normal;
+    font-size: 22vw;
   }
 }
