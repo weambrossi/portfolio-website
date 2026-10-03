@@ -105,30 +105,75 @@ body {
   padding: 0 clamp(1.25rem, 3vw, 3rem) clamp(2rem, 5vh, 4.5rem);
 }
 
-/* Placeholder sections — structure only, content to come */
-.placeholder {
+/* ==========================================================================
+   Contact — shares the experience rail; a label / link list, then a hairline
+   footer pinned to the bottom of the section
+   ========================================================================== */
+.contact {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0.75rem;
-  padding: 0 clamp(1.25rem, 3vw, 3rem);
 }
 
-.section-index {
+.contact .exp-layout {
+  flex: 1;
+  align-content: start; /* keep rows packed when stacked on mobile */
+}
+
+.contact-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
   font-family: var(--font-serif);
-  font-size: 0.82rem;
-  letter-spacing: 0.18em;
+  font-size: clamp(0.98rem, 1.1vw, 1.05rem);
+  line-height: 1.5;
+}
+
+.contact-list li {
+  display: grid;
+  grid-template-columns: 6rem 1fr;
+  gap: 1rem;
+}
+
+.contact-label {
+  color: var(--gray);
+}
+
+.contact-list a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 0.5px;
+  transition: color 0.2s ease;
+}
+
+.contact-list a:hover {
   color: var(--ink-muted);
 }
 
-.section-label {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-optical-sizing: auto;
+.contact-footer {
+  margin: 0 clamp(1.25rem, 3vw, 3rem) clamp(1.25rem, 3vh, 2rem);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-top: 1rem;
+  border-top: 0.5px solid var(--ink);
+  font-family: var(--font-serif);
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  font-size: clamp(3rem, 9vw, 11rem);
-  line-height: 0.9;
-  letter-spacing: -0.01em;
+  color: var(--ink-muted);
+}
+
+.contact-footer a {
+  color: var(--ink-muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.contact-footer a:hover {
+  color: var(--ink);
 }
 
 /* ==========================================================================
