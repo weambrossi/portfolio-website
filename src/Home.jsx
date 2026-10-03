@@ -534,24 +534,32 @@ function Home() {
                 </div>
               </aside>
 
-              <ul className="contact-list">
-                <li>
-                  <span className="contact-label">Email</span>
-                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-                </li>
-                <li>
-                  <span className="contact-label">LinkedIn</span>
-                  <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
-                    walter-ambrossi
-                  </a>
-                </li>
-                <li>
-                  <span className="contact-label">GitHub</span>
-                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                    weambrossi
-                  </a>
-                </li>
-              </ul>
+              <div className="contact-content">
+                <ul className="contact-list">
+                  <li>
+                    <span className="contact-label">Email</span>
+                    <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                  </li>
+                  <li>
+                    <span className="contact-label">LinkedIn</span>
+                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                      walter-ambrossi
+                    </a>
+                  </li>
+                  <li>
+                    <span className="contact-label">GitHub</span>
+                    <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                      weambrossi
+                    </a>
+                  </li>
+                </ul>
+                <img
+                  className="contact-portrait"
+                  src="/portrait.webp"
+                  alt="Portrait of Walter Ambrossi"
+                  loading="lazy"
+                />
+              </div>
             </div>
             <footer className="contact-footer">
               <span>© {new Date().getFullYear()} Walter Ambrossi</span>

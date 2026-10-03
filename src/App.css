@@ -116,7 +116,22 @@ body {
 
 .contact .exp-layout {
   flex: 1;
-  align-content: start; /* keep rows packed when stacked on mobile */
+}
+
+/* Right column — links at the top, portrait settled at the bottom */
+.contact-content {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(3rem, 8vh, 5rem);
+}
+
+.contact-portrait {
+  display: block;
+  width: clamp(160px, 18vw, 260px);
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1);
 }
 
 .contact-list {
@@ -322,6 +337,11 @@ body {
     flex-direction: row;
     flex-wrap: wrap;
     gap: 0 1.25rem;
+  }
+
+  /* stacked rail: header row stays tight, content row takes the rest */
+  .contact .exp-layout {
+    grid-template-rows: auto 1fr;
   }
 }
 
