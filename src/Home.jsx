@@ -12,6 +12,11 @@ const sections = [
 
 const navItems = sections.filter((s) => s.label)
 
+// Shared by the hero links and the Contact section.
+const EMAIL = 'ethanambrossi@gmail.com'
+const GITHUB_URL = 'https://github.com/weambrossi'
+const LINKEDIN_URL = 'http://www.linkedin.com/in/walter-ambrossi-101877244'
+
 // Responsive column count for the projects masonry.
 const getProjCols = () => {
   if (typeof window === 'undefined') return 3
@@ -308,7 +313,7 @@ function Home() {
               </p>
               <p className="tagline-links">
                 <a
-                  href="https://github.com/weambrossi"
+                  href={GITHUB_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -316,13 +321,13 @@ function Home() {
                 </a>
                 ,{' '}
                 <a
-                  href="http://www.linkedin.com/in/walter-ambrossi-101877244"
+                  href={LINKEDIN_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   LinkedIn
                 </a>
-                , <a href="mailto:your-email@example.com">Email</a>
+                , <a href={`mailto:${EMAIL}`}>Email</a>
               </p>
             </div>
             <h1 className="wordmark">Walter Ambrossi</h1>
@@ -520,13 +525,49 @@ function Home() {
             </div>
           </section>
 
-          {/* PLACEHOLDER SECTIONS */}
-          {sections.slice(5).map((s, i) => (
-            <section className="section placeholder" id={s.id} key={s.id}>
-              <span className="section-index">{String(i + 5).padStart(2, '0')}</span>
-              <h2 className="section-label">{s.label}</h2>
-            </section>
-          ))}
+          {/* CONTACT — same rail as experience; a quiet label / link list */}
+          <section className="section contact" id="contact">
+            <div className="exp-layout">
+              <aside className="exp-rail">
+                <div className="exp-rail-inner">
+                  <h2 className="exp-rail-header">contact</h2>
+                </div>
+              </aside>
+
+              <div className="contact-content">
+                <ul className="contact-list">
+                  <li>
+                    <span className="contact-label">Email</span>
+                    <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                  </li>
+                  <li>
+                    <span className="contact-label">LinkedIn</span>
+                    <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+                      walter-ambrossi
+                    </a>
+                  </li>
+                  <li>
+                    <span className="contact-label">GitHub</span>
+                    <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
+                      weambrossi
+                    </a>
+                  </li>
+                </ul>
+                <img
+                  className="contact-portrait"
+                  src="/portrait.webp"
+                  alt="Portrait of Walter Ambrossi"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+            <footer className="contact-footer">
+              <span>© {new Date().getFullYear()} Walter Ambrossi</span>
+              <a href="#hero" onClick={(e) => scrollToId(e, 'hero')}>
+                Back to top ↑
+              </a>
+            </footer>
+          </section>
         </div>
       </div>
     </>
