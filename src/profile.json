@@ -1,0 +1,487 @@
+{
+  "person": {
+    "name": "Walter (Ethan) Ambrossi",
+    "goesBy": "Ethan",
+    "tagline": "Curious about almost everything.",
+    "links": {
+      "email": "ethanambrossi@gmail.com",
+      "github": "https://github.com/weambrossi",
+      "linkedin": "http://www.linkedin.com/in/walter-ambrossi-101877244"
+    }
+  },
+  "experience": [
+    {
+      "id": "y2026",
+      "year": "2026",
+      "entries": [
+        {
+          "id": "exp-jpmc-2026",
+          "org": "JPMorgan Chase",
+          "meta": "QA Liquidity Engineer, Payments · Summer 2026",
+          "bullets": [
+            "Built automated test coverage for liquidity-platform services, cutting manual regression time per release.",
+            "Authored Playwright end-to-end suites validating payment flows across digital and platform solutions.",
+            "Partnered with the Payments team to triage and reproduce production issues ahead of releases."
+          ]
+        },
+        {
+          "id": "exp-trinity-ta-2026",
+          "org": "Trinity College, Dept. of Computer Science",
+          "meta": "Undergraduate Teaching Assistant · Hartford, CT · Jan – May 2026",
+          "bullets": [
+            "Supported a 13-student Data Structures and Algorithms course by grading assignments, running weekly labs, and providing real-time debugging help.",
+            "Held TA sessions twice a week, offering individualized help on course concepts and code to improve student understanding and assignment completion."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y2025",
+      "year": "2025",
+      "entries": [
+        {
+          "id": "exp-svp-2025",
+          "org": "Strategic Value Partners",
+          "meta": "Software Engineering Intern · Greenwich, CT · Jun – Aug 2025",
+          "bullets": [
+            "Engineered a scalable ASP.NET Core 8 MVC + Razor Pages application to modernize a legacy WPF fund-accounting dashboard used by firm-wide operations and trading teams.",
+            "Integrated Geneva APIs with RabbitMQ to build asynchronous pipelines for portfolio refresh and trade transfer, eliminating manual workflows and supporting automated deployment."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "y2024",
+      "year": "2024",
+      "entries": [
+        {
+          "id": "exp-jpmc-2024",
+          "org": "JPMorgan Chase",
+          "meta": "OTC Client Clearing Service Intern · New York, NY · Jun – Aug 2024",
+          "bullets": [
+            "Built an Alteryx workflow to streamline the client roll-period process, increasing portfolio processing capacity 1.5x while reducing risk exposure from margin calls and settlement cycles.",
+            "Built a compliance-monitoring tool in Alteryx to automatically detect unauthorized trades, strengthening pre-trade risk controls."
+          ]
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "project-traypal",
+      "slug": "traypal",
+      "status": "shipped",
+      "title": "TrayPal",
+      "type": "Full-Stack",
+      "role": "Co-founder, iOS lead",
+      "year": "2026",
+      "ratio": "4 / 3",
+      "cover": {
+        "logo": "/projects/traypal/logo.svg",
+        "bg": "#FAF8F3",
+        "width": "62%"
+      },
+      "study": {
+        "lede": "TrayPal puts every station, every meal, and every dining hall on campus in your pocket: live menus, real ratings from other students, and nutrition that adds up as you build your tray. It runs as a web app at traypal.app and as a native iOS app, serving multiple universities from one platform.",
+        "hero": [
+          {
+            "src": "/projects/traypal/menu.jpg",
+            "alt": "TrayPal menu screen showing the Grill station at Mather Hall"
+          },
+          {
+            "src": "/projects/traypal/your-meal.jpg",
+            "alt": "Your Meal sheet with calories and macros for three dishes"
+          },
+          {
+            "src": "/projects/traypal/dish-detail.jpg",
+            "alt": "Dish detail with rating stars and a nutrition facts label"
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Problem",
+            "body": [
+              "University dining menus live in vendor portals that are slow, cramped on a phone, and say nothing about what is actually good. Most students find out what is for dinner by walking to the dining hall.",
+              "TrayPal turns the menu into something you check like the weather: what is on right now, what other students rated well, and how it fits your goals."
+            ]
+          },
+          {
+            "heading": "The menu",
+            "body": [
+              "Menus are fetched from each school’s DineOnCampus listings by a Playwright service on a dedicated server. It refreshes today often, tomorrow less often, and rotates through a three-week horizon. Results go to Redis for speed and Supabase for permanent history, so the public API answers from cache in under 100ms.",
+              "Raw menus are flat lists of dish names. TrayPal sorts each station into headed sections: a model decides once what each dish is (a starch, a protein, a sauce), and that layout is reused at every school and on every day. The menu reads the same way everywhere and nobody has to curate it by hand, with full nutrition one tap away."
+            ]
+          },
+          {
+            "heading": "Building a meal",
+            "body": [
+              "Tap dishes onto a tray and the calories and macros update as you go. Log the meal and it lands in a daily journal with streaks, habits, and targets worked out from your own goals."
+            ]
+          },
+          {
+            "images": [
+              {
+                "src": "/projects/traypal/journal.jpg",
+                "alt": "Daily journal with macro rings and streak"
+              },
+              {
+                "src": "/projects/traypal/goals.jpg",
+                "alt": "Onboarding goals screen with calorie and macro targets"
+              }
+            ],
+            "caption": "The daily journal and the goals behind it."
+          },
+          {
+            "heading": "Community",
+            "body": [
+              "Ratings and a campus feed show what people are actually eating. Profiles track your streak, your go-to dishes, and your top-rated meals. Moderation covers reporting, blocking, and a banned-word filter across every write path."
+            ]
+          },
+          {
+            "images": [
+              {
+                "src": "/projects/traypal/community.jpg",
+                "alt": "Community feed with student posts"
+              },
+              {
+                "src": "/projects/traypal/profile.jpg",
+                "alt": "Profile with streak, ratings, and go-to dishes"
+              }
+            ],
+            "caption": "The campus feed and a student profile."
+          },
+          {
+            "heading": "Stack",
+            "body": [
+              "Next.js, React, TypeScript, and Tailwind on Vercel · Expo and React Native for iOS · Supabase (Postgres and auth) · Upstash Redis · Playwright on a dedicated VPS · OpenAI and Anthropic APIs."
+            ]
+          },
+          {
+            "heading": "Role",
+            "body": [
+              "Co-founded with Joud Bitar. I led the iOS app, built in Expo and React Native on the same menu logic, theme, and API contracts as the web app. On the web side, I built the bearer-auth bridge that lets the native client call the same Next.js routes, plus content moderation, account deletion, and the journal."
+            ]
+          },
+          {
+            "heading": "Outcome",
+            "body": [
+              "Live at traypal.app, starting with Trinity College, with a native iOS app on the same backend. One platform runs every school, and each new campus is a configuration change rather than a new app."
+            ]
+          },
+          {
+            "heading": "Press",
+            "body": [
+              "The Trinity Tripod profiled TrayPal in April 2026: how it started as “Better Menu,” the student-athletes, lifters, and students with dietary restrictions we interviewed while building it, and the plan to keep it free for students while expanding to other campuses."
+            ]
+          },
+          {
+            "images": [
+              {
+                "src": "/projects/traypal/tripod.jpg",
+                "alt": "Ethan Ambrossi and Joud Bitar at a table in Mather Hall with laptops"
+              }
+            ],
+            "wide": true,
+            "caption": "Joud Bitar and me in Mather Hall. Photo: The Trinity Tripod."
+          }
+        ],
+        "links": [
+          {
+            "label": "traypal.app",
+            "href": "https://traypal.app"
+          },
+          {
+            "label": "The Trinity Tripod — Coding and Community",
+            "href": "https://trinitytripod.com/features/coding-and-community-the-traypal-app-aims-to-improve-dining-at-trinity/"
+          }
+        ]
+      },
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind",
+        "Vercel",
+        "Expo",
+        "React Native",
+        "Supabase",
+        "Postgres",
+        "Upstash Redis",
+        "Playwright",
+        "OpenAI API",
+        "Anthropic API"
+      ],
+      "annotation": {
+        "what": "A dining-hall app with live menus, student ratings, and nutrition tracking, on the web at traypal.app and as a native iOS app on the same backend. It does not handle ordering or payments.",
+        "why": "Expo and React Native so the iOS app shares menu logic, theme, and API contracts with the Next.js web app; native Swift would have meant two codebases. Playwright scraping because the dining vendor offers no public API, with Redis in front so the API answers from cache.",
+        "breaks": "Menus depend on scraping DineOnCampus. If their markup or availability changes, menus go stale until the scraper is fixed; Redis keeps serving the last good data in the meantime.",
+        "learned": "The code was the easy part; the business was talking to users. A 60-second in-app survey got 24 responses: 13 said they'd be very disappointed if TrayPal disappeared, and the top complaint wasn't the app, it was that dining menus don't reflect what students want. Interviews with athletes, lifters, and students with dietary restrictions shaped the features, and pricing it for Trinity Athletics (competitor research, per-team budgets, a free pilot before asking anyone to pay) taught me that a product's first problem is getting someone to care, not whether they can afford it."
+      }
+    },
+    {
+      "id": "project-wright",
+      "slug": "wright",
+      "status": "shipped",
+      "title": "Wright",
+      "type": "AI · Full-Stack",
+      "role": "Solo",
+      "year": "2026",
+      "ratio": "3 / 4",
+      "cover": {
+        "logo": "/projects/wright/logo.svg",
+        "bg": "#1E2A44",
+        "width": "52%"
+      },
+      "study": {
+        "lede": "My dad was writing a book by copying and pasting between his manuscript and ChatGPT. Wright puts the AI inside the document instead: a word processor with a writing partner that knows his story, asks before it guesses, and drafts prose that sounds like him rather than like a chatbot.",
+        "heroWide": true,
+        "hero": [
+          {
+            "src": "/projects/wright/editor.jpg",
+            "alt": "Wright editor with a ribbon toolbar, a document page, and the Wright AI panel showing a drafted paragraph"
+          }
+        ],
+        "blocks": [
+          {
+            "heading": "Problem",
+            "body": [
+              "A general-purpose chatbot forgets the book between conversations. Every request meant re-explaining the characters, pasting in chapters, then pasting the answer back and fixing the formatting. Worse, when a detail was missing it just made one up, so the story slowly drifted away from what he actually intended."
+            ]
+          },
+          {
+            "heading": "The editor",
+            "body": [
+              "Wright is a full document editor first: a Word-style ribbon built on Tiptap, a document library, and .docx, .txt, .md, and .pdf import with .docx export, so a manuscript can move in and out without losing its formatting. The AI panel sits beside the page with quick actions for grammar and style, rewriting, brainstorming, and continuing from the cursor, and highlighted text flows straight into the conversation. Each mode is routed to the model that fits the job: Claude Haiku for fast, structured grammar passes, and Claude Sonnet for conversation and long-form prose."
+            ]
+          },
+          {
+            "images": [
+              {
+                "src": "/projects/wright/library.jpg",
+                "alt": "Wright document library with new-document, import, and recent documents"
+              }
+            ],
+            "wide": true,
+            "caption": "The document library."
+          },
+          {
+            "heading": "An agent that asks first",
+            "body": [
+              "Before writing anything, an evaluation step reads the request against the manuscript and the stored story context. If something important is missing, like a character’s motivation or how a scene should end, it asks one focused question instead of inventing an answer. A writing-mode selector (Ask Me First, Suggest Options, Draft Freely) sets how much it asks versus assumes.",
+              "Answers become canon. A small model files each one into a story-context database by category and scope, and another step checks it against existing canon and flags contradictions before it is saved. If the author skips a question, Wright offers three to five grounded options rather than quietly picking one. Retrieval scores stored context on character names, keyword overlap, category, and recency, and sends only the most relevant items to the model, with no vector store needed.",
+              "Every structured step returns JSON validated with zod, with one retry on bad output, and every step fails open: if an evaluation call breaks, the author can still write."
+            ]
+          },
+          {
+            "heading": "Writing that sounds less like AI",
+            "body": [
+              "Generated drafts go through an internal review pass before the author sees them. A second call checks the draft for patterns that read as AI-written, like stacked metaphors, explained emotions, and tidy thesis endings, and revises only where it finds them. Revisions that change the length too much are rejected, and any failure falls back to the original draft, so the review can never corrupt a generation. A naturalness control (Balanced, More natural, Raw, or preserve the current style) sets how strict the pass is."
+            ]
+          },
+          {
+            "images": [
+              {
+                "src": "/projects/wright/whats-new.jpg",
+                "alt": "What’s new modal describing naturalness controls and clarification questions"
+              }
+            ],
+            "wide": true,
+            "caption": "Announcing the naturalness controls inside the app."
+          },
+          {
+            "heading": "Stack",
+            "body": [
+              "Next.js, React, TypeScript, and Tailwind on Vercel · Tiptap · Anthropic API (Claude Sonnet and Haiku) · Supabase · zod · mammoth and html-to-docx for Word import and export · Vitest."
+            ]
+          },
+          {
+            "heading": "Role",
+            "body": [
+              "Solo. I designed and built the editor, the AI workflows, and the prompts, and shaped the features around how my dad actually writes."
+            ]
+          },
+          {
+            "heading": "Outcome",
+            "body": [
+              "My dad writes his book in Wright now instead of bouncing between a document and a chat window. The story context it builds up means the AI gets more useful the further into the book he gets."
+            ]
+          }
+        ],
+        "links": [
+          {
+            "label": "Live app",
+            "href": "https://wright-alpha.vercel.app"
+          },
+          {
+            "label": "GitHub",
+            "href": "https://github.com/weambrossi/wright"
+          }
+        ]
+      },
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Tailwind",
+        "Vercel",
+        "Tiptap",
+        "Anthropic API",
+        "Claude Sonnet",
+        "Claude Haiku",
+        "Supabase",
+        "zod",
+        "mammoth",
+        "html-to-docx",
+        "Vitest"
+      ],
+      "annotation": {
+        "what": "A word processor with an AI writing partner built in, made for my dad's book. It keeps a story-context database so the AI knows the manuscript, asks a question when a detail is missing, and reviews drafts for AI-sounding prose. It is not a general chatbot and does not publish anything.",
+        "why": "The AI lives inside the document instead of a separate chat window, because copy-pasting between the two was the original problem. Each mode is routed to the model that fits: Haiku for fast structured grammar passes, Sonnet for conversation and long-form prose. Retrieval scores stored context by character names, keywords, category, and recency instead of using a vector store, because the context is small and structured.",
+        "breaks": "Every AI step depends on the model returning valid JSON; zod validation with one retry catches most failures, and every step fails open so writing never blocks. Contradiction checks can miss conflicts phrased differently from existing canon. A wrong model ID or a dependency conflict can break the deploy, which happened once each.",
+        "learned": "A model that guesses is worse than one that asks. Making Wright ask one focused question, and refuse to save a skipped answer as canon, did more for the writing than any prompt wording. I also learned to match the model to the job: I started with the biggest model everywhere and moved most modes to Sonnet and grammar to Haiku once I saw what each task actually needed."
+      }
+    }
+  ],
+  "leadership": [
+    {
+      "id": "l2026",
+      "year": "2026",
+      "entries": [
+        {
+          "id": "lead-great-conversations-2026",
+          "org": "Trinity College — Great Conversations Seminar",
+          "meta": "First-Year Seminar Mentor · Hartford, CT · Fall 2026",
+          "bullets": [
+            "Mentoring incoming students through the Great Conversations first-year seminar, supporting their academic transition and discussion-based coursework."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l2025",
+      "year": "2025",
+      "entries": [
+        {
+          "id": "lead-f1rst-2025",
+          "org": "Trinity F1RST Pre-Orientation Program",
+          "meta": "F1RST-GEN Mentor · Hartford, CT · Aug 2025 – May 2027",
+          "bullets": [
+            "Supported a personal pod of 4 first-year students through 1-on-1 mentorship, offering guidance on navigating Trinity as a first-generation college student and sharing insights on academic and social transition.",
+            "Contributed to panel discussions for a cohort of 50 incoming students, speaking to the first-gen experience, and collaborated with a team of 14 mentors to coordinate and execute programming that built community and eased the transition to college."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l2023",
+      "year": "2023",
+      "entries": [
+        {
+          "id": "lead-prep-for-prep-2023",
+          "org": "Prep for Prep",
+          "meta": "Summer Advisor / Teaching Assistant · New York, NY · Jun – Aug 2023",
+          "bullets": [
+            "Delivered targeted instruction in Physics 1, using interactive and differentiated teaching strategies to support the comprehension of 2D kinematics for a cohort of 33 middle school students.",
+            "Mentored 76 rising 7th and 8th graders, providing academic guidance and personalized strategies to help them navigate the transition to competitive boarding schools, with a focus on time management, goal-setting, and self-advocacy."
+          ]
+        }
+      ]
+    }
+  ],
+  "organizations": [
+    {
+      "id": "org-men-of-color-alliance",
+      "org": "Men of Color Alliance",
+      "role": "Community Outreach Chair"
+    },
+    {
+      "id": "org-chapel-singers",
+      "org": "Trinity College Chapel Singers",
+      "role": "Secretary"
+    },
+    {
+      "id": "org-accidentals",
+      "org": "Trinity College Accidentals",
+      "role": "Business Manager"
+    }
+  ],
+  "studio": [
+    {
+      "id": "studio-the-territory",
+      "title": "The Territory",
+      "date": "April 2026",
+      "thumb": "/studio/the-territory.jpg",
+      "url": "https://youtu.be/9IZmrQc8bKo"
+    },
+    {
+      "id": "studio-go-getter",
+      "title": "Go Getter",
+      "date": "March 2026",
+      "thumb": "/studio/go-getter.jpg",
+      "url": "https://youtu.be/Aqz78lkrNLE"
+    },
+    {
+      "id": "studio-upon-a-hill",
+      "title": "Upon a Hill",
+      "date": "May 2023",
+      "thumb": "/studio/upon-a-hill.jpg",
+      "url": "https://youtu.be/LZQCsTMrnlc"
+    },
+    {
+      "id": "studio-exorcism-of-abbadon",
+      "title": "The Exorcism of Abbadon",
+      "date": "February 2023",
+      "thumb": "/studio/exorcism-of-abbadon.jpg",
+      "url": "https://youtu.be/BqrSclTRpxc"
+    }
+  ],
+  "facts": [
+    {
+      "id": "fact-school",
+      "q": "Where does Ethan go to school?",
+      "a": "Trinity College in Hartford, Connecticut."
+    },
+    {
+      "id": "fact-class-year",
+      "q": "What class year is Ethan?",
+      "a": null
+    },
+    {
+      "id": "fact-major",
+      "q": "What is Ethan studying?",
+      "a": null
+    },
+    {
+      "id": "fact-availability",
+      "q": "Is Ethan looking for work or internships?",
+      "a": null
+    },
+    {
+      "id": "fact-location",
+      "q": "Where is Ethan based?",
+      "a": null
+    }
+  ],
+  "notYet": [
+    {
+      "id": "notyet-ai-integration",
+      "skill": "AI integration (as a specialty)",
+      "why": "Wright and TrayPal call model APIs in production, but I'm still learning the engineering discipline around it (grounding, structured output, evals) in CPSC 415, so I don't claim it as a mastered specialty."
+    },
+    {
+      "id": "notyet-native-ios",
+      "skill": "iOS development (native Swift / SwiftUI)",
+      "why": "TrayPal's iOS app is Expo/React Native so it shares code with the web app; I haven't built a native Swift app."
+    },
+    {
+      "id": "notyet-linux",
+      "skill": "Linux (systems administration)",
+      "why": "I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration."
+    },
+    {
+      "id": "notyet-hpc",
+      "skill": "High-performance computing",
+      "why": "None of my projects have needed parallel or cluster computing, so I've prioritized shipping products over HPC."
+    }
+  ]
+}

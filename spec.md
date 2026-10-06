@@ -23,15 +23,17 @@ Implements [`intent/profile-chatbot.md`](intent/profile-chatbot.md) and
     "tagline": "Curious about almost everything.",
     "links": { "github": "...", "linkedin": "...", "email": "..." }
   },
-  "experience": [
+  "experience": [                              // grouped by year, as the page renders it
     {
-      "id": "exp-jpmc-2026",                    // anchor; scroll target
-      "org": "JPMorgan Chase",
-      "title": "QA Liquidity Engineer, Payments",
-      "location": null,
-      "start": "2026-06", "end": "2026-08",
-      "bullets": ["..."],
-      "skills": ["Playwright", "test automation"]
+      "id": "y2026", "year": "2026",            // year-rail anchor (unchanged)
+      "entries": [
+        {
+          "id": "exp-jpmc-2026",                // anchor on the card; scroll target
+          "org": "JPMorgan Chase",
+          "meta": "QA Liquidity Engineer, Payments · Summer 2026",   // exactly the text on the page
+          "bullets": ["..."]
+        }
+      ]
     }
   ],
   "projects": [
@@ -41,7 +43,7 @@ Implements [`intent/profile-chatbot.md`](intent/profile-chatbot.md) and
       "title": "TrayPal",
       "status": "shipped",                      // shipped | in-progress (in-progress is never claimed as done)
       "role": "Co-founder, iOS lead",
-      "year": 2026,
+      "year": "2026",
       "stack": ["Expo", "React Native", "Next.js", "Supabase", "Redis", "Playwright"],
       "links": ["https://traypal.app"],
       "annotation": {                           // the four questions, required for every project
@@ -53,16 +55,13 @@ Implements [`intent/profile-chatbot.md`](intent/profile-chatbot.md) and
       "study": { "...": "case-study content, unchanged from projects.js" }
     }
   ],
-  "leadership": [ { "id": "lead-f1rst-2025", "...": "same shape as experience" } ],
-  "organizations": [ { "id": "org-moca", "org": "Men of Color Alliance", "role": "Community Outreach Chair" } ],
-  "studio": [ { "id": "studio-the-territory", "title": "The Territory", "date": "2026-04", "url": "..." } ],
+  "leadership": [ { "id": "l2025", "year": "2025", "entries": [ { "id": "lead-f1rst-2025", "...": "same as experience" } ] } ],
+  "organizations": [ { "id": "org-men-of-color-alliance", "org": "Men of Color Alliance", "role": "Community Outreach Chair" } ],
+  "studio": [ { "id": "studio-the-territory", "title": "The Territory", "date": "April 2026", "url": "..." } ],
 
   "facts": [                                     // fact bank: answers not shown on the page
     { "id": "fact-school", "q": "Where does Ethan go to school?", "a": "Trinity College, Hartford, CT." },
-    { "id": "fact-class-year", "q": "What year is Ethan?", "a": "TODO" },
-    { "id": "fact-major", "q": "What is Ethan studying?", "a": "TODO" },
-    { "id": "fact-availability", "q": "Is Ethan looking for work?", "a": "TODO" },
-    { "id": "fact-location", "q": "Where is Ethan based?", "a": "TODO" }
+    { "id": "fact-class-year", "q": "What class year is Ethan?", "a": null }   // null = not written yet; never sent to the model
   ],
 
   "notYet": [ { "id": "notyet-...", "skill": "...", "why": "..." } ]
