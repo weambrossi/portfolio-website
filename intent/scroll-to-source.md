@@ -30,4 +30,4 @@ something they have to take on trust; with this, every answer points at the sour
 ## Open questions
 None blocking. The highlight style comes in the plan.
 
-**Approved by:** <your name>, <date>
+**Approved by:** Ethan Ambrossi, 2026-10-06

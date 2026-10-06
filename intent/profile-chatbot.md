@@ -41,6 +41,6 @@ Ethan has *not* done.
 
 ## Open questions
 - Fact bank contents: Ethan to write the entries (see `spec.md`).
-- "Not yet" inventory: draft in `spec.md`, Ethan to correct.
+- "Not yet" inventory: settled in `spec.md`.
 
-**Approved by:** <your name>, <date>
+**Approved by:** Ethan Ambrossi, 2026-10-06

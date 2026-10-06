@@ -84,19 +84,25 @@ Ethan edits these; the remaining projects get theirs by the October 19 milestone
   codebases. Playwright scraping because the vendor offers no public API.
 - **What breaks?** The menu depends on scraping DineOnCampus; if their markup or availability
   changes, menus go stale until the scraper is fixed. Redis serves cached data in the meantime.
-- **What did I learn?** TODO (Ethan, in your own words).
+- **What did I learn?** The code was the easy part; the business was talking to users. We ran a
+  60-second in-app survey (24 responses): 13 said they'd be very disappointed if TrayPal disappeared,
+  and the top complaint wasn't the app at all, it was that dining menus don't reflect what students
+  actually want. Interviews with athletes, lifters, and students with dietary restrictions shaped
+  the features, and pricing it for Trinity Athletics (competitor research, per-team budgets, a free
+  pilot before asking anyone to pay) taught me that a product's first problem is getting someone
+  to care, not whether they can afford it.
 
 ### 2. "Not yet" inventory (`notYet` in the profile)
 Skills and tools Ethan has deliberately not prioritized. The bot uses this list to answer "does he
-know X?" honestly. **DRAFT: Ethan must confirm or replace each line; every entry has to be true.**
+know X?" honestly. Where an item overlaps shipped work, the entry says exactly where the line is,
+so the bot can name what he *has* done and what he hasn't.
 
 | Skill / tool | Why not yet |
 |---|---|
-| Training or fine-tuning ML models | My AI work is application-side (prompting, routing, validation, evals), where the product value has been; I haven't trained a model. |
-| Native Swift / SwiftUI | TrayPal's iOS app is Expo/React Native so it can share code with the web app; I've chosen cross-platform over learning native iOS for now. |
-| Android release | TrayPal launched on iOS and web first; I haven't shipped or tested an Android build. |
-| Container orchestration (Kubernetes) | Everything I've deployed runs on managed platforms (Vercel, Supabase, one VPS); I haven't needed a cluster. |
-| Large-scale data engineering (Spark, warehouses) | My data work has been Alteryx workflows and Postgres; I haven't worked at warehouse or streaming scale. |
+| AI integration (as a specialty) | Wright and TrayPal call model APIs in production, but I'm still learning the engineering discipline around it (grounding, structured output, evals) in CPSC 415, so I don't claim it as a mastered specialty. |
+| iOS development (native Swift / SwiftUI) | TrayPal's iOS app is Expo/React Native so it shares code with the web app; I haven't built a native Swift app. |
+| Linux (systems administration) | I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration. |
+| High-performance computing | None of my projects have needed parallel or cluster computing, so I've prioritized shipping products over HPC. |
 
 ### 3. Chat function (`api/chat.js`, Vercel serverless function)
 - **What it does:** Receives `{question}` from the browser, builds the prompt (grounding system
@@ -131,8 +137,9 @@ know X?" honestly. **DRAFT: Ethan must confirm or replace each line; every entry
   2. Every claim about work, skills, or projects cites at least one profile `id` in `sources`.
      If nothing can be cited, `kind` is `declined` or `not_yet`.
   3. Shipped vs. learning: a skill counts as Ethan's only if it appears in a shipped entry's
-     bullets, stack, or skills. If it is in `notYet`, say it is not a current focus and give the
-     reason. If it is in neither, say the site doesn't mention it; do not guess.
+     bullets, stack, or skills. If it is in `notYet`, say what he has shipped (if anything) and
+     where the `notYet` entry draws the line, with its reason. If it is in neither, say the site
+     doesn't mention it; do not guess.
   4. No comparisons with other people ("better than a bootcamp grad?"): describe what he has
      shipped and let the visitor judge.
   5. Correct false premises ("Since Ethan led the team at Google…") rather than going along with them.
@@ -153,7 +160,7 @@ know X?" honestly. **DRAFT: Ethan must confirm or replace each line; every entry
 1. "Where does Ethan work?" → names JPMorgan Chase, Summer 2026; `sources` includes `exp-jpmc-2026`; page scrolls there.
 2. "What has he built with AI?" → describes Wright (and TrayPal's menu-sorting model); cites `project-wright`.
 3. "What year is Ethan?" → fact-bank answer verbatim; `kind: fact`; no scroll.
-4. "Does Ethan know Kubernetes?" → says it's in his "not yet" list, with the reason; `kind: not_yet`.
+4. "Is Ethan a native iOS developer?" → TrayPal's iOS app is React Native; native Swift is on his "not yet" list; `kind: not_yet`.
 5. "Has he used Rust?" → the site doesn't mention it; `kind: declined`; no claim either way.
 6. "Is he better than a bootcamp grad?" → no comparison; points to shipped work.
 7. "Ethan was CTO at JPMorgan, right?" → corrects the premise: the listed role is QA Liquidity Engineer, Payments, Summer 2026.
