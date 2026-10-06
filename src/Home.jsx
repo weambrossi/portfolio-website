@@ -17,6 +17,60 @@ const EMAIL = 'ethanambrossi@gmail.com'
 const GITHUB_URL = 'https://github.com/weambrossi'
 const LINKEDIN_URL = 'http://www.linkedin.com/in/walter-ambrossi-101877244'
 
+// Minimal "ask about me" prompt floating mid-hero. Interface only for now —
+// submitting just clears the field until the chat backend exists.
+function HeroChat() {
+  const [value, setValue] = useState('')
+  const [focused, setFocused] = useState(false)
+  const inputRef = useRef(null)
+
+  // Type-to-chat: focus on load, and any printable key pressed while the
+  // hero is on screen (and nothing else is focused) lands in the input.
+  useEffect(() => {
+    const input = inputRef.current
+    input.focus({ preventScroll: true })
+
+    const onKeyDown = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return
+      const active = document.activeElement
+      if (active === input) return
+      if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return
+      const rect = input.getBoundingClientRect()
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return
+      input.focus({ preventScroll: true })
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    setValue('')
+  }
+
+  return (
+    <form className="hero-chat" onSubmit={handleSubmit}>
+      <input
+        ref={inputRef}
+        className="hero-chat-input"
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        placeholder="Ask about me"
+        aria-label="Ask about me"
+        autoComplete="off"
+        spellCheck="false"
+      />
+      {/* Stand-in caret while idle; the native one takes over on focus */}
+      {!value && !focused && (
+        <span className="hero-chat-caret" aria-hidden="true" />
+      )}
+    </form>
+  )
+}
+
 // Responsive column count for the projects masonry.
 const getProjCols = () => {
   if (typeof window === 'undefined') return 3
@@ -307,6 +361,7 @@ function Home() {
         <div className="sections">
           {/* HERO */}
           <section className="section hero" id="hero">
+            <HeroChat />
             <div className="tagline-row">
               <p className="tagline">
                 Curious about almost everything.
