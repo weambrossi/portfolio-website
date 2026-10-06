@@ -7,7 +7,7 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 
 ## Commands
 ```
-# dev       npm run dev
+# dev       npm run dev             (also serves /api/chat; put the key in .env.local, see .env.example)
 # build     npm run build
 # lint      npm run lint
 # test      npm test                (Vitest: profile honesty checks)

@@ -103,7 +103,7 @@ so the bot can name what he *has* done and what he hasn't.
 | Linux (systems administration) | I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration. |
 | High-performance computing | None of my projects have needed parallel or cluster computing, so I've prioritized shipping products over HPC. |
 
-### 3. Chat function (`api/chat.js`, Vercel serverless function)
+### 3. Chat function (`api/chat.js` + `lib/chat.js`, Vercel serverless function)
 - **What it does:** Receives `{question}` from the browser, builds the prompt (grounding system
   prompt + the whole `profile.json`), calls OpenRouter, checks the reply, and returns
   `{answer, sources, kind}` to the browser.
@@ -179,7 +179,7 @@ models in Week 11, with results and failures recorded in `CHECKS.md`.
 - **Empty or over-long question:** 400 before any model call.
 - **OpenRouter error or timeout (20 s):** 502 with a friendly message; the page shows it and does not scroll.
 - **Missing `OPENROUTER_API_KEY`:** 500 with a server log naming the variable; the key is never echoed.
-- **Abuse / cost:** `max_tokens` capped at 400; question length capped at 500; the OpenRouter key has
+- **Abuse / cost:** `max_tokens` capped at 1000 (room for models that reason before answering; Week 3 saw empty replies with a low cap); question length capped at 500; the OpenRouter key has
   a hard credit limit set in the OpenRouter dashboard.
 
 ## Cost estimate

@@ -22,6 +22,9 @@ next starts. No code is written until this plan is approved.
 | `scripts/eval.mjs` | New. Runs `adversarial.json` through `api/chat.js`'s handler against `CHAT_MODEL`, prints PASS/FAIL per case plus token usage. |
 | `CHECKS.md` | New. Eval results for both models, failures kept even when unresolved, cost from OpenRouter usage. |
 | `package.json` | Add `vitest` (dev) and scripts `test`, `eval`. Nothing else new. |
+| `lib/chat.js` | New (step 4). The OpenRouter call and error handling, shared by `api/chat.js` and `scripts/eval.mjs`. |
+| `vite.config.js` | Step 4: dev-only middleware serving `/api/chat` locally. |
+| `tests/chat.test.js` | New (step 4). Handler contract and failure paths with `fetch` stubbed. |
 | `.env.example` | New. `OPENROUTER_API_KEY=` and `CHAT_MODEL=` with no values. |
 | `CLAUDE.md` | Commands updated (`vercel dev`, `npm test`, `npm run eval`). |
 
@@ -32,7 +35,7 @@ next starts. No code is written until this plan is approved.
 2. **Profile tests.** `tests/profile.test.js` + Vitest.
 3. **Grounding prompt + validator, offline.** `lib/prompt.js`, `lib/validate.js`, unit tests with
    canned model replies (valid, fenced, prose-wrapped, unknown ids, uncited claim, garbage).
-4. **Chat function.** `api/chat.js` wired to OpenRouter; run locally with `vercel dev` and `curl`.
+4. **Chat function.** `api/chat.js` (thin handler) + `lib/chat.js` (the OpenRouter call, shared with the eval) wired to OpenRouter; run locally with `npm run dev` (a small Vite middleware serves `/api/chat` from `.env.local`; chosen over `vercel dev` during step 4 so local work needs no Vercel login) and `curl`.
 5. **Adversarial eval, first pass.** `tests/adversarial.json` + `scripts/eval.mjs`; run against
    `xiaomi/mimo-v2.6-flash` and `minimax/minimax-m3`; record in `CHECKS.md`. Fix the prompt, rerun,
    record both runs. *(Done before the frontend so the prompt is tested without UI noise.)*
@@ -63,7 +66,7 @@ next starts. No code is written until this plan is approved.
 | 1 | `npm run build`; screenshots of each section before/after; click every year rail. | Identical pages; no console errors. |
 | 2 | `npm test` | Profile tests pass; deleting a project's `learned` field makes one fail. |
 | 3 | `npm test` | Validator tests pass for all six canned replies. |
-| 4 | `vercel dev`, then `curl -X POST localhost:3000/api/chat -d '{"question":"Where does Ethan work?"}'` | JSON with `kind: "profile"` and `sources` containing `exp-jpmc-2026`. Empty question → 400. |
+| 4 | `npm test` (handler tests with OpenRouter stubbed); `npm run dev`, then `curl -X POST localhost:5173/api/chat -d '{"question":"Where does Ethan work?"}'` | JSON with `kind: "profile"` and `sources` containing `exp-jpmc-2026`. Empty question → 400. |
 | 5 | `npm run eval` with each `CHAT_MODEL` | PASS/FAIL per case + summary + tokens, pasted into `CHECKS.md` for both models. Every fabrication case PASSes for the shipped model, or the failure is written up. |
 | 6 | Manual run of spec Behavior 1–10 in the browser, plus keyboard-only and reduced-motion checks. | Scrolls to the right entry for 1–2; no scroll for 3, 5, 9, 10; answer readable by screen reader (aria-live). |
 | 7 | `npm run eval` against the deployed URL; devtools network tab. | Same results as local; no key visible anywhere in the browser. |
