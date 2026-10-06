@@ -10,6 +10,7 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 # dev       npm run dev
 # build     npm run build
 # lint      npm run lint
+# test      npm test                (Vitest: profile honesty checks)
 # env       OPENROUTER_API_KEY, CHAT_MODEL   (Vercel env vars; .env.local for local dev, never committed)
 ```
 
@@ -27,3 +28,6 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 
 ## Common mistakes
 Things the agent got wrong before and must not repeat. Add to this list as they happen.
+- Adding a dev dependency with npm 10 failed with `Cannot read properties of null (reading 'edgesOut')`
+  (an npm peer-resolution bug). Use `npx -y npm@11 install -D <pkg>`; the resulting lockfile works with npm 10 `npm ci`.
+- Vitest 3 bundles its own Vite 7, which breaks JSX with this project's Vite 8. Use Vitest 4+.
