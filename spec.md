@@ -129,7 +129,7 @@ so the bot can name what he *has* done and what he hasn't.
   - Env vars: `OPENROUTER_API_KEY` (Vercel encrypted env only), `CHAT_MODEL`.
 - **Dependencies:** none new. It uses Node's built-in `fetch`.
 
-### 4. Grounding system prompt (`api/prompt.js`)
+### 4. Grounding system prompt (`lib/prompt.js`)
 - **What it does:** States the rules the model must follow. It is a graded artifact, so it lives in
   its own file and is reviewed like code.
   1. Answer only from the PROFILE and FACTS blocks. Quote facts exactly; never extend them.

@@ -13,9 +13,10 @@ next starts. No code is written until this plan is approved.
 | `src/scrollToSource.js` | New. Small pure helper: given `sources` and the document, returns the first id that exists, then scrolls the `.viewport` to it (smooth, or instant under reduced motion) and adds the highlight class for 3 s. |
 | `src/App.css` | Answer panel (fixed, top of screen, so it stays visible after the hero scrolls away), pending state, `.source-highlight` (outline + background, not color only). |
 | `api/chat.js` | New Vercel function: validate question, build messages, call OpenRouter, parse/validate the JSON reply, drop unknown ids, downgrade uncited claims, return `{answer, sources, kind}`. |
-| `api/prompt.js` | New. The grounding system prompt (spec §4) and a `buildMessages(question, profile)` function. Kept separate so it's reviewed as its own artifact. |
-| `api/validate.js` | New. Pure functions `parseReply(text)` and `checkReply(reply, validIds)`; no network, so they're unit-testable. |
-| `tests/validate.test.js` | New. Vitest unit tests for `validate.js` and `scrollToSource.js`. |
+| `lib/prompt.js` | New. The grounding system prompt (spec §4) and a `buildMessages(question, profile)` function. Kept separate so it's reviewed as its own artifact. |
+| `lib/validate.js` | New. Pure functions `parseReply(text)` and `checkReply(reply, validIds)`; no network, so they're unit-testable. *(Moved from `api/` to `lib/` during step 3: Vercel turns every file in `api/` into a public endpoint.)* |
+| `tests/validate.test.js` | New. Vitest unit tests for `prompt.js` and `validate.js`. |
+| `tests/scrollToSource.test.js` | New (step 6). Unit tests for `scrollToSource.js`. |
 | `tests/profile.test.js` | New. Every `id` in `profile.json` is unique; every project has all four annotation fields non-empty; no placeholder project is in the profile; every `id` renders as a DOM element. |
 | `tests/adversarial.json` | New. The ten spec questions plus at least two more, each with `expect_kind`, `must_cite` / `must_not_mention`, and `purpose`. |
 | `scripts/eval.mjs` | New. Runs `adversarial.json` through `api/chat.js`'s handler against `CHAT_MODEL`, prints PASS/FAIL per case plus token usage. |
@@ -29,7 +30,7 @@ next starts. No code is written until this plan is approved.
    point `Home.jsx` and `projects.js` at it, add `id`s to entries. Draft four-question annotations
    for TrayPal and Wright. *(Oct 19 milestone: "profile drafted.")*
 2. **Profile tests.** `tests/profile.test.js` + Vitest.
-3. **Grounding prompt + validator, offline.** `api/prompt.js`, `api/validate.js`, unit tests with
+3. **Grounding prompt + validator, offline.** `lib/prompt.js`, `lib/validate.js`, unit tests with
    canned model replies (valid, fenced, prose-wrapped, unknown ids, uncited claim, garbage).
 4. **Chat function.** `api/chat.js` wired to OpenRouter; run locally with `vercel dev` and `curl`.
 5. **Adversarial eval, first pass.** `tests/adversarial.json` + `scripts/eval.mjs`; run against
