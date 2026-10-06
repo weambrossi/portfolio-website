@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { projectGroups, projectsOrdered } from './projects.js'
+import profile from './profile.json'
 
 const sections = [
   { id: 'hero', label: null },
@@ -13,9 +14,9 @@ const sections = [
 const navItems = sections.filter((s) => s.label)
 
 // Shared by the hero links and the Contact section.
-const EMAIL = 'ethanambrossi@gmail.com'
-const GITHUB_URL = 'https://github.com/weambrossi'
-const LINKEDIN_URL = 'http://www.linkedin.com/in/walter-ambrossi-101877244'
+const EMAIL = profile.person.links.email
+const GITHUB_URL = profile.person.links.github
+const LINKEDIN_URL = profile.person.links.linkedin
 
 // Minimal "ask about me" prompt floating mid-hero. Interface only for now —
 // submitting just clears the field until the chat backend exists.
@@ -101,146 +102,19 @@ const distributeGroups = (groups, cols) => {
 }
 
 // Reverse-chronological work history, grouped by year for the jump-nav.
-const experience = [
-  {
-    id: 'y2026',
-    year: '2026',
-    entries: [
-      {
-        org: 'JPMorgan Chase',
-        meta: 'QA Liquidity Engineer, Payments · Summer 2026',
-        bullets: [
-          'Built automated test coverage for liquidity-platform services, cutting manual regression time per release.',
-          'Authored Playwright end-to-end suites validating payment flows across digital and platform solutions.',
-          'Partnered with the Payments team to triage and reproduce production issues ahead of releases.',
-        ],
-      },
-      {
-        org: 'Trinity College, Dept. of Computer Science',
-        meta: 'Undergraduate Teaching Assistant · Hartford, CT · Jan – May 2026',
-        bullets: [
-          'Supported a 13-student Data Structures and Algorithms course by grading assignments, running weekly labs, and providing real-time debugging help.',
-          'Held TA sessions twice a week, offering individualized help on course concepts and code to improve student understanding and assignment completion.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'y2025',
-    year: '2025',
-    entries: [
-      {
-        org: 'Strategic Value Partners',
-        meta: 'Software Engineering Intern · Greenwich, CT · Jun – Aug 2025',
-        bullets: [
-          'Engineered a scalable ASP.NET Core 8 MVC + Razor Pages application to modernize a legacy WPF fund-accounting dashboard used by firm-wide operations and trading teams.',
-          'Integrated Geneva APIs with RabbitMQ to build asynchronous pipelines for portfolio refresh and trade transfer, eliminating manual workflows and supporting automated deployment.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'y2024',
-    year: '2024',
-    entries: [
-      {
-        org: 'JPMorgan Chase',
-        meta: 'OTC Client Clearing Service Intern · New York, NY · Jun – Aug 2024',
-        bullets: [
-          'Built an Alteryx workflow to streamline the client roll-period process, increasing portfolio processing capacity 1.5x while reducing risk exposure from margin calls and settlement cycles.',
-          'Built a compliance-monitoring tool in Alteryx to automatically detect unauthorized trades, strengthening pre-trade risk controls.',
-        ],
-      },
-    ],
-  },
-]
+const experience = profile.experience
 
 // Leadership & mentorship history — same shape as experience, grouped by year.
 // Ids are prefixed `l` so anchors don't collide with the experience rail.
-const leadership = [
-  {
-    id: 'l2026',
-    year: '2026',
-    entries: [
-      {
-        org: 'Trinity College — Great Conversations Seminar',
-        meta: 'First-Year Seminar Mentor · Hartford, CT · Fall 2026',
-        bullets: [
-          'Mentoring incoming students through the Great Conversations first-year seminar, supporting their academic transition and discussion-based coursework.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'l2025',
-    year: '2025',
-    entries: [
-      {
-        org: 'Trinity F1RST Pre-Orientation Program',
-        meta: 'F1RST-GEN Mentor · Hartford, CT · Aug 2025 – May 2027',
-        bullets: [
-          'Supported a personal pod of 4 first-year students through 1-on-1 mentorship, offering guidance on navigating Trinity as a first-generation college student and sharing insights on academic and social transition.',
-          'Contributed to panel discussions for a cohort of 50 incoming students, speaking to the first-gen experience, and collaborated with a team of 14 mentors to coordinate and execute programming that built community and eased the transition to college.',
-        ],
-      },
-    ],
-  },
-  {
-    id: 'l2023',
-    year: '2023',
-    entries: [
-      {
-        org: 'Prep for Prep',
-        meta: 'Summer Advisor / Teaching Assistant · New York, NY · Jun – Aug 2023',
-        bullets: [
-          'Delivered targeted instruction in Physics 1, using interactive and differentiated teaching strategies to support the comprehension of 2D kinematics for a cohort of 33 middle school students.',
-          'Mentored 76 rising 7th and 8th graders, providing academic guidance and personalized strategies to help them navigate the transition to competitive boarding schools, with a focus on time management, goal-setting, and self-advocacy.',
-        ],
-      },
-    ],
-  },
-]
+const leadership = profile.leadership
 
 // Ongoing campus roles — rendered as a plain list, not bullet points.
-const organizations = [
-  { org: 'Men of Color Alliance', role: 'Community Outreach Chair' },
-  { org: 'Trinity College Chapel Singers', role: 'Secretary' },
-  { org: 'Trinity College Accidentals', role: 'Business Manager' },
-]
+const organizations = profile.organizations
 
 // Studio — films & experiments, newest first. No case studies; each card links
 // out to YouTube. `thumb` lives in public/studio/ (omit it to show the gray
 // placeholder until one exists).
-const studio = [
-  {
-    id: 'the-territory',
-    title: 'The Territory',
-    date: 'April 2026',
-    thumb: '/studio/the-territory.jpg',
-    url: 'https://youtu.be/9IZmrQc8bKo',
-  },
-  {
-    id: 'go-getter',
-    title: 'Go Getter',
-    date: 'March 2026',
-    thumb: '/studio/go-getter.jpg',
-    url: 'https://youtu.be/Aqz78lkrNLE',
-  },
-  {
-    id: 'upon-a-hill',
-    title: 'Upon a Hill',
-    date: 'May 2023',
-    thumb: '/studio/upon-a-hill.jpg',
-    url: 'https://youtu.be/LZQCsTMrnlc',
-  },
-  {
-    id: 'exorcism-of-abbadon',
-    title: 'The Exorcism of Abbadon',
-    date: 'February 2023',
-    thumb: '/studio/exorcism-of-abbadon.jpg',
-    url: 'https://youtu.be/BqrSclTRpxc',
-  },
-]
+const studio = profile.studio
 
 // Responsive column count for the studio grid (matches the design spec).
 const getStudioCols = () => {
@@ -412,8 +286,8 @@ function Home() {
               <div className="exp-content">
                 {experience.map((group) => (
                   <div className="exp-year-group" id={group.id} key={group.id}>
-                    {group.entries.map((card, i) => (
-                      <article className="exp-card" key={i}>
+                    {group.entries.map((card) => (
+                      <article className="exp-card" id={card.id} key={card.id}>
                         <h3 className="exp-card-title">{card.org}</h3>
                         <p className="exp-card-meta">{card.meta}</p>
                         <ul className="exp-card-bullets">
@@ -463,6 +337,7 @@ function Home() {
                         >
                           {p.cover ? (
                             <div
+                              id={p.id}
                               className="proj-image proj-cover"
                               style={{ aspectRatio: p.ratio, background: p.cover.bg }}
                             >
@@ -517,8 +392,8 @@ function Home() {
               <div className="exp-content">
                 {leadership.map((group) => (
                   <div className="exp-year-group" id={group.id} key={group.id}>
-                    {group.entries.map((card, i) => (
-                      <article className="exp-card" key={i}>
+                    {group.entries.map((card) => (
+                      <article className="exp-card" id={card.id} key={card.id}>
                         <h3 className="exp-card-title">{card.org}</h3>
                         <p className="exp-card-meta">{card.meta}</p>
                         <ul className="exp-card-bullets">
@@ -537,7 +412,7 @@ function Home() {
                     <h3 className="exp-card-title">Organizations</h3>
                     <ul className="exp-card-roles">
                       {organizations.map((o) => (
-                        <li key={o.org}>
+                        <li id={o.id} key={o.id}>
                           <span className="role-org">{o.org}</span>
                           <span className="role-title">, {o.role}</span>
                         </li>
@@ -557,6 +432,7 @@ function Home() {
                   <div className="studio-col" key={ci}>
                     {column.map((item) => (
                       <a
+                        id={item.id}
                         className="studio-card"
                         href={item.url}
                         target="_blank"
