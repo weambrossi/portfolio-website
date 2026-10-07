@@ -7,16 +7,17 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 
 ## Commands
 ```
-# dev       npm run dev
+# dev       npm run dev             (also serves /api/chat; put the key in .env.local, see .env.example)
 # build     npm run build
 # lint      npm run lint
-# test      npm test                (Vitest: profile honesty checks)
+# test      npm test                (Vitest: profile, prompt, validator, handler)
+# eval      npm run eval -- --model <id>   (adversarial set, real API calls, ~3¢ per model)
 # env       OPENROUTER_API_KEY, CHAT_MODEL   (Vercel env vars; .env.local for local dev, never committed)
 ```
 
 ## Conventions
 - Language: JavaScript (React for the page, Node for `api/` serverless functions).
-- Models via OpenRouter: primary xiaomi/mimo-v2.6-flash, comparison minimax/minimax-m3.
+- Models via OpenRouter: primary minimax/minimax-m3, comparison xiaomi/mimo-v2.6-flash (see CHECKS.md).
 - `src/profile.json` is the single source of truth. Every citable entry has an `id` equal to its DOM anchor.
 - Design notes live in `docs/`; chain docs (`spec.md`, `plan.md`, `CHECKS.md`, `ANNOTATION.md`) at the root.
 

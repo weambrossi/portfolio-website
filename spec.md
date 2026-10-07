@@ -103,7 +103,7 @@ so the bot can name what he *has* done and what he hasn't.
 | Linux (systems administration) | I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration. |
 | High-performance computing | None of my projects have needed parallel or cluster computing, so I've prioritized shipping products over HPC. |
 
-### 3. Chat function (`api/chat.js`, Vercel serverless function)
+### 3. Chat function (`api/chat.js` + `lib/chat.js`, Vercel serverless function)
 - **What it does:** Receives `{question}` from the browser, builds the prompt (grounding system
   prompt + the whole `profile.json`), calls OpenRouter, checks the reply, and returns
   `{answer, sources, kind}` to the browser.
@@ -112,13 +112,13 @@ so the bot can name what he *has* done and what he hasn't.
   `package.json`. The alternatives: Python on Vercel works but adds a second runtime and toolchain
   for one file; Java has no first-class Vercel function runtime; the Week 4 Java/Python
   key-on-server examples need a long-running server, which Vercel doesn't host.
-- **Model:** primary `xiaomi/mimo-v2.6-flash`, comparison `minimax/minimax-m3` (class default),
-  both through OpenRouter. **Why:** the task is short reading comprehension over a ~6k-token
-  document, which flash-class models handle. I used both in Week 3, so the API behavior is known.
-  The sheet requires comparing a cheap model against a stronger one: both run the full adversarial
-  test set, and the cheaper model ships unless it fails a fabrication case the stronger one passes.
-  If both fabricate, `anthropic/claude-haiku-4.5` is the fallback (more expensive, stronger
-  instruction-following). The model is set in `CHAT_MODEL`, so switching doesn't need a code change.
+- **Model:** primary `minimax/minimax-m3`, comparison `xiaomi/mimo-v2.6-flash`, both through
+  OpenRouter. **Why:** both ran the full adversarial set (results in [`CHECKS.md`](CHECKS.md)).
+  Neither fabricated. mimo was about 5× cheaper but took 11–21 s per answer and sometimes timed out,
+  while minimax answered in about 4 s and passed every real case. At about $0.0008 per question,
+  minimax still meets "really cheap" (1,000 questions ≈ $0.85). *(Changed 2026-10-06 from mimo as
+  primary, based on the eval.)* `anthropic/claude-haiku-4.5` remains the fallback if a future run
+  shows fabrication. The model is set in `CHAT_MODEL`, so switching doesn't need a code change.
 - **Why no RAG:** the whole profile is a few thousand tokens and fits in one prompt. Retrieval would
   add an embeddings call and could drop the one entry that answers the question (Week 4's lesson).
 - **Interfaces:**
@@ -179,14 +179,13 @@ models in Week 11, with results and failures recorded in `CHECKS.md`.
 - **Empty or over-long question:** 400 before any model call.
 - **OpenRouter error or timeout (20 s):** 502 with a friendly message; the page shows it and does not scroll.
 - **Missing `OPENROUTER_API_KEY`:** 500 with a server log naming the variable; the key is never echoed.
-- **Abuse / cost:** `max_tokens` capped at 400; question length capped at 500; the OpenRouter key has
+- **Abuse / cost:** `max_tokens` capped at 1000 (room for models that reason before answering; Week 3 saw empty replies with a low cap); question length capped at 500; the OpenRouter key has
   a hard credit limit set in the OpenRouter dashboard.
 
 ## Cost estimate
-About 6,000 input tokens (prompt + profile) and 150 output tokens per question. For flash-class
-models at well under $1 per million input tokens, that's a small fraction of a cent per question.
-A 10-question test run against both models is roughly 120k tokens, about a cent. Real prices get
-recorded in `CHECKS.md` from OpenRouter's usage data, not guessed.
+Measured, not guessed (see `CHECKS.md`): about 4,500 input and 150–300 output tokens per question.
+minimax-m3 costs about $0.0008 per question; one full eval (18 cases × 2 runs) is about 3¢. Total
+eval spend through 2026-10-06 was $0.09.
 
 ## Out of scope
 Multi-turn conversation, voice (Week 7, separate intent), storing questions, embeddings/RAG, and
