@@ -90,6 +90,11 @@ describe('buildMessages', () => {
     expect(system.content).not.toMatch(/\.jpg|\.svg/)
   })
 
+  it("tells the model today's date so past roles aren't called current", () => {
+    const [sys] = buildMessages('q', profile, new Date('2026-10-06T16:00:00Z'))
+    expect(sys.content).toContain('Today is October 6, 2026.')
+  })
+
   it('stays small enough to send whole', () => {
     expect(system.content.length).toBeLessThan(40000)
   })

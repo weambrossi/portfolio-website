@@ -31,15 +31,15 @@ describe('POST /api/chat', () => {
     const [url, init] = fetch.mock.calls[0]
     expect(url).toBe('https://openrouter.ai/api/v1/chat/completions')
     expect(init.headers.Authorization).toBe('Bearer test-key')
-    expect(JSON.parse(init.body).model).toBe('xiaomi/mimo-v2.6-flash')
+    expect(JSON.parse(init.body).model).toBe('minimax/minimax-m3')
   })
 
   it('uses CHAT_MODEL when set', async () => {
-    vi.stubEnv('CHAT_MODEL', 'minimax/minimax-m3')
+    vi.stubEnv('CHAT_MODEL', 'xiaomi/mimo-v2.6-flash')
     const fetch = modelReplies('{"answer":"x","sources":[],"kind":"declined"}')
     vi.stubGlobal('fetch', fetch)
     await post({ question: 'q' })
-    expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe('minimax/minimax-m3')
+    expect(JSON.parse(fetch.mock.calls[0][1].body).model).toBe('xiaomi/mimo-v2.6-flash')
   })
 
   it('rejects empty, overlong, and non-JSON questions before calling the model', async () => {
