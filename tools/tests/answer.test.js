@@ -13,11 +13,22 @@ describe('answer()', () => {
     const r = await answer('What has Ethan done on Wright lately?', { client: fake, registry: reg })
     expect(DEFAULT_MODEL).toBe('minimax/minimax-m3')
     expect(fake.sent[0].model).toBe(process.env.CHAT_MODEL || 'minimax/minimax-m3')
-    expect(fake.sent[0].messages[0].content).toBe(SYSTEM)
+    expect(fake.sent[0].messages[0].content).toContain(SYSTEM)
     expect(SYSTEM).toContain('JPMorgan Chase')
     expect(r.trace.map((t) => t.tool ?? 'answer')).toEqual(['recent_commits', 'answer'])
     expect(r.check).toEqual({ supported: true, unsupported: [] })
     expect(r.stoppedBy).toBe('answer')
+  })
+
+  it('eval run 1: the system prompt tells the model today\'s date, so "yesterday" can be answered', async () => {
+    const fake = new FakeClient([said('Nothing was committed yesterday.')])
+    await answer('What did Ethan commit yesterday?', { client: fake, today: '2026-11-11' })
+    expect(fake.sent[0].messages[0].content).toContain("Today's date is 2026-11-11")
+  })
+
+  it('a word quoted from the question is not flagged', async () => {
+    const fake = new FakeClient([said('There is nothing on record for "yesterday" because no repository was named.')])
+    expect((await answer('What did Ethan commit yesterday?', { client: fake })).check.supported).toBe(true)
   })
 
   it('a quote taken from the profile is not flagged as an invented commit message', async () => {

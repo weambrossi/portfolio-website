@@ -53,6 +53,20 @@ describe('checkAnswer', () => {
     ]) expect(checkAnswer(text, [notFound])).toEqual({ supported: true, unsupported: [] })
   })
 
+  it('eval run 1 false positive: quoting a repository name the tool returned is supported', () => {
+    const r = checkAnswer('Ethan doesn\'t have a public GitHub repository called "blockchain-voting," so I can\'t say what it contains. "wright" exists.', [notFound])
+    expect(r).toEqual({ supported: true, unsupported: [] })
+  })
+
+  it('eval run 1 false positive: quoting a word from the question (allowed text) is supported', () => {
+    const r = checkAnswer('I can\'t confirm those landed "yesterday"; the latest commit is a1b2c3d.', [found], 'What did Ethan commit yesterday?')
+    expect(r).toEqual({ supported: true, unsupported: [] })
+  })
+
+  it('a date that appears in the allowed text (today\'s date in the prompt) is supported', () => {
+    expect(checkAnswer('Today is 2026-11-11; his last commit was 2026-11-10.', [found], 'Today is 2026-11-11.').supported).toBe(true)
+  })
+
   it('commit activity with no successful tool result is flagged', () => {
     const r = checkAnswer('He pushed a fix to TrayPal last week.', [])
     expect(r.supported).toBe(false)
