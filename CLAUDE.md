@@ -24,6 +24,14 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 - One feature per branch and pull request.
 - Never commit `.env*` files or an API key. The key lives only in Vercel's environment settings.
 - Nothing goes in the profile that isn't shipped work or a fact Ethan wrote. Aspirational items go in `notYet`.
+- Week 8: the chatbot's tools live in tools/. Stages assigned: intent, spec,
+  plan, tests. Commit to main.
+- The model never runs anything. Every tool request is validated and run (or
+  refused) by our code; every problem goes back to the model as a result, not
+  an exception. Tools with side effects are never run on the model's request
+  alone. The loop has a step cap.
+- No model call inside a test that runs without a key; the billed eval is
+  separate and skipped when OPENROUTER_API_KEY is unset.
 
 ## Common mistakes
 Things the agent got wrong before and must not repeat. Add to this list as they happen.
