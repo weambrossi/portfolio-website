@@ -73,3 +73,89 @@ function's contract), and the codebase is small enough for one session. A read-o
 may be used once in step 1 to diff rendered text before/after the extraction.
 
 **Approved by:** Ethan Ambrossi, 2026-10-06
+
+---
+
+## Week 8
+
+Implements the "Week 8: one tool" section of [`spec.md`](spec.md). Commits go to `main` (Week 8
+working rule). No code is committed until this section is approved.
+
+### Files
+| File | Purpose |
+|---|---|
+| `src/profile.json` | New. What the chatbot knows: experience, leadership, organizations, the two real projects (TrayPal, Wright) with annotations, studio films, `notYet`, and the facts Ethan has written. The page keeps its inline data for now (Week 6 step 1 is still open). |
+| `tools/schema.js` | The `recent_commits` schema (what the model sees) and `validate(schema, args)`, plain code that checks arguments against the same schema. |
+| `tools/github.js` | `recentCommits({repo, count}, {fetch})`. Fixed owner `weambrossi`, 10 s timeout, every failure returned as a result. `fetch` is injectable so tests never touch the network. |
+| `tools/registry.js` | `REGISTRY` (`name → {schema, run, sideEffect}`) and `runTool(name, argsString, registry)`. It parses, validates, refuses unknown tools, holds side effects as pending, and never throws. |
+| `tools/loop.js` | `runLoop({question, client, model, registry, maxSteps})`: the loop, the trace, the cap sentence, and the cost sum. |
+| `tools/check.js` | `checkAnswer(answer, trace)`: the claim check (spec behavior 9). |
+| `tools/prompt.js` | The system prompt: the §4 grounding rules plus when to call the tool, and the profile. |
+| `tools/openrouter.js` | `openRouterClient(key)`: a `chat({model, messages, tools, max_tokens})` wrapper over `fetch` that returns OpenRouter's JSON. It has the same interface as the test's fake client. |
+| `tools/answer.js` | `answer(question, opts)`: the one answer function the typed path uses now and the voice path will use later. |
+| `tools/tests/registry.test.js`, `loop.test.js`, `check.test.js`, `github.test.js` | No-key tests with a scripted `FakeClient` and a stubbed `fetch`. |
+| `tools/tests/eval.test.js` | The billed eval: 5 questions × 2 models. `describe.skipIf(!OPENROUTER_API_KEY)`. It writes rows to `tools/eval-results.json`, which feed `CHECKS.md`. |
+| `tools/CHECKS.md` | The eval table, the three totals, Misuse cases, What the check cannot catch, The cost of a tool, and the linter's findings. |
+| `api/chat.js` | Vercel function: validates the question, calls `answer()`, returns `{answer, trace, stoppedBy, cost, check}`. |
+| `vite.config.js` | A dev-only middleware that serves `/api/chat` through the same handler, so `npm run dev` works without the Vercel CLI. |
+| `src/Home.jsx`, `src/App.css` | The hero input POSTs to `/api/chat` and shows the answer (a pending state, then an `aria-live` answer line). |
+| `package.json` | Adds `vitest` (dev) and the scripts `test` (no key) and `eval` (billed). |
+| `.env.example` | `OPENROUTER_API_KEY=`, `CHAT_MODEL=`, `GITHUB_TOKEN=` with no values. |
+
+### Order of work
+Each step writes its tests first, runs them so they fail, and commits them failing. Then it writes
+the code and commits the green run. The history shows red before green.
+
+1. **Registry and validation:** the single-shot result, bad arguments (missing, wrong type,
+   unexpected key, bad JSON), unknown tool, and the side effect held. Then `schema.js` and
+   `registry.js`.
+2. **GitHub tool:** a stubbed `fetch` for 200, 404 (lists public repos), 403 rate limit, network
+   error, and timeout. Then `github.js`.
+3. **Loop:** the scripted model for the single shot (result returned as a `tool` message with the
+   right `tool_call_id`), a bad call followed by a correction, an unknown tool, the endless caller
+   stopped at the cap with the program's sentence, the side effect held through the loop, and
+   parallel calls. Then `loop.js`.
+4. **Claim check:** an invented SHA, date, quote, a not-found repository described as real, and
+   commit talk with no tool call are all flagged. Supported answers pass. Then `check.js`. Then
+   `npm run lint` and record the findings.
+5. **Wire into the chatbot:** `prompt.js`, `openrouter.js`, `answer.js`, `api/chat.js`, the Vite
+   dev middleware, and the hero input. Check by hand: one real question through `npm run dev`.
+6. **Billed eval:** `eval.test.js` on both models, then `CHECKS.md`.
+7. **Findings, tag, push:** `week08-submitted`.
+
+### Risks
+| What could break | How I'd notice / what I'd do |
+|---|---|
+| The model never calls the tool. | Eval question 1 fails the "must call" check. Make the tool description an instruction ("call this before …"). |
+| The model answers recent-work questions from the profile and invents activity. | The claim check flags commit talk without a tool result. Eval question 4 targets this. |
+| GitHub rate limit (60/hour unauthenticated; Vercel shares IPs). | The tool returns a rate-limit error result. Set `GITHUB_TOKEN` (public read-only, no scopes) in Vercel env. |
+| An error message the model can't act on, so it retries until the cap. | The trace shows repeated identical calls. Every error says what to do instead. |
+| The key leaks into the repo or the browser. | `git grep -nE "sk-or-"` stays empty. The browser only talks to `/api/chat`. `.env*` is already gitignored. |
+| The profile drifts from the page, because the page still has its own copy of the data. | Accepted for Week 8. Fixed by Week 6 step 1. |
+| No voice path exists yet. | The lab expects typed and voice both to use the answer function. Only typed exists, and that is stated in `CHECKS.md`. Week 7's route will import `answer()`. |
+
+### Questions asked about this plan
+- **If the model asks for the tool with the wrong argument name, what exactly goes back to it, and
+  what does the test assert?** For example, `{"repository": "traypal"}`. The first problem
+  `validate` finds is the missing required key, so the result is `{"error": "missing required
+  argument 'repo'. Call recent_commits with {\"repo\": \"<name>\"}"}` as a `tool` message with
+  that call's id. The test asserts the error text, that `recentCommits` was not called, that the
+  loop asked the model again, and that the corrected second call ran.
+- **What stops a model that asks for the same tool ten times, and what does the visitor see?**
+  The step cap: four model calls, counted in code, not by the model. After the fourth, the loop
+  returns the fixed sentence "I couldn't finish looking that up. Try asking about one repository at
+  a time." with `stoppedBy: "cap"`. The test scripts ten tool calls and asserts that only four were
+  sent and the program's sentence came back.
+- **If the model answers about a repository the tool said doesn't exist, which line of code
+  notices?** `checkAnswer` in `tools/check.js`. It collects every `found: false` repository from the
+  trace and flags any answer sentence that names one without a not-found phrase.
+
+### Proof
+| Kind | What | What it proves | What it costs |
+|---|---|---|---|
+| No key | `npm test` | The six misuse cases (single shot, bad arguments, unknown tool, endless caller, side effect held, unsupported claim) plus GitHub errors and parallel calls, all against a scripted model and a stubbed `fetch`. It proves that **our code** handles each case every time. It doesn't prove a real model behaves. | $0, under a second, deterministic. |
+| No key | `npm run lint` | ESLint over `tools/` and `api/`. The findings are recorded in `CHECKS.md`. | $0 |
+| Billed | `npm run eval` with `OPENROUTER_API_KEY` set | 5 questions × `minimax/minimax-m3` and `anthropic/claude-haiku-5.5`: which tools were called, steps, must/must-not words, the claim check, cost, and seconds. It proves how **real models** use the schema, and it measures the cost of a tool call. It is a sample, not a guarantee. | About $0.01–0.02 per run. Not run in CI. |
+| By hand | `npm run dev`, then ask "What has Ethan been working on lately?" in the hero | The tool is wired into the real answer path. The trace in the response shows the call and its result. | One question, under $0.001. |
+
+**Approved by:** Ethan Ambrossi, 2026-11-11
