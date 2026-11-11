@@ -27,3 +27,6 @@ dist-ssr
 .env
 .env*
 !.env.example
+
+# Latest eval run (kept runs are tools/eval-results-run*.json)
+tools/eval-results.json
