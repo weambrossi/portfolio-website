@@ -4,7 +4,7 @@
 // see tools/CHECKS.md, "What the check cannot catch".
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const NEGATION = /\b(couldn'?t|could not|can'?t|cannot|no public|not found|doesn'?t|does not|don'?t|isn'?t|is not|wasn'?t|was not|there is no|there's no|unable|no such|not exist|no repo|no record|not on github|not available|unavailable)\b/i
+const NEGATION = /\b(nothing|never|couldn'?t|could not|can'?t|cannot|no public|not found|doesn'?t|does not|don'?t|isn'?t|is not|wasn'?t|was not|there is no|there's no|unable|no such|not exist|no repo|no record|not on github|not available|unavailable)\b/i
 const COMMIT_TALK = /\b(commit(?:ted|s)?|pushed|pushing)\b/i
 
 // allowedText: other sources the answer may quote or date from (the question, the profile, today's
@@ -21,6 +21,8 @@ export function checkAnswer(answer, trace, allowedText = '') {
   // Quotes and dates may also come from the question, the profile, or anything a tool returned
   // (a repo name, the list of public repos): eval run 1 flagged those as invented.
   const allowed = (allowedText + ' ' + JSON.stringify(results)).toLowerCase()
+  // "November 10" may name a date the allowed text gives as 2026-11-10 (eval run 2: yesterday).
+  for (const [d] of allowedText.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) monthDays.add(monthDay(Number(d.slice(5, 7)) - 1, Number(d.slice(8, 10))))
   const unsupported = []
 
   for (const [sha] of answer.matchAll(/\b[0-9a-f]{7,40}\b/gi)) {

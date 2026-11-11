@@ -17,7 +17,8 @@ export async function answer(question, { client, model, registry = REGISTRY, max
   client ??= openRouterClient(process.env.OPENROUTER_API_KEY)
   const started = Date.now()
   const r = await runLoop({ question, system: `${SYSTEM}\n\n${dated}`, client, model, registry, maxSteps, ctx })
-  const check = checkAnswer(r.answer, r.trace, `${PROFILE_TEXT} ${question} ${dated}`)
+  const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)
+  const check = checkAnswer(r.answer, r.trace, `${PROFILE_TEXT} ${question} ${dated} Yesterday was ${yesterday}.`)
   if (!check.supported) console.warn('[chat] unsupported claims:', check.unsupported)
   return { ...r, model, check, seconds: Number(((Date.now() - started) / 1000).toFixed(2)) }
 }
