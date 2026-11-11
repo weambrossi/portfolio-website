@@ -43,9 +43,29 @@ function HeroChat() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [])
 
-  const handleSubmit = (e) => {
+  const [reply, setReply] = useState('')
+  const [pending, setPending] = useState(false)
+
+  const handleSubmit = async (e) => {
     e.preventDefault()
-    setValue('')
+    const question = value.trim()
+    if (!question || pending) return
+    setPending(true)
+    setReply('')
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ question }),
+      })
+      const data = await res.json().catch(() => ({}))
+      setReply(data.answer ?? data.error ?? 'Something went wrong. Try again.')
+      setValue('')
+    } catch {
+      setReply("I couldn't reach the chatbot. Check your connection and try again.")
+    } finally {
+      setPending(false)
+    }
   }
 
   return (
@@ -67,6 +87,9 @@ function HeroChat() {
       {!value && !focused && (
         <span className="hero-chat-caret" aria-hidden="true" />
       )}
+      <p className="hero-chat-reply" aria-live="polite">
+        {pending ? <span className="hero-chat-pending">Thinking…</span> : reply}
+      </p>
     </form>
   )
 }

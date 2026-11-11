@@ -1,0 +1,51 @@
+// The wiring: the chatbot's answer function and the endpoint, still with no key and no network.
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import handler from '../../api/chat.js'
+import { DEFAULT_MODEL, answer } from '../answer.js'
+import { SYSTEM } from '../prompt.js'
+import { FakeClient, answer as said, toolCall } from './fakes.js'
+
+describe('answer()', () => {
+  it('sends the profile and the tool, defaults to the class model, and returns trace + check', async () => {
+    const run = vi.fn(async () => ({ found: true, repo: 'weambrossi/wright', commits: [{ sha: 'ee0f4e5', date: '2026-07-19', message: 'Merge pull request #7' }] }))
+    const fake = new FakeClient([toolCall('recent_commits', '{"repo":"wright"}'), said('His latest Wright commit, ee0f4e5 on 2026-07-19, merged a pull request.')])
+    const reg = { recent_commits: { schema: (await import('../schema.js')).RECENT_COMMITS_SCHEMA, run, sideEffect: false } }
+    const r = await answer('What has Ethan done on Wright lately?', { client: fake, registry: reg })
+    expect(DEFAULT_MODEL).toBe('minimax/minimax-m3')
+    expect(fake.sent[0].model).toBe(process.env.CHAT_MODEL || 'minimax/minimax-m3')
+    expect(fake.sent[0].messages[0].content).toBe(SYSTEM)
+    expect(SYSTEM).toContain('JPMorgan Chase')
+    expect(r.trace.map((t) => t.tool ?? 'answer')).toEqual(['recent_commits', 'answer'])
+    expect(r.check).toEqual({ supported: true, unsupported: [] })
+    expect(r.stoppedBy).toBe('answer')
+  })
+
+  it('a quote taken from the profile is not flagged as an invented commit message', async () => {
+    const fake = new FakeClient([said('Wright has a writing-mode selector with an "Ask Me First" mode.')])
+    expect((await answer('What is Wright?', { client: fake })).check.supported).toBe(true)
+  })
+})
+
+describe('POST /api/chat', () => {
+  const key = process.env.OPENROUTER_API_KEY
+  afterEach(() => { process.env.OPENROUTER_API_KEY = key })
+
+  function call(method, body) {
+    const res = { statusCode: 0, headers: {}, body: '', setHeader(k, v) { this.headers[k] = v }, end(b) { this.body = JSON.parse(b) } }
+    return handler({ method, body }, res).then(() => res)
+  }
+
+  it('rejects non-POST, empty, and over-long questions before any model call', async () => {
+    expect((await call('GET')).statusCode).toBe(405)
+    expect((await call('POST', { question: '  ' })).statusCode).toBe(400)
+    expect((await call('POST', { question: 'x'.repeat(501) })).statusCode).toBe(400)
+  })
+
+  it('a missing key is a 500 that never names or echoes a key', async () => {
+    delete process.env.OPENROUTER_API_KEY
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const res = await call('POST', { question: 'Hi' })
+    expect(res.statusCode).toBe(500)
+    expect(JSON.stringify(res.body)).not.toMatch(/sk-or|OPENROUTER/)
+  })
+})

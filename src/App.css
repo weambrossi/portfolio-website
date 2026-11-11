@@ -135,6 +135,26 @@ body {
   opacity: 1;
 }
 
+.hero-chat-reply {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0.9rem 0 0;
+  font-family: var(--font-serif);
+  font-size: clamp(0.95rem, 1.2vw, 1.1rem);
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.hero-chat-reply:empty {
+  display: none;
+}
+
+.hero-chat-pending {
+  color: var(--gray);
+}
+
 .hero-chat-caret {
   position: absolute;
   left: 0;
