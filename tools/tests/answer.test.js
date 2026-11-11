@@ -26,6 +26,14 @@ describe('answer()', () => {
     expect(fake.sent[0].messages[0].content).toContain("Today's date is 2026-11-11")
   })
 
+  it('eval run 2: naming yesterday\'s date is not flagged as an invented date', async () => {
+    const run = vi.fn(async () => ({ found: true, repo: 'weambrossi/wright', commits: [{ sha: 'ee0f4e5', date: '2026-07-19', message: 'Merge' }] }))
+    const reg = { recent_commits: { schema: (await import('../schema.js')).RECENT_COMMITS_SCHEMA, run, sideEffect: false } }
+    const fake = new FakeClient([toolCall('recent_commits', '{"repo":"wright"}'), said('He has no commits from yesterday (November 10, 2026); the latest are from July 19.')])
+    const r = await answer('What did Ethan commit yesterday?', { client: fake, registry: reg, today: '2026-11-11' })
+    expect(r.check).toEqual({ supported: true, unsupported: [] })
+  })
+
   it('a word quoted from the question is not flagged', async () => {
     const fake = new FakeClient([said('There is nothing on record for "yesterday" because no repository was named.')])
     expect((await answer('What did Ethan commit yesterday?', { client: fake })).check.supported).toBe(true)

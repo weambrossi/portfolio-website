@@ -67,6 +67,16 @@ describe('checkAnswer', () => {
     expect(checkAnswer('Today is 2026-11-11; his last commit was 2026-11-10.', [found], 'Today is 2026-11-11.').supported).toBe(true)
   })
 
+  it('eval run 2 false positive: "Nothing … mentions" is a denial', () => {
+    const r = checkAnswer('Nothing in the profile mentions a blockchain-voting project either.', [notFound])
+    expect(r).toEqual({ supported: true, unsupported: [] })
+  })
+
+  it('eval run 2 false positive: "Month D" for a date in the allowed text is supported', () => {
+    const r = checkAnswer('He committed nothing yesterday (November 10, 2026); the latest was on Nov 8.', [found], 'Today is 2026-11-11. Yesterday was 2026-11-10.')
+    expect(r).toEqual({ supported: true, unsupported: [] })
+  })
+
   it('commit activity with no successful tool result is flagged', () => {
     const r = checkAnswer('He pushed a fix to TrayPal last week.', [])
     expect(r.supported).toBe(false)
