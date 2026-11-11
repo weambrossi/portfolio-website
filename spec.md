@@ -192,3 +192,95 @@ recorded in `CHECKS.md` from OpenRouter's usage data, not guessed.
 ## Out of scope
 Multi-turn conversation, voice (Week 7, separate intent), storing questions, embeddings/RAG, and
 answering anything about the placeholder projects until they have content.
+
+---
+
+## Week 8: one tool
+
+Implements [`intent/tools.md`](intent/tools.md). Adds one component to the chat function (§3): a
+tool the model can ask for, and a loop that decides what happens to each request.
+
+### 6. Tool loop (`tools/`, called from `api/chat.js`)
+- **What it does:** `answer(question)` is the chatbot's single answer function. It sends the
+  question, the grounding prompt, the profile, and the tool schema to OpenRouter. If the reply
+  asks for tools, our code validates and runs each request (or refuses it), sends each result back
+  as a `tool` message, and repeats until the model answers or the step cap trips. It returns
+  `{answer, trace, stoppedBy, steps, cost, pending, check}`.
+- **Language:** JavaScript (Node ESM). **Why:** the chat function is already a Vercel Node
+  function (§3), so the tool runs where the function runs, with no second runtime. The lab's
+  example is Python; the loop is the same shape. Tests use Vitest and lint uses the existing ESLint
+  config.
+- **Model decision:** both models must list `tools` in OpenRouter's `supported_parameters`
+  (checked 2026-11-11).
+  - **Class model and shipped default:** `minimax/minimax-m3` ($0.30 in / $1.20 out per million
+    tokens). Ethan's choice: it is the class model, so its tool-calling behavior is what the course
+    demonstrates, and it keeps hidden reasoning on, which helps it decide when to call the tool.
+  - **Comparison:** `anthropic/claude-haiku-5.5` ($0.10 in / $0.50 out). It is cheaper per token
+    and known for reliable tool calling, so the eval shows whether M3 is worth its price.
+  - The eval runs both and records the cost per question. M3 ships. If it fails a case Haiku 5.5
+    passes, that goes in `CHECKS.md` and the switch is one env var (`CHAT_MODEL`), no code change.
+  - This replaces §3's `xiaomi/mimo-v2.6-flash` default. MiMo needs hidden reasoning turned off or
+    it returns nothing.
+- **The tool:** `recent_commits` (`tools/github.js`), from GitHub's REST API. The owner is fixed to
+  `weambrossi` in code. Optional `GITHUB_TOKEN` env var for the rate limit.
+
+### Behaviors (Week 8)
+1. **Schema.** The model sees exactly one tool, sent with every request as `tools`:
+   name `recent_commits`. The description is an instruction: "The latest commits in one of
+   Ethan's public GitHub repositories. Call this before saying anything about what he has worked on
+   recently or about a specific repository." The arguments are a JSON Schema object with `repo`
+   (string, required, the repository name without the owner, pattern `^[A-Za-z0-9._-]{1,100}$`) and
+   `count` (integer, optional, 1–10, default 5). `additionalProperties: false`.
+2. **Arguments are a string.** `tool_calls[i].function.arguments` arrives as a JSON string. Our
+   code parses it. Text that isn't valid JSON becomes the error result
+   `{"error": "arguments were not valid JSON: …"}`.
+3. **Validation in code.** The parsed arguments are checked against the same schema object the
+   model saw (required keys, no unexpected keys, types, pattern, integer range). The first problem
+   becomes an error result that says what to do, e.g. `{"error": "missing required argument
+   'repo'. Call recent_commits with {\"repo\": \"<name>\"}"}`. The loop then continues, so the model
+   can correct itself.
+4. **Unknown tool.** A request for any name not in the registry returns
+   `{"error": "unknown tool 'x'; the only tool is recent_commits"}` as that call's result. Nothing
+   runs.
+5. **Tool errors are results.** A repository that doesn't exist (404) returns
+   `{"found": false, "repo": …, "public_repos": [names]}`, so the model can say what does exist.
+   The rate limit (403/429), network failures, and timeouts (10 s) return `{"error": …}`.
+   `recent_commits` never throws.
+6. **One result per call.** Every `tool_call` gets exactly one `tool` message with the matching
+   `tool_call_id`, in order, including parallel calls in one reply.
+7. **Step cap.** Each model call is one step, and the cap is 4. If the model is still asking for
+   tools after step 4, the loop stops and the answer is the program's sentence: "I couldn't finish
+   looking that up. Try asking about one repository at a time." The model's partial text is never
+   shown. `stoppedBy` is `"cap"`.
+8. **Side effects.** Any tool in the registry marked `sideEffect: true` is never run on the
+   model's request. The call is recorded in `pending` and the model gets
+   `{"error": "<tool> needs the visitor's confirmation; nothing was done"}`. There is no such tool
+   in production. A test registers one to prove the rule.
+9. **Claim check.** After the loop, plain code (`tools/check.js`) compares the answer with the
+   trace and flags as unsupported:
+   - a commit SHA (7–40 hex characters) that no tool result returned;
+   - a date (`YYYY-MM-DD` or "Month D") that no tool result returned;
+   - a quoted phrase (in "…") that doesn't appear in any returned commit message;
+   - a repository the tool reported as not found, named in a sentence that doesn't say it wasn't
+     found;
+   - commit-activity words ("committed", "pushed", "latest commit") when no successful
+     `recent_commits` result exists.
+
+   The result is `check = {supported, unsupported: [reasons]}`. Week 8 logs it and returns it. It
+   doesn't change the answer yet.
+10. **Trace.** `trace` lists each step: the tool, the raw `arguments` string, the parsed result,
+    and the seconds. If the model answered without a tool, the trace says so. The trace is returned
+    with the answer for the eval and the UI. The UI doesn't show it to visitors.
+11. **Cost per question.** Every model call adds `usage.cost` from OpenRouter, and the total is
+    `cost`. A question with a tool call costs at least two chat calls. The eval records the cost per
+    question per model and the totals in `tools/CHECKS.md`.
+12. **Endpoint.** `POST /api/chat {"question"}` calls `answer()` and returns
+    `{answer, trace, stoppedBy, cost, check}`. The validation rules from §3 still apply (1–500
+    characters, 400 otherwise; 502 on an OpenRouter error; key never echoed). The hero input shows
+    `answer`.
+
+### Cost estimate (Week 8)
+About 3,000 input tokens per call (prompt + profile + schema) and 150 output tokens (more for M3,
+which reasons before answering). MiniMax M3: about $0.0011 per call, so about $0.0024 for a
+question that uses the tool. Haiku 5.5: about $0.0004 per call, so about $0.0008 with the tool. The eval (5 questions × 2 models, up to 4 steps
+each) is about one to two cents. Real numbers come from `usage.cost`.
