@@ -73,8 +73,10 @@ describe('checkAnswer', () => {
   })
 
   it('eval run 2 false positive: "Month D" for a date in the allowed text is supported', () => {
-    const r = checkAnswer('He committed nothing yesterday (November 10, 2026); the latest was on Nov 8.', [found], 'Today is 2026-11-11. Yesterday was 2026-11-10.')
-    expect(r).toEqual({ supported: true, unsupported: [] })
+    const july = { ...found, result: { ...found.result, commits: [{ sha: 'ee0f4e5', date: '2026-07-19', message: 'Merge' }] } }
+    const text = 'He committed nothing yesterday (November 10, 2026); the latest was on July 19.'
+    expect(checkAnswer(text, [july]).supported).toBe(false) // without the allowed date it is unsupported
+    expect(checkAnswer(text, [july], 'Today is 2026-11-11. Yesterday was 2026-11-10.')).toEqual({ supported: true, unsupported: [] })
   })
 
   it('commit activity with no successful tool result is flagged', () => {
