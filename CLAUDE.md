@@ -10,12 +10,13 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 # dev       npm run dev
 # build     npm run build
 # lint      npm run lint
-# env       OPENROUTER_API_KEY, CHAT_MODEL   (Vercel env vars; .env.local for local dev, never committed)
+# test      npm test        (no key)     eval  npm run eval  (billed, needs OPENROUTER_API_KEY)
+# env       OPENROUTER_API_KEY, CHAT_MODEL, GITHUB_TOKEN   (Vercel env vars; .env.local for local dev, never committed)
 ```
 
 ## Conventions
 - Language: JavaScript (React for the page, Node for `api/` serverless functions).
-- Models via OpenRouter: primary xiaomi/mimo-v2.6-flash, comparison minimax/minimax-m3.
+- Models via OpenRouter: primary minimax/minimax-m3, comparison anthropic/claude-haiku-5.5 (Week 8).
 - `src/profile.json` is the single source of truth. Every citable entry has an `id` equal to its DOM anchor.
 - Design notes live in `docs/`; chain docs (`spec.md`, `plan.md`, `CHECKS.md`, `ANNOTATION.md`) at the root.
 
