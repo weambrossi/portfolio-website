@@ -9,12 +9,15 @@ import { REGISTRY } from './registry.js'
 export const DEFAULT_MODEL = 'minimax/minimax-m3'
 export const MAX_STEPS = 4
 
-export async function answer(question, { client, model, registry = REGISTRY, maxSteps = MAX_STEPS, ctx = {} } = {}) {
+export async function answer(question, { client, model, registry = REGISTRY, maxSteps = MAX_STEPS, ctx = {}, today } = {}) {
+  today ??= new Date().toISOString().slice(0, 10)
+  // Eval run 1: without a date, "what did he commit yesterday?" can't be answered.
+  const dated = `Today's date is ${today}.`
   model ??= process.env.CHAT_MODEL || DEFAULT_MODEL
   client ??= openRouterClient(process.env.OPENROUTER_API_KEY)
   const started = Date.now()
-  const r = await runLoop({ question, system: SYSTEM, client, model, registry, maxSteps, ctx })
-  const check = checkAnswer(r.answer, r.trace, PROFILE_TEXT)
+  const r = await runLoop({ question, system: `${SYSTEM}\n\n${dated}`, client, model, registry, maxSteps, ctx })
+  const check = checkAnswer(r.answer, r.trace, `${PROFILE_TEXT} ${question} ${dated}`)
   if (!check.supported) console.warn('[chat] unsupported claims:', check.unsupported)
   return { ...r, model, check, seconds: Number(((Date.now() - started) / 1000).toFixed(2)) }
 }

@@ -7,7 +7,8 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const NEGATION = /\b(couldn'?t|could not|can'?t|cannot|no public|not found|doesn'?t|does not|don'?t|isn'?t|is not|wasn'?t|was not|there is no|there's no|unable|no such|not exist|no repo|no record|not on github|not available|unavailable)\b/i
 const COMMIT_TALK = /\b(commit(?:ted|s)?|pushed|pushing)\b/i
 
-// allowedText: other sources the answer may quote (the profile), so quoting the site isn't flagged.
+// allowedText: other sources the answer may quote or date from (the question, the profile, today's
+// date), so repeating them isn't flagged as an invented commit.
 export function checkAnswer(answer, trace, allowedText = '') {
   const results = trace.filter((t) => t.tool === 'recent_commits').map((t) => t.result ?? {})
   const commits = results.filter((r) => r.found).flatMap((r) => r.commits ?? [])
@@ -17,7 +18,9 @@ export function checkAnswer(answer, trace, allowedText = '') {
   const messages = commits.map((c) => c.message.toLowerCase())
   const notFound = results.filter((r) => r.found === false).map((r) => r.repo.split('/').pop().toLowerCase())
   const anySuccess = results.some((r) => r.found)
-  const allowed = allowedText.toLowerCase()
+  // Quotes and dates may also come from the question, the profile, or anything a tool returned
+  // (a repo name, the list of public repos): eval run 1 flagged those as invented.
+  const allowed = (allowedText + ' ' + JSON.stringify(results)).toLowerCase()
   const unsupported = []
 
   for (const [sha] of answer.matchAll(/\b[0-9a-f]{7,40}\b/gi)) {
@@ -27,7 +30,7 @@ export function checkAnswer(answer, trace, allowedText = '') {
   }
 
   for (const [d] of answer.matchAll(/\b\d{4}-\d{2}-\d{2}\b/g)) {
-    if (!dates.has(d)) unsupported.push(`date ${d} was not returned by any tool`)
+    if (!dates.has(d) && !allowed.includes(d)) unsupported.push(`date ${d} was not returned by any tool`)
   }
   for (const m of answer.matchAll(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b/g)) {
     const idx = MONTHS.indexOf(m[1].slice(0, 3).toLowerCase())
