@@ -86,3 +86,11 @@ describe('runTool', () => {
     expect(r.error).toMatch(/recent_commits failed: boom/)
   })
 })
+
+describe('the schema names the TrayPal repositories', () => {
+  it('tells the model traypal and traypal_mobile exist and only Ethan\'s commits are shown', () => {
+    const d = toolSchemas(REGISTRY)[0].function.description
+    expect(d).toMatch(/traypal_mobile/)
+    expect(d).toMatch(/only Ethan's commits/i)
+  })
+})
