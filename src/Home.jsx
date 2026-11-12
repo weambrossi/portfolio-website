@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { projectGroups, projectsOrdered } from './projects.js'
+import HeroChat from './HeroChat.jsx'
 
 const sections = [
   { id: 'hero', label: null },
@@ -16,83 +17,6 @@ const navItems = sections.filter((s) => s.label)
 const EMAIL = 'ethanambrossi@gmail.com'
 const GITHUB_URL = 'https://github.com/weambrossi'
 const LINKEDIN_URL = 'http://www.linkedin.com/in/walter-ambrossi-101877244'
-
-// Minimal "ask about me" prompt floating mid-hero. Interface only for now —
-// submitting just clears the field until the chat backend exists.
-function HeroChat() {
-  const [value, setValue] = useState('')
-  const [focused, setFocused] = useState(false)
-  const inputRef = useRef(null)
-
-  // Type-to-chat: focus on load, and any printable key pressed while the
-  // hero is on screen (and nothing else is focused) lands in the input.
-  useEffect(() => {
-    const input = inputRef.current
-    input.focus({ preventScroll: true })
-
-    const onKeyDown = (e) => {
-      if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return
-      const active = document.activeElement
-      if (active === input) return
-      if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return
-      const rect = input.getBoundingClientRect()
-      if (rect.bottom < 0 || rect.top > window.innerHeight) return
-      input.focus({ preventScroll: true })
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
-
-  const [reply, setReply] = useState('')
-  const [pending, setPending] = useState(false)
-
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-    const question = value.trim()
-    if (!question || pending) return
-    setPending(true)
-    setReply('')
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
-      })
-      const data = await res.json().catch(() => ({}))
-      setReply(data.answer ?? data.error ?? 'Something went wrong. Try again.')
-      setValue('')
-    } catch {
-      setReply("I couldn't reach the chatbot. Check your connection and try again.")
-    } finally {
-      setPending(false)
-    }
-  }
-
-  return (
-    <form className="hero-chat" onSubmit={handleSubmit}>
-      <input
-        ref={inputRef}
-        className="hero-chat-input"
-        type="text"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder="Ask about me"
-        aria-label="Ask about me"
-        autoComplete="off"
-        spellCheck="false"
-      />
-      {/* Stand-in caret while idle; the native one takes over on focus */}
-      {!value && !focused && (
-        <span className="hero-chat-caret" aria-hidden="true" />
-      )}
-      <p className="hero-chat-reply" aria-live="polite">
-        {pending ? <span className="hero-chat-pending">Thinking…</span> : reply}
-      </p>
-    </form>
-  )
-}
 
 // Responsive column count for the projects masonry.
 const getProjCols = () => {
@@ -311,6 +235,9 @@ function Home() {
   const [activeLeadYear, setActiveLeadYear] = useState(leadership[0].id)
   const [projCols, setProjCols] = useState(getProjCols)
   const [studioCols, setStudioCols] = useState(getStudioCols)
+  // The hero fades to the white chat view after the first question (spec §8).
+  const [chatOpen, setChatOpen] = useState(false)
+  const openChat = useCallback(() => setChatOpen(true), [])
   const viewportRef = useRef(null)
 
   // Scroll-spy: one continuous scroll drives the nav highlight and every
@@ -383,8 +310,8 @@ function Home() {
       <div className="viewport" ref={viewportRef}>
         <div className="sections">
           {/* HERO */}
-          <section className="section hero" id="hero">
-            <HeroChat />
+          <section className={`section hero${chatOpen ? ' is-chatting' : ''}`} id="hero">
+            <HeroChat onOpen={openChat} />
             <div className="tagline-row">
               <p className="tagline">
                 Curious about almost everything.

@@ -317,11 +317,13 @@ Two additions after Week 8 (decided 2026-11-11).
 
 ### 8. Hero chat view (`src/HeroChat.jsx`)
 - **What it does:** when the first question is sent, the hero fades from the page's off-white
-  (`--bg`) to white over about 400 ms, and the tagline row fades out. The question stays exactly
+  (`--bg`) to white over about 400 ms, and the tagline row and the wordmark fade out (to give
+  the thread room; the space they hold stays, so the page doesn't jump). The question stays exactly
   where it was typed, as static text in the same font and size, with the answer fading in below
   it. A quieter follow-up input sits under the answer.
 - **Follow-ups.** Each new question appends a question/answer pair below the last. The thread
-  scrolls inside the hero area and stays on the latest pair. Each question is still answered on
+  scrolls inside the hero area; each new question is brought to the top of the thread, and lines
+  scrolled up under the first question fade out. Each question is still answered on
   its own, with no history sent (intent: no multi-turn memory).
 - **The rest of the page is unchanged.** Scrolling past the hero goes to Experience, Projects, and
   the rest as before. The chat stays for the visit and is gone on reload.

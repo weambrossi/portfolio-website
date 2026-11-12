@@ -7,6 +7,8 @@
   --ink: #1a1a1a;       /* near-black, softer than pure #000 */
   --ink-muted: #999999; /* nav inactive / language toggle */
   --gray: #767676;      /* meta / year / bullet "quiet" tier */
+  --chat-bg: #ffffff;   /* the hero once a question is asked */
+  --hairline: #e4e5e4;
 
   --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
   --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
@@ -106,18 +108,25 @@ body {
   position: relative;
 }
 
-/* Chat prompt — a bare input floating mid-hero, left-aligned */
+/* Chat prompt — a bare input floating mid-hero, left-aligned.
+   Anchored by its first line (not centered on its height), so the question stays exactly where
+   it was typed when the chat view opens and content grows below it. */
 .hero-chat {
   position: absolute;
-  top: 50%;
+  top: calc(50% - 0.65em);
   left: clamp(1.25rem, 3vw, 3rem);
   right: clamp(1.25rem, 3vw, 3rem);
-  transform: translateY(-50%);
   max-width: 36rem;
   font-size: clamp(1.25rem, 2vw, 1.75rem);
+  z-index: 1;
 }
 
-.hero-chat-input {
+.hero-chat-form {
+  position: relative;
+}
+
+.hero-chat-input,
+.hero-chat-question {
   width: 100%;
   border: none;
   outline: none;
@@ -135,27 +144,85 @@ body {
   opacity: 1;
 }
 
-.hero-chat-reply {
+/* The chat view: hero fades to white, tagline and wordmark fade out */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  /* soften the white into the page color at the bottom edge */
+  background: linear-gradient(to bottom, var(--chat-bg) calc(100% - 8rem), var(--bg));
+  opacity: 0;
+  transition: opacity 400ms ease;
+  pointer-events: none;
+}
+
+.hero.is-chatting::before {
+  opacity: 1;
+}
+
+.hero .tagline-row,
+.hero .wordmark {
+  position: relative;
+  transition: opacity 400ms ease, visibility 0s linear 0s;
+}
+
+.hero.is-chatting .tagline-row,
+.hero.is-chatting .wordmark {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms ease, visibility 0s linear 400ms;
+}
+
+.hero-chat-thread {
   position: absolute;
   top: 100%;
   left: 0;
   right: 0;
-  margin: 0.9rem 0 0;
+  margin-top: 1rem;
+  max-height: calc(50vh - 7rem); /* stays inside the hero; the thread scrolls, not the page */
+  overflow-y: auto;
+  /* lines scrolled up under the question fade out instead of being sliced */
+  padding-top: 0.75rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.25rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 1.25rem);
   font-family: var(--font-serif);
   font-size: clamp(0.95rem, 1.2vw, 1.1rem);
   line-height: 1.5;
   color: var(--ink);
-  /* Backstop: never run into the tagline row, even if a reply comes back long */
-  max-height: calc(50vh - 9rem);
-  overflow-y: auto;
 }
 
-.hero-chat-reply:empty {
-  display: none;
+.hero-chat-answer,
+.hero-chat-turn {
+  animation: hero-chat-fade-in 400ms ease both;
 }
 
-.hero-chat-pending {
+.hero-chat-answer.is-quiet {
   color: var(--gray);
+}
+
+.hero-chat-turn {
+  margin-top: 1.6rem;
+}
+
+.hero-chat-followup-question {
+  font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+  line-height: 1.3;
+  margin-bottom: 0.5rem;
+}
+
+.hero-chat-form--followup {
+  margin-top: 1.6rem;
+}
+
+.hero-chat-input--followup {
+  font-size: clamp(1.05rem, 1.45vw, 1.3rem);
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+@keyframes hero-chat-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
 }
 
 .hero-chat-caret {
@@ -175,8 +242,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-chat-caret {
+  .hero-chat-caret,
+  .hero-chat-answer,
+  .hero-chat-turn {
     animation: none;
+  }
+
+  .hero::before,
+  .hero .tagline-row,
+  .hero .wordmark {
+    transition: none;
   }
 }
 
