@@ -210,7 +210,7 @@ Implements spec §9. Tests are committed failing first.
 | `api/chat.js`, `tools/tests/answer.test.js` | Read `history` from the body. A malformed history still gets a 200 answer. |
 | `src/chatThread.js`, `tools/tests/chatThread.test.js` | `historyFor(state)`: the last 3 `done` turns, without errors or the pending one. |
 | `src/HeroChat.jsx` | Send `history: historyFor(thread)` with each question. |
-| `tools/tests/eval.test.js` | Case 6, `follow-up`: history "most recent job?" → JPMorgan 2026, then "what about before that?". The answer must mention Strategic Value Partners. |
+| `tools/tests/eval.test.js` | Case 6, `follow-up`: history "most recent job?" → JPMorgan 2026, then "what about before that?". The answer must mention the Trinity TA role or Strategic Value Partners (corrected while building: the TA job, Jan–May 2026, is the one right before JPMorgan). |
 
 **Proof:** `npm test` (no key). The eval's follow-up case on M3 (under 1¢). The screenshot flow
 asks "what was his most recent job?" and then "what about before that?".
