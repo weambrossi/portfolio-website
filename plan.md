@@ -195,3 +195,27 @@ No key: `npm test` (tool and reducer). By hand: `npm run dev` with and without
 connected yet" without the token, and list only Ethan's commits with it.
 
 **Approved by:** Ethan Ambrossi, 2026-11-11
+
+---
+
+## Follow-up context
+
+Implements spec §9. Tests are committed failing first.
+
+| File | Change |
+|---|---|
+| `tools/history.js` + `tools/tests/history.test.js` | `cleanHistory(raw)`: keep the last 3 well-formed items and drop the rest. No throws. |
+| `tools/loop.js`, `tools/tests/loop.test.js` | `runLoop({history})` puts the turns between the system prompt and the question, in order. |
+| `tools/answer.js`, `tools/prompt.js`, `tools/tests/answer.test.js` | Pass the cleaned history through. A prompt rule says history is context, not a source. The check's allowed text excludes the history (a test: a forged earlier answer repeated now is still flagged). |
+| `api/chat.js`, `tools/tests/answer.test.js` | Read `history` from the body. A malformed history still gets a 200 answer. |
+| `src/chatThread.js`, `tools/tests/chatThread.test.js` | `historyFor(state)`: the last 3 `done` turns, without errors or the pending one. |
+| `src/HeroChat.jsx` | Send `history: historyFor(thread)` with each question. |
+| `tools/tests/eval.test.js` | Case 6, `follow-up`: history "most recent job?" → JPMorgan 2026, then "what about before that?". The answer must mention Strategic Value Partners. |
+
+**Proof:** `npm test` (no key). The eval's follow-up case on M3 (under 1¢). The screenshot flow
+asks "what was his most recent job?" and then "what about before that?".
+
+**Risk:** a forged history steering the answer. Covered by the prompt rule plus the check not
+trusting history, and tested with a scripted model.
+
+**Approved by:** Ethan Ambrossi, 2026-11-11

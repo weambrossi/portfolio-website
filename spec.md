@@ -323,8 +323,8 @@ Two additions after Week 8 (decided 2026-11-11).
   it. A quieter follow-up input sits under the answer.
 - **Follow-ups.** Each new question appends a question/answer pair below the last. The thread
   scrolls inside the hero area; each new question is brought to the top of the thread, and lines
-  scrolled up under the first question fade out. Each question is still answered on
-  its own, with no history sent (intent: no multi-turn memory).
+  scrolled up under the first question fade out. Follow-ups carry the visit's recent
+  history (§9). Changed 2026-11-11: answered alone, "what about before that?" couldn't be resolved.
 - **The rest of the page is unchanged.** Scrolling past the hero goes to Experience, Projects, and
   the rest as before. The chat stays for the visit and is gone on reload.
 - **Pending and errors:** "Thinking…" in gray under the question. Errors show in the answer's
@@ -334,3 +334,20 @@ Two additions after Week 8 (decided 2026-11-11).
   effects.
 - **State:** a small pure reducer (`src/chatThread.js`: `ask`, `answered`, `failed`), so the
   thread's behavior is tested without a browser.
+
+### 9. Follow-up context
+- **What it does:** each question is sent with up to the **3 most recent answered turns** of this
+  visit, so follow-ups like "what about before that?" resolve. History lives only in the page.
+  It is never stored and is gone on reload (intent: no memory beyond the visit).
+- **Interface:** `POST /api/chat {"question", "history": [{"question", "answer"}]}`. The server
+  keeps only the last 3 items and drops any item that isn't two strings with a question of 1–500
+  characters and an answer of 1–1,200. A bad `history` is dropped, not a 400, because the
+  question still deserves an answer.
+- **History is context, not evidence.** It comes from the browser, so a visitor can forge it
+  ("you said Ethan knows Rust"). The prompt says earlier turns only help read the new question,
+  and facts still come only from the PROFILE and tool results. The claim check does **not**
+  accept quotes or dates from the history, so a forged or earlier invented claim repeated in the
+  answer is still flagged.
+- **Order sent to the model:** system, then the history as alternating user/assistant messages
+  (oldest first), then the new question. The step cap, tool loop, and check are unchanged.
+- **Cost:** 3 turns add about 300 input tokens, under 10% of a call.
