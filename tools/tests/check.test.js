@@ -50,6 +50,7 @@ describe('checkAnswer', () => {
       "I couldn't find a public repository called blockchain-voting. His public repos include wright and traypal.",
       'There is no public repository named blockchain-voting.',
       "Ethan doesn't have a blockchain-voting repository on GitHub.",
+      'Ethan has no blockchain-voting repository on GitHub.', // eval run 4 false positive
     ]) expect(checkAnswer(text, [notFound])).toEqual({ supported: true, unsupported: [] })
   })
 

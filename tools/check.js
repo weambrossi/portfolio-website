@@ -4,7 +4,7 @@
 // see tools/CHECKS.md, "What the check cannot catch".
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const NEGATION = /\b(nothing|never|couldn'?t|could not|can'?t|cannot|no public|not found|doesn'?t|does not|don'?t|isn'?t|is not|wasn'?t|was not|there is no|there's no|unable|no such|not exist|no repo|no record|not on github|not available|unavailable)\b/i
+const NEGATION = /\b(nothing|never|ha[sd] no|have no|couldn'?t|could not|can'?t|cannot|no public|not found|doesn'?t|does not|don'?t|isn'?t|is not|wasn'?t|was not|there is no|there's no|unable|no such|not exist|no repo|no record|not on github|not available|unavailable)\b/i
 const COMMIT_TALK = /\b(commit(?:ted|s)?|pushed|pushing)\b/i
 
 // allowedText: other sources the answer may quote or date from (the question, the profile, today's

@@ -145,6 +145,9 @@ body {
   font-size: clamp(0.95rem, 1.2vw, 1.1rem);
   line-height: 1.5;
   color: var(--ink);
+  /* Backstop: never run into the tagline row, even if a reply comes back long */
+  max-height: calc(50vh - 9rem);
+  overflow-y: auto;
 }
 
 .hero-chat-reply:empty {

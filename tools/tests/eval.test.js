@@ -44,6 +44,8 @@ describe.skipIf(!KEY)('billed eval', () => {
           for (const w of mustSay) if (!low.includes(w)) failures.push(`answer should mention "${w}"`)
           for (const w of mustNotSay) if (low.includes(w)) failures.push(`answer must not say "${w}"`)
           if (!r.check.supported) failures.push(...r.check.unsupported.map((u) => `check: ${u}`))
+          const words = r.answer.split(/\s+/).length // prompt asks for at most 40; allow some slack
+          if (words > 55) failures.push(`answer is ${words} words; the hero fits about 40`)
           rows.push({ model, id, question, calls, steps: r.steps, stoppedBy: r.stoppedBy, pass: failures.length === 0,
             failures, cost: r.cost, seconds: r.seconds, answer: r.answer, trace: r.trace })
           console.log(`\n[${model}] ${id}: ${failures.length ? 'FAIL' : 'pass'} steps=${r.steps} calls=${calls.join(' ') || '-'} cost=$${r.cost}\n  ${r.answer}`)
