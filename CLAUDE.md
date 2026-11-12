@@ -11,7 +11,7 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 # build     npm run build
 # lint      npm run lint
 # test      npm test        (no key)     eval  npm run eval  (billed, needs OPENROUTER_API_KEY)
-# env       OPENROUTER_API_KEY, CHAT_MODEL, GITHUB_TOKEN   (Vercel env vars; .env.local for local dev, never committed)
+# env       OPENROUTER_API_KEY, CHAT_MODEL, GITHUB_TOKEN, TRAYPAL_GITHUB_TOKEN   (Vercel env vars; .env.local for local dev, never committed)
 ```
 
 ## Conventions

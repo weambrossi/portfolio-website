@@ -7,7 +7,9 @@ export const RECENT_COMMITS_SCHEMA = {
   function: {
     name: 'recent_commits',
     description:
-      "The latest commits in one of Ethan's public GitHub repositories (owner weambrossi). " +
+      "The latest commits in one of Ethan's GitHub repositories: his public ones (owner weambrossi), " +
+      'plus TrayPal\'s private repositories "traypal" (web) and "traypal_mobile" (iOS), where only ' +
+      "Ethan's commits are shown. " +
       'Call this before saying anything about what he has worked on recently, or about a ' +
       'specific repository. Pass only the repository name, for example "wright". If the ' +
       'repository is not found, the result lists the public repositories that do exist.',
