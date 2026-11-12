@@ -159,3 +159,39 @@ the code and commits the green run. The history shows red before green.
 | By hand | `npm run dev`, then ask "What has Ethan been working on lately?" in the hero | The tool is wired into the real answer path. The trace in the response shows the call and its result. | One question, under $0.001. |
 
 **Approved by:** Ethan Ambrossi, 2026-11-11
+
+---
+
+## TrayPal repositories and the hero chat view
+
+Implements spec §7–8. Same rule as Week 8: tests are committed failing, then the code.
+
+### Files
+| File | Change |
+|---|---|
+| `tools/github.js` | `PRIVATE_REPOS` map, `author=weambrossi`, `TRAYPAL_GITHUB_TOKEN`, the "not connected" and "unavailable" errors. |
+| `tools/schema.js`, `tools/prompt.js` | Name `traypal` and `traypal_mobile` and say that only Ethan's commits are shown. |
+| `tools/tests/github.test.js` | Without the token, nothing is fetched. With it: the URL uses joudbitar, `author=weambrossi`, and the TrayPal token (never `GITHUB_TOKEN`). 404/403 give "unavailable". Public repos are unchanged and never get the TrayPal token. |
+| `src/chatThread.js`, `tools/tests/chatThread.test.js` | The reducer and its tests: the first ask opens the chat view, answers attach to the right question, a failure keeps the thread, and a follow-up appends. |
+| `src/HeroChat.jsx` (moved out of `Home.jsx`), `src/App.css` | The chat view, fades, follow-up input, and reduced motion. |
+| `.env.example`, `CLAUDE.md` | Add `TRAYPAL_GITHUB_TOKEN`. |
+
+### Order
+1. TrayPal tool tests (failing), then the code. 2. Reducer tests (failing), then the reducer.
+3. Chat view UI. 4. `npm test`, lint, build, and a by-hand check in the browser: first question,
+follow-up, scroll to Experience, reduced motion, and a phone-width viewport.
+
+### Risks
+| Risk | Handling |
+|---|---|
+| A broad token leaks from Vercel. | Only a token limited to the two repos is planned. Until Joud makes one, the feature stays off. |
+| Joud's commits show up as Ethan's. | `author=weambrossi` filters on the server, not in the prompt. A test asserts the parameter. |
+| The thread grows past the hero and runs into the tagline or the next section. | The thread scrolls inside the hero with a max height. Check by hand at phone and laptop sizes. |
+| The fade feels slow or janky. | Opacity and background only, 400 ms, and none with reduced motion. |
+
+### Proof
+No key: `npm test` (tool and reducer). By hand: `npm run dev` with and without
+`TRAYPAL_GITHUB_TOKEN`. "What has Ethan shipped on TrayPal mobile lately?" should say "not
+connected yet" without the token, and list only Ethan's commits with it.
+
+**Approved by:** Ethan Ambrossi, 2026-11-11

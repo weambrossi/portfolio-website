@@ -286,3 +286,49 @@ About 3,000 input tokens per call (prompt + profile + schema) and 150 output tok
 which reasons before answering). MiniMax M3: about $0.0011 per call, so about $0.0024 for a
 question that uses the tool. Haiku 5.5: about $0.0004 per call, so about $0.0008 with the tool. The eval (5 questions × 2 models, up to 4 steps
 each) is about one to two cents. Real numbers come from `usage.cost`.
+
+---
+
+## TrayPal repositories and the hero chat view
+
+Two additions after Week 8 (decided 2026-11-11).
+
+### 7. TrayPal's private repositories in `recent_commits`
+- **What it does:** `recent_commits` can also read `traypal` (web) and `traypal_mobile` (iOS). Both
+  are **private repos owned by joudbitar**, Ethan's co-founder. The model still passes only a
+  repository name. Code maps the two names to `joudbitar/traypal` and `joudbitar/traypal_mobile`,
+  and every other name still goes to `weambrossi/<name>`. No other private repository can be
+  reached.
+- **Only Ethan's commits.** Requests for these two repos add `author=weambrossi`, so the bot never
+  shows Joud's work or describes it as Ethan's. The result says
+  `"visibility": "private, Ethan's commits only"`.
+- **Separate token.** These requests use `TRAYPAL_GITHUB_TOKEN`, never `GITHUB_TOKEN`. The
+  intended token is a fine-grained token Joud creates: read-only Contents and Metadata, only these
+  two repositories. Until it is set, these repos return
+  `{"error": "TrayPal's repositories are private and not connected yet. Answer from the profile."}`
+  and nothing is fetched. A 404 or 403 with the token set returns
+  `{"error": "TrayPal's commit history is unavailable right now."}`. It never says "not found",
+  because the repos exist.
+- **Only commit data leaves.** The result is still `{sha, date, message}`, never code or diffs.
+  Commit messages from these repos become visible to anyone who asks, so Ethan's TrayPal commit
+  messages must be fine to show publicly.
+- The schema description and the system prompt name `traypal` and `traypal_mobile` as TrayPal's
+  web and mobile repositories.
+
+### 8. Hero chat view (`src/HeroChat.jsx`)
+- **What it does:** when the first question is sent, the hero fades from the page's off-white
+  (`--bg`) to white over about 400 ms, and the tagline row fades out. The question stays exactly
+  where it was typed, as static text in the same font and size, with the answer fading in below
+  it. A quieter follow-up input sits under the answer.
+- **Follow-ups.** Each new question appends a question/answer pair below the last. The thread
+  scrolls inside the hero area and stays on the latest pair. Each question is still answered on
+  its own, with no history sent (intent: no multi-turn memory).
+- **The rest of the page is unchanged.** Scrolling past the hero goes to Experience, Projects, and
+  the rest as before. The chat stays for the visit and is gone on reload.
+- **Pending and errors:** "Thinking…" in gray under the question. Errors show in the answer's
+  place, and the visitor can ask again.
+- **Accessibility:** the answers region is `aria-live="polite"`. With reduced motion there are no
+  fades. Type-to-chat sends keys to the follow-up input once the chat view is open. No hover
+  effects.
+- **State:** a small pure reducer (`src/chatThread.js`: `ask`, `answered`, `failed`), so the
+  thread's behavior is tested without a browser.
