@@ -50,3 +50,18 @@ describe('chatThread', () => {
     expect(chatThread(s, { type: 'answered', id: 99, answer: 'x' })).toEqual(s)
   })
 })
+
+describe('historyFor (spec §9)', () => {
+  it('the last three answered turns, without errors or the pending question', async () => {
+    const { historyFor } = await import('../../src/chatThread.js')
+    let s = initialThread
+    for (let i = 1; i <= 5; i++) {
+      s = ask(s, `Q${i}?`)
+      s = chatThread(s, i === 4 ? { type: 'failed', id: i, message: 'oops' } : { type: 'answered', id: i, answer: `A${i}.` })
+    }
+    s = ask(s, 'Q6?') // pending: this is the question being sent
+    expect(historyFor(s)).toEqual([
+      { question: 'Q2?', answer: 'A2.' }, { question: 'Q3?', answer: 'A3.' }, { question: 'Q5?', answer: 'A5.' },
+    ])
+  })
+})

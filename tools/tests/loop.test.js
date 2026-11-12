@@ -112,3 +112,19 @@ describe('runLoop', () => {
     expect(r.answer).toBe(EMPTY_ANSWER)
   })
 })
+
+describe('runLoop with follow-up history (spec §9)', () => {
+  it('puts earlier turns between the system prompt and the new question, oldest first', async () => {
+    const fake = new FakeClient([answer('Before that, Strategic Value Partners in 2025.')])
+    await go(fake, registry(), { question: 'What about before that?', history: [
+      { question: 'Most recent job?', answer: 'JPMorgan Chase, Summer 2026.' },
+      { question: 'Where?', answer: 'Payments.' },
+    ] })
+    expect(fake.sent[0].messages.map((m) => [m.role, m.content])).toEqual([
+      ['system', 'SYSTEM'],
+      ['user', 'Most recent job?'], ['assistant', 'JPMorgan Chase, Summer 2026.'],
+      ['user', 'Where?'], ['assistant', 'Payments.'],
+      ['user', 'What about before that?'],
+    ])
+  })
+})
