@@ -1,7 +1,12 @@
 // State for the hero chat (spec §8). Pure, so it is tested without a browser.
-// Each turn is answered on its own; nothing here is sent back to the model.
+// historyFor() picks the earlier turns sent with a follow-up (spec §9).
 
 export const initialThread = { open: false, turns: [] }
+
+// The last three answered turns, sent with the next question (spec §9).
+export function historyFor(state) {
+  return state.turns.filter((t) => t.status === 'done').slice(-3).map(({ question, answer }) => ({ question, answer }))
+}
 
 export function chatThread(state, action) {
   switch (action.type) {

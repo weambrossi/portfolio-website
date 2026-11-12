@@ -1,6 +1,7 @@
 // POST /api/chat {"question"} -> {answer, trace, stoppedBy, cost, check}
 // Vercel Node function. Also served in dev by the middleware in vite.config.js.
 import { answer } from '../tools/answer.js'
+import { cleanHistory } from '../tools/history.js'
 
 const MAX_LEN = 500
 
@@ -18,7 +19,7 @@ export default async function handler(req, res) {
   }
 
   try {
-    const r = await answer(question)
+    const r = await answer(question, { history: cleanHistory(body?.history) }) // bad history is dropped, not a 400
     return send(res, 200, { answer: r.answer, trace: r.trace, stoppedBy: r.stoppedBy, cost: r.cost, check: r.check })
   } catch (e) {
     console.error('[chat]', e.message)

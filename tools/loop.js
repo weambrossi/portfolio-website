@@ -6,9 +6,11 @@ export const CAP_ANSWER = "I couldn't finish looking that up. Try asking about o
 export const EMPTY_ANSWER = "I couldn't answer that reliably. Try rephrasing."
 
 // client: anything with `async chat(body)` returning an OpenRouter/OpenAI chat-completions JSON reply.
-export async function runLoop({ question, system, client, model, registry = REGISTRY, maxSteps = 4, ctx = {}, request = {} }) {
+export async function runLoop({ question, system, client, model, registry = REGISTRY, maxSteps = 4, ctx = {}, request = {}, history = [] }) {
   const tools = toolSchemas(registry)
-  const messages = [{ role: 'system', content: system }, { role: 'user', content: question }]
+  // Earlier turns of this visit (spec §9), oldest first, then the new question.
+  const earlier = history.flatMap((t) => [{ role: 'user', content: t.question }, { role: 'assistant', content: t.answer }])
+  const messages = [{ role: 'system', content: system }, ...earlier, { role: 'user', content: question }]
   const trace = []
   const pending = []
   let cost = 0

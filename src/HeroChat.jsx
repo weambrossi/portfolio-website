@@ -1,10 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
-import { chatThread, initialThread } from './chatThread.js'
+import { chatThread, historyFor, initialThread } from './chatThread.js'
 
 // "Ask about me" in the hero (spec §8). Before the first question it is a bare input with a
 // blinking caret. After it, the hero fades to white: the question stays exactly where it was
 // typed, the answer fades in below, and a quieter input under the answer takes follow-ups.
-// Each question is answered on its own; nothing earlier is sent back to the server.
+// Each question carries the visit's last three answered turns, so follow-ups resolve (spec §9).
 export default function HeroChat({ onOpen }) {
   const [thread, dispatch] = useReducer(chatThread, initialThread)
   const [value, setValue] = useState('')
@@ -48,13 +48,14 @@ export default function HeroChat({ onOpen }) {
     const question = value.trim()
     if (!question || pending) return
     const id = (thread.turns.at(-1)?.id ?? 0) + 1
+    const history = historyFor(thread) // earlier answered turns, so follow-ups resolve
     dispatch({ type: 'ask', question })
     setValue('')
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, history }),
       })
       const data = await res.json().catch(() => ({}))
       if (res.ok && data.answer) dispatch({ type: 'answered', id, answer: data.answer })
