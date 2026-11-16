@@ -70,6 +70,10 @@ export default async function handler(req, res) {
     console.error('[voice] speech', ttsError)
   }
 
+  const cost = costs(heard.cost, reply.cost, spoken?.cost ?? 0)
+  // One line per turn in the server log (never the key): what CHECKS.md's "One turn" records.
+  console.log(`[voice] turn: heard ${JSON.stringify(transcript)} | answered ${JSON.stringify(text)} | `
+    + `stt $${cost.stt} chat $${cost.chat} tts $${cost.tts} (est.) total $${cost.total}${ttsError ? ` | TTS FAILED: ${ttsError}` : ''}`)
   return send(res, 200, {
     transcript,
     answer: text,
@@ -77,7 +81,7 @@ export default async function handler(req, res) {
     audio_type: spoken?.contentType ?? null,
     tts_error: ttsError,
     check: reply.check ?? null,
-    cost: costs(heard.cost, reply.cost, spoken?.cost ?? 0),
+    cost,
     seconds: { stt: secs(t0, t1), chat: secs(t1, t2), tts: secs(t2) },
     models: { stt: m.stt, chat: reply.model ?? null, tts: `${m.tts} / ${m.voice}` },
   })
