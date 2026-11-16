@@ -11,6 +11,7 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 # build     npm run build
 # lint      npm run lint
 # test      npm test        (no key)     eval  npm run eval  (billed, needs OPENROUTER_API_KEY)
+# voice     npm run voice:eval (billed)  node voice/transcribe.js --set voice/clips/expected.json
 # env       OPENROUTER_API_KEY, CHAT_MODEL, GITHUB_TOKEN, TRAYPAL_GITHUB_TOKEN   (Vercel env vars; .env.local for local dev, never committed)
 ```
 
@@ -33,6 +34,15 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
   alone. The loop has a step cap.
 - No model call inside a test that runs without a key; the billed eval is
   separate and skipped when OPENROUTER_API_KEY is unset.
+- Week 7: the spoken interface lives in voice/. Stages assigned: intent, spec,
+  plan, tests. Commit to main.
+- Transcription and speech calls are billed. One transcription per clip, one
+  speech call per answer, never a model call inside a loop of tests. Fixture
+  clips are WAV; expected.json is written by a person before the model hears it.
+- The spoken answer is the chatbot's answer: the refuse-to-fabricate rule
+  applies to what is said aloud exactly as to what is typed.
+- `.claude/hooks/guard.py` blocks edits to `expected.json`, destructive git/rm
+  commands, and installing a package spec.md does not name.
 
 ## Common mistakes
 Things the agent got wrong before and must not repeat. Add to this list as they happen.
