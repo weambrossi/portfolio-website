@@ -9,15 +9,18 @@ import { REGISTRY } from './registry.js'
 
 export const DEFAULT_MODEL = 'minimax/minimax-m3'
 export const MAX_STEPS = 4
+// The Week 7 voice route asks for this; api/voice.js still enforces it in code with speakable().
+export const SPOKEN = 'This answer will be read aloud: at most three short sentences, plain words, no markdown, no lists, no URLs.'
 
-export async function answer(question, { client, model, registry = REGISTRY, maxSteps = MAX_STEPS, ctx = {}, today, history = [] } = {}) {
+export async function answer(question, { client, model, registry = REGISTRY, maxSteps = MAX_STEPS, ctx = {}, today, history = [], spoken = false } = {}) {
   today ??= new Date().toISOString().slice(0, 10)
   // Eval run 1: without a date, "what did he commit yesterday?" can't be answered.
   const dated = `Today's date is ${today}.`
   model ??= process.env.CHAT_MODEL || DEFAULT_MODEL
   client ??= openRouterClient(process.env.OPENROUTER_API_KEY)
   const started = Date.now()
-  const r = await runLoop({ question, system: `${SYSTEM}\n\n${dated}`, client, model, registry, maxSteps, ctx, history: cleanHistory(history) })
+  const system = `${SYSTEM}\n\n${dated}${spoken ? `\n\n${SPOKEN}` : ''}`
+  const r = await runLoop({ question, system, client, model, registry, maxSteps, ctx, history: cleanHistory(history) })
   const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)
   // The history is deliberately not allowed text: a claim repeated from it still needs a source.
   const check = checkAnswer(r.answer, r.trace, `${PROFILE_TEXT} ${question} ${dated} Yesterday was ${yesterday}.`)
