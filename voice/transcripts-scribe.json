@@ -1,0 +1,36 @@
+[
+  {
+    "file": "ethan-01.wav",
+    "text": "Where did Ethan Ambrosey intern in the summer of twenty twenty-six, and what did he build with Traypop?",
+    "model": "elevenlabs/scribe-v2",
+    "audioSeconds": 8.5435,
+    "cost": 0.0005221027777776828,
+    "seconds": 1.2,
+    "check": {
+      "ok": false,
+      "wer": 0.294,
+      "missing": [
+        "Ambrossi",
+        "2026",
+        "TrayPal"
+      ],
+      "empty": false
+    }
+  },
+  {
+    "file": "ethan-02.wav",
+    "text": "What grade did Ethan Ambrosi get in Computer Science 415, and has he ever used Kubernetes?",
+    "model": "elevenlabs/scribe-v2",
+    "audioSeconds": 8.9614375,
+    "cost": 0.0005476434027776782,
+    "seconds": 0.7,
+    "check": {
+      "ok": false,
+      "wer": 0.2,
+      "missing": [
+        "Ambrossi"
+      ],
+      "empty": false
+    }
+  }
+]

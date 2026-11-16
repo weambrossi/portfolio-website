@@ -1,0 +1,35 @@
+[
+  {
+    "file": "ethan-01.wav",
+    "text": "Where did Ethan Ambrose intern in the summer of 2026 and what did he build with Treypop?",
+    "model": "openai/whisper-large-v3-turbo",
+    "audioSeconds": 10,
+    "cost": 0.000111111111111,
+    "seconds": 0.9,
+    "check": {
+      "ok": false,
+      "wer": 0.118,
+      "missing": [
+        "Ambrossi",
+        "TrayPal"
+      ],
+      "empty": false
+    }
+  },
+  {
+    "file": "ethan-02.wav",
+    "text": "What grade did Ethan Ambrose get in Computer Science 415  And has he ever used Kubernetes?",
+    "model": "openai/whisper-large-v3-turbo",
+    "audioSeconds": 8.961,
+    "cost": 0.00002984013,
+    "seconds": 0.6,
+    "check": {
+      "ok": false,
+      "wer": 0.2,
+      "missing": [
+        "Ambrossi"
+      ],
+      "empty": false
+    }
+  }
+]
