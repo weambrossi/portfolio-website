@@ -351,3 +351,114 @@ Two additions after Week 8 (decided 2026-11-11).
 - **Order sent to the model:** system, then the history as alternating user/assistant messages
   (oldest first), then the new question. The step cap, tool loop, and check are unchanged.
 - **Cost:** 3 turns add about 300 input tokens, under 10% of a call.
+
+---
+
+## Week 7: spoken interface
+
+From [`intent/voice.md`](intent/voice.md). A visitor asks out loud; the server transcribes, answers
+through the same `answer()` as the typed path, and speaks the answer back. Code lives in `voice/`
+and `api/voice.js`.
+
+### 10. Transcriber (`voice/transcribe.js`)
+- **What it does:** audio bytes in, text out, through OpenRouter's transcription endpoint
+  (`POST /api/v1/audio/transcriptions`). The audio goes as base64 in JSON
+  (`input_audio: {data, format}`), the way images did in Week 5. It records, per clip, the text,
+  `usage.seconds` (audio seconds), `usage.cost`, and the wall-clock seconds of the call.
+  `--set expected.json` transcribes every clip once and runs the checker on each.
+- **Language:** JavaScript (Node 20+, built-in `fetch`). **Why:** the portfolio, its chatbot, and
+  its Vercel functions are already JS, and `api/voice.js` must import the transcriber. The course
+  example is Python; porting two small requests is cheaper than adding a second runtime to the
+  Vercel deployment for one route.
+- **Model:** default `openai/whisper-large-v3-turbo`, comparison `elevenlabs/scribe-v2`.
+  **Why:** Whisper turbo is the class model and costs $0.0000033 per audio second (a 6-second
+  question is about $0.00002). Scribe v2 is about 18× the price ($0.000061/s) but on October 26
+  it read whole clips where Whisper trusted a bad MP3 header and stopped halfway, and it kept
+  "bootcamp" as one word. The comparison tells me which one gets *Ambrossi* right. The model is
+  set by `STT_MODEL` / `--model`, so switching is not a code change.
+- **Interface:** `transcribe(audio: Buffer, format, {model, language, fetch}) →
+  {text, model, audioSeconds, cost, seconds}`. Formats: `wav, mp3, m4a, webm, ogg, flac, aac`.
+
+### 11. Speaker (`voice/speak.js`)
+- **What it does:** text in, audio out, through the speech endpoint (`POST /api/v1/audio/speech`).
+  The reply is raw audio, not JSON, so it carries **no usage object**: the bill is in the
+  generation record (`X-Generation-Id`), which appears about a minute later. The speaker records
+  characters, bytes, wall-clock seconds, the generation id, and an **estimated** cost (catalog
+  price per character × characters), marked as an estimate. `.wav` output asks for `pcm` and
+  writes the WAV header itself.
+- **Language:** JavaScript, same reason as §10.
+- **Model:** default `microsoft/mai-voice-2.1-flash` with voice
+  `en-US-Harper:MAI-Voice-2.1-Flash`; comparison `elevenlabs/eleven-v4-turbo` with voice
+  `george`. **Why:** MAI Voice 2.1 Flash is the class model, $0.000015/character (a 200-character
+  answer is $0.003) and under a second per call. ElevenLabs v4 turbo is about 2.7× the price
+  ($0.00004/character); the comparison is for what each does with "Ambrossi", "CPSC 415", and
+  abbreviations like "QA".
+- **Interface:** `speak(text, {model, voice, format, fetch}) →
+  {audio: Buffer, contentType, model, voice, chars, bytes, seconds, generationId, cost,
+  costIsEstimate}`.
+
+### 12. Transcript checker (`voice/check.js`)
+- **What it does:** plain code, no model, no key. `words(text)`, `wer(expected, got)` (word-level
+  Levenshtein edits per expected word), and `compare(expected, got, mustContain, maxWer)` →
+  `{ok, wer, missing, empty}`.
+- **Language:** JavaScript, so the no-key tests run under the existing `npm test` (vitest).
+
+### 13. Voice route and recorder (`api/voice.js`, `src/HeroChat.jsx`)
+- `POST /api/voice`: body is the recording; `Content-Type` names the format
+  (`audio/webm` from Chrome's recorder, `audio/mp4` from Safari, `audio/wav`, `audio/mpeg`, …).
+  It transcribes, calls `answer()` from `tools/answer.js` with `{spoken: true}`, makes the answer
+  speakable, speaks it, and returns
+  `200 {transcript, answer, audio_b64, audio_type, cost: {stt, chat, tts, total}, seconds,
+  check, tts_error}`.
+- The hero gets a microphone button next to the input (press to start, press again to stop,
+  60-second limit) and a file-picker fallback. The transcript is shown as the question, so the
+  visitor sees what was heard.
+- Dev: the Vite middleware serves `/api/voice` the way it serves `/api/chat`.
+
+### Dependencies (Week 7)
+- **`openrouter`** (the OpenRouter API, reached over HTTPS with Node's built-in `fetch`): it hosts
+  both audio endpoints and the chat model behind one key and one bill, which is what the course
+  uses. No new npm package: the JS client for two small JSON/bytes requests is about forty lines
+  (like `tools/openrouter.js`), and adding an SDK would add a dependency the Vercel bundle doesn't
+  need.
+- **`playwright`** (Python, installed in Week 5): only for `voice/test_browser.py`, the browser
+  check. Not shipped.
+- **`ffmpeg` / macOS `afconvert`** (already on the machine): only to convert my own Voice Memos
+  `.m4a` clips to WAV fixtures. Not shipped.
+
+### Behaviors (Week 7)
+1. **An empty transcript is a failed transcript, not a crash.** `compare()` with `""` or `null`
+   returns `{ok: false, empty: true, wer: 1}`. The route answers "I didn't catch that. Try again,
+   or type your question." without calling the chat or speech models.
+2. **A reply that is not audio is an error, never saved as audio.** If the speech endpoint answers
+   with a content type that does not start with `audio/`, `speak()` throws with the provider's
+   message (the first 300 characters) and nothing is written. The route still returns the
+   transcript and the answer text, with `tts_error` set.
+3. **Word error rate, in code, with a stated tolerance.** Expected text is written by a person in
+   `voice/clips/expected.json` before the model hears the clip. `wer` ignores case, punctuation,
+   and spacing between words; the default tolerance is **0.15** (about 2 edits in a 13-word
+   question). A clip may raise it with `max_wer` and a `note` saying why.
+4. **Named words must survive.** Each clip lists `must_contain` (my name *Ambrossi*, a project name,
+   the course number *415*). A missing one fails the clip **even when the rate is within
+   tolerance**, and the report names it. The match ignores spacing and case ("CPSC 415" =
+   "cpsc415"), but a number read as words ("four fifteen") is a miss.
+5. **The spoken answer is at most three sentences with no markdown.** `answer()` is asked for a
+   spoken answer, and then `speakable(text)` enforces it in code: strips markdown (`*`, `_`, `#`,
+   backticks, list markers, link syntax), replaces URLs with nothing, and keeps the first three
+   sentences. The text shown is the same text spoken.
+6. **The key stays on the server; the browser sends only audio.** The page posts the recording to
+   `/api/voice`. No request from the browser carries an `Authorization` header or goes to
+   `openrouter.ai`; the browser check asserts both.
+7. **Bounded input.** Over 4 MB → `413`. A `Content-Type` the server doesn't map to a format →
+   `415` listing the accepted types. Neither calls a model. The recorder stops itself at 60 s.
+8. **Same answer function.** The voice route calls `answer()` from `tools/answer.js`; the tool,
+   the step cap, and the claim check apply unchanged. A failed chat call → `502` with the
+   transcript, so the visitor sees what was heard.
+9. **Every turn reports its bill.** `cost.stt` from the transcription's `usage.cost`, `cost.chat`
+   from the chat loop, `cost.tts` estimated (behavior 2 of §11), and `cost.total`.
+
+### Cost estimate (Week 7)
+One voice turn on the class models: transcription ~$0.00002 (6 s), chat ~$0.001–0.0025 (M3, with
+or without a tool call), speech ~$0.002–0.003 (150–200 characters). **About half a cent per
+spoken question**, dominated by speech and chat, not transcription. The billed eval (5 clips × 2
+transcribers + 2 speech calls) is about 2 cents. Real numbers are in `voice/CHECKS.md`.
