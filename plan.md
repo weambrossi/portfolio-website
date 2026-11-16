@@ -219,3 +219,75 @@ asks "what was his most recent job?" and then "what about before that?".
 trusting history, and tested with a scripted model.
 
 **Approved by:** Ethan Ambrossi, 2026-11-11
+
+---
+
+## Week 7
+
+Implements spec "Week 7: spoken interface" (§10–13). Tests are committed failing first, then the
+code that makes them pass.
+
+### Files
+| File | What |
+|---|---|
+| `voice/check.js` + `voice/tests/check.test.js` | `words`, `wer`, `compare` (spec §12). No key. |
+| `voice/transcribe.js` + `voice/tests/transcribe.test.js` | `transcribe()`, `transcribeFile()`, `transcribeSet()`, CLI. Tests use a stubbed `fetch`: request shape, usage read, empty text, HTTP error, unknown extension. |
+| `voice/speak.js` + `voice/tests/speak.test.js` | `speak()`, `speakable()`, `estimate()`, CLI. Stubbed `fetch`: audio saved, JSON reply refused, PCM wrapped as WAV, markdown stripped, three-sentence cap. |
+| `api/voice.js` + `voice/tests/route.test.js` | The route. Mocked transcriber/answer/speaker: 405, 413, 415, empty transcript, happy path costs, TTS failure still returns text. |
+| `tools/answer.js` | `answer(q, {spoken: true})` adds one prompt line asking for a spoken answer. |
+| `vite.config.js` | Dev middleware for `/api/voice`. |
+| `src/HeroChat.jsx`, `src/App.css` | Mic button, 60 s cap, file fallback, shows transcript and plays the answer. |
+| `voice/clips/` | `course/` (the three course WAV clips and their person-written `expected.json`), and my two clips with `expected.json` written before transcription. |
+| `voice/tests/eval.test.js` | Billed, skipped without a key: every clip once per transcriber, one speech call per model. |
+| `voice/test_browser.py` | Playwright: upload a clip through the page, then the three key/provider assertions. |
+| `voice/transcripts*.json`, `voice/answer-*.{wav,mp3}`, `voice/CHECKS.md` | The evidence. |
+
+### Order of work
+1. Checker tests (failing) → `check.js` (green) → `npm run lint`.
+2. Transcriber and speaker tests (failing) → `transcribe.js`, `speak.js` (green).
+3. Route tests (failing) → `api/voice.js`, `answer({spoken})`, Vite middleware (green).
+4. Recorder in the hero; check by hand in `npm run dev`.
+5. Billed: course clips on both transcribers; my answer spoken by both voices.
+6. Browser check; one real turn through the microphone → **One turn** in `CHECKS.md`.
+7. My own clips: record, write `expected.json` first, convert to WAV, transcribe on both models,
+   listen and record which got my name right.
+8. Tag `week07-submitted`, push.
+
+### Risks
+| What could break | How I'd notice / what I'd do |
+|---|---|
+| Whisper hears "Ambrossi" as "Ambrosi"/"Ambrosia". | `must_contain` fails the clip and names the word. The chatbot still answers (the prompt is about Ethan regardless), and the hero shows the transcript, so the visitor sees the mishearing. |
+| A visitor holds the mic for a minute. | The recorder stops at 60 s (~1 MB webm, ~$0.0002 on Whisper). The server refuses anything over 4 MB with 413 before calling a model. |
+| A format the model rejects (e.g. Safari's `audio/mp4`). | Unknown types → 415 before billing. A known type the provider still rejects → its error message in a 502, never a crash. |
+| MP3 header lies about length, transcript stops halfway. | Fixtures are WAV. Audio seconds in `CHECKS.md` compared with the clip length. |
+| Speech returns JSON (bad voice id). | `speak()` refuses non-audio and the route reports `tts_error`; the text answer still shows. |
+| The spoken answer invents something. | Same `answer()` and claim check as typed; `check` is returned with the turn. |
+| Key leaks to the browser. | Browser check's last three assertions; `git grep -n "sk-or-"` stays empty. |
+| Vercel's 4.5 MB body limit. | The 4 MB cap is under it. |
+
+### Questions asked about this plan
+- **If the transcriber turns my name into a different word, what does the chatbot do with the
+  question, and which test notices?** The chatbot answers the question as transcribed; because the
+  whole site is about Ethan, "what did Ethan Ambrosia build" still gets the right answer, and the
+  claim check still guards what's said. The eval notices: `must_contain: ["Ambrossi"]` fails that
+  clip and `CHECKS.md` records which model dropped it. The checker's no-key test
+  "a name that must survive is reported even within tolerance" proves the mechanism.
+- **What does one voice turn cost, and what if a visitor holds the button for a minute?** About
+  $0.005 (spec cost estimate); most is speech and chat. A minute of audio adds ~$0.0002 on
+  Whisper, and the recorder stops itself at 60 s; the server's 4 MB cap is the backstop.
+- **What does the server do with a recording in a format the model rejects?** Unknown
+  `Content-Type` → 415 with the accepted list, nothing billed. If the provider rejects a known
+  format, the route returns 502 with the provider's message (no key), tested with a stub.
+
+### Proof
+| Kind | What | What it proves | What it costs |
+|---|---|---|---|
+| No key | `npm test` | Checker: perfect = 0, one substitution in 13 = 1/13, empty = 1 and reported, a name missing within tolerance still fails, a number read as words is a miss, spacing/case ignored. Transcriber/speaker request shapes and non-audio refusal against a stubbed `fetch`. Route status codes and cost totals with mocks. **Our code**, every time. | $0, about a second. |
+| No key | `npm run lint` | ESLint over `voice/` and `api/`; findings in `voice/CHECKS.md`. | $0 |
+| Billed | `npm run voice:eval` | 5 clips (3 course, 2 mine) × 2 transcribers, checked against person-written text; 1 speech call per model. **Real models**, a sample. | About $0.01 (Whisper ~$0.0001, Scribe ~$0.002, speech ~$0.006). |
+| Billed | `voice/test_browser.py` with the dev server up | The page → `/api/voice` → answer and audio; the browser never sends a key or calls OpenRouter. | One turn, about $0.005. |
+| By hand | One microphone turn | The **One turn** section: transcript, answer, three costs, total. | About $0.005. |
+
+Drafted with Claude Code at Ethan's request, 2026-11-15.
+
+**Approved by:** Ethan Ambrossi, 2026-11-15
