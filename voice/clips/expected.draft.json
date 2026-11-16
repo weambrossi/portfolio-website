@@ -1,0 +1,14 @@
+[
+  {
+    "file": "ethan-01.wav",
+    "speaker": "Ethan Ambrossi",
+    "text": "Where did Ethan Ambrossi intern in the summer of 2026, and what did he build with TrayPal?",
+    "must_contain": ["Ambrossi", "2026", "TrayPal"]
+  },
+  {
+    "file": "ethan-02.wav",
+    "speaker": "Ethan Ambrossi",
+    "text": "What grade did Ethan Ambrossi get in CPSC 415, and has he ever used Kubernetes?",
+    "must_contain": ["Ambrossi", "415", "Kubernetes"]
+  }
+]
