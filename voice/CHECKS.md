@@ -67,8 +67,9 @@ did he build with TrayPal?"), from `answer()` on minimax-m3 ($0.001195, claim ch
 | `voice/answer-eleven-george.mp3` | eleven-v4-turbo / george | 269 | 328,558 | 20.5 | $0.010760 | 3.5 |
 
 ElevenLabs is 2.7× the price and took 4× as long, for the same length of speech. The generation
-records (`node voice/speak.js --bill <id>`) still returned nothing 30 seconds later. The estimate is the
-number until they appear.
+records (`node voice/speak.js --bill <id>`, ids `gen-tts-1794798726-5jkYdFDPlKEd8ZdCycy7` and
+`gen-tts-1794798727-ANmFJVjeKojEfHUJhLWC`) still answered **404 "not found" after about five minutes**,
+longer than the minute the course saw on October 26. The estimate is the number until they appear.
 
 What each did with the hard words. This is a machine hint: each answer transcribed back with
 Whisper, $0.00007 each. I still need to listen.
