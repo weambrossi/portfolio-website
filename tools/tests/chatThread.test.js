@@ -65,3 +65,18 @@ describe('historyFor (spec §9)', () => {
     ])
   })
 })
+
+describe('voice turns (Week 7, spec §13)', () => {
+  it('a spoken question shows a placeholder until the transcript arrives, then shows what was heard', () => {
+    let s = ask(initialThread, '…')
+    s = chatThread(s, { type: 'heard', id: 1, question: 'Where did Ethan intern?' })
+    expect(s.turns[0]).toMatchObject({ question: 'Where did Ethan intern?', status: 'pending' })
+    s = chatThread(s, { type: 'answered', id: 1, answer: 'JPMorgan Chase.' })
+    expect(s.turns[0]).toMatchObject({ question: 'Where did Ethan intern?', status: 'done' })
+  })
+
+  it('an empty transcript is shown as nothing heard, not as a blank question', () => {
+    const s = chatThread(ask(initialThread, '…'), { type: 'heard', id: 1, question: '  ' })
+    expect(s.turns[0].question).toBe('(nothing heard)')
+  })
+})
