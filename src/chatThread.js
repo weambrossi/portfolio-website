@@ -22,6 +22,11 @@ export function chatThread(state, action) {
       const answer = action.type === 'answered' ? action.answer : action.message
       return { ...state, turns: state.turns.map((t) => (t.id === action.id ? { ...t, status, answer } : t)) }
     }
+    case 'heard': {
+      // Voice (spec §13): the transcript replaces the placeholder, so the visitor sees what was heard.
+      const question = action.question?.trim() || '(nothing heard)'
+      return { ...state, turns: state.turns.map((t) => (t.id === action.id ? { ...t, question } : t)) }
+    }
     default:
       return state
   }

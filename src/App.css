@@ -220,6 +220,80 @@ body {
   border-bottom: 1px solid var(--hairline);
 }
 
+/* Voice (spec §13): a quiet mic and clip button at the end of the input line */
+.hero-chat-input {
+  padding-right: 4.5rem;
+}
+
+.hero-chat-voice {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.hero-chat-form--followup .hero-chat-voice {
+  top: calc(50% - 0.2rem);
+}
+
+.hero-chat-mic,
+.hero-chat-clip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--gray);
+  cursor: pointer;
+  transition: color 150ms ease, background 150ms ease;
+}
+
+.hero-chat-mic:hover,
+.hero-chat-clip:hover,
+.hero-chat-mic:focus-visible,
+.hero-chat-clip:focus-within {
+  color: var(--ink);
+  background: var(--hairline);
+}
+
+.hero-chat-mic:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.hero-chat-mic.is-recording {
+  color: #fff;
+  background: #c62828;
+  animation: hero-mic-pulse 1.2s ease-in-out infinite;
+}
+
+.hero-chat-clip input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@keyframes hero-mic-pulse {
+  50% { box-shadow: 0 0 0 6px rgba(198, 40, 40, 0.18); }
+}
+
 @keyframes hero-chat-fade-in {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: none; }
@@ -244,7 +318,8 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-chat-caret,
   .hero-chat-answer,
-  .hero-chat-turn {
+  .hero-chat-turn,
+  .hero-chat-mic.is-recording {
     animation: none;
   }
 

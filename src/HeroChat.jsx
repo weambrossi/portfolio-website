@@ -4,6 +4,7 @@ import { chatThread, historyFor, initialThread } from './chatThread.js'
 // "Ask about me" in the hero (spec §8). Before the first question it is a bare input with a
 // blinking caret. After it, the hero fades to white: the question stays exactly where it was
 // typed, the answer fades in below, and a quieter input under the answer takes follow-ups.
+// A mic button asks by voice (spec §13): the transcript becomes the question, and the answer is spoken.
 // Each question carries the visit's last three answered turns, so follow-ups resolve (spec §9).
 export default function HeroChat({ onOpen }) {
   const [thread, dispatch] = useReducer(chatThread, initialThread)
@@ -65,6 +66,27 @@ export default function HeroChat({ onOpen }) {
     }
   }
 
+  // Voice (spec §13): the browser sends only the recording to our server, never to the provider.
+  const askByVoice = async (blob, type) => {
+    if (pending) return
+    const id = (thread.turns.at(-1)?.id ?? 0) + 1
+    dispatch({ type: 'ask', question: '…' })
+    setValue('')
+    try {
+      const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': type }, body: blob })
+      const data = await res.json().catch(() => ({}))
+      if (typeof data.transcript === 'string') dispatch({ type: 'heard', id, question: data.transcript })
+      if (res.ok && data.answer) {
+        dispatch({ type: 'answered', id, answer: data.answer })
+        if (data.audio_b64) new Audio(`data:${data.audio_type ?? 'audio/mpeg'};base64,${data.audio_b64}`).play().catch(() => {})
+      } else {
+        dispatch({ type: 'failed', id, message: data.error ?? 'Something went wrong. Try again.' })
+      }
+    } catch {
+      dispatch({ type: 'failed', id, message: "I couldn't reach the chatbot. Check your connection and try again." })
+    }
+  }
+
   const [first, ...rest] = thread.turns
 
   return (
@@ -89,6 +111,7 @@ export default function HeroChat({ onOpen }) {
           />
           {/* Stand-in caret while idle; the native one takes over on focus */}
           {!value && !focused && <span className="hero-chat-caret" aria-hidden="true" />}
+          <VoiceControls onAudio={askByVoice} disabled={pending} />
         </form>
       )}
 
@@ -115,6 +138,7 @@ export default function HeroChat({ onOpen }) {
               autoComplete="off"
               spellCheck="false"
             />
+            <VoiceControls onAudio={askByVoice} disabled={pending} />
           </form>
         </div>
       )}
@@ -125,4 +149,86 @@ export default function HeroChat({ onOpen }) {
 function Answer({ turn }) {
   if (turn.status === 'pending') return <p className="hero-chat-answer is-quiet">Thinking…</p>
   return <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>{turn.answer}</p>
+}
+
+const MAX_RECORDING_MS = 60_000 // spec §13: a held button can't run up a bill; the server caps bytes too
+
+// Press to record, press again to send (stops itself at 60 s). The file picker is the fallback
+// for a declined microphone or a noisy room.
+function VoiceControls({ onAudio, disabled }) {
+  const [recording, setRecording] = useState(false)
+  const recorderRef = useRef(null)
+  const timerRef = useRef(null)
+  const fileRef = useRef(null)
+  const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && navigator.mediaDevices?.getUserMedia
+
+  useEffect(() => () => clearTimeout(timerRef.current), [])
+
+  const stop = () => {
+    clearTimeout(timerRef.current)
+    if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
+    setRecording(false)
+  }
+
+  const start = async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      // Chrome and Firefox record webm/opus; Safari records mp4 (AAC). The server maps both.
+      const mimeType = ['audio/webm', 'audio/mp4'].find((t) => MediaRecorder.isTypeSupported(t))
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined)
+      const chunks = []
+      recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data)
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop())
+        const type = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0]
+        if (chunks.length) onAudio(new Blob(chunks, { type }), type)
+      }
+      recorderRef.current = recorder
+      recorder.start()
+      setRecording(true)
+      timerRef.current = setTimeout(stop, MAX_RECORDING_MS)
+    } catch {
+      fileRef.current?.click() // microphone declined or unavailable: offer a clip instead
+    }
+  }
+
+  return (
+    <span className="hero-chat-voice">
+      {supported && (
+        <button
+          type="button"
+          id="voice-mic"
+          className={`hero-chat-mic${recording ? ' is-recording' : ''}`}
+          onClick={recording ? stop : start}
+          disabled={disabled && !recording}
+          aria-pressed={recording}
+          aria-label={recording ? 'Stop recording and ask' : 'Ask by voice'}
+          title={recording ? 'Stop and ask' : 'Ask by voice'}
+        >
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor" />
+            <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
+      <label className="hero-chat-clip" title="Ask with an audio clip">
+        <input
+          ref={fileRef}
+          id="voice-file"
+          type="file"
+          accept="audio/*"
+          disabled={disabled}
+          onChange={(e) => {
+            const f = e.target.files?.[0]
+            e.target.value = ''
+            if (f) onAudio(f, f.type || 'audio/mpeg')
+          }}
+        />
+        <span className="visually-hidden">Ask with an audio clip</span>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+          <path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </label>
+    </span>
+  )
 }
