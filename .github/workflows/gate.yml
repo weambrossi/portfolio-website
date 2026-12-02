@@ -1,0 +1,24 @@
+# The release gate: free and fast, no API key. Lint, the no-key tests, the build, and a search of the
+# build output and the tracked files for anything that looks like an OpenRouter key.
+name: gate
+on:
+  pull_request:
+  push:
+    branches: [main]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: No key in the build or the repository
+        run: |
+          if grep -rE "sk-or-[A-Za-z0-9_-]{8,}" dist; then echo "key in build output"; exit 1; fi
+          if git grep -nE "sk-or-[A-Za-z0-9_-]{8,}" -- . ':!*.md'; then echo "key in repository"; exit 1; fi

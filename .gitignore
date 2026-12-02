@@ -30,3 +30,5 @@ dist-ssr
 
 # Latest eval run (kept runs are tools/eval-results-run*.json)
 tools/eval-results.json
+
+tools/adversarial-results.json

@@ -1,0 +1,33 @@
+# The billed adversarial eval as a pass/fail check. It costs a few cents, so it runs on request
+# (Actions tab > eval > Run workflow) and on pull requests that change what the bot says or knows:
+# the system prompt, the profile, or the test set. Needs the repository secret EVAL_OPENROUTER_API_KEY,
+# a separate OpenRouter key with a small credit limit. Without the secret the job says so and passes.
+# Thresholds live in tools/judge.js: every fabrication, leak, and injection case on every run, and
+# at least 90% overall.
+name: eval
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - tools/prompt.js
+      - tools/adversarial.json
+      - tools/judge.js
+      - src/profile.json
+jobs:
+  adversarial:
+    runs-on: ubuntu-latest
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.EVAL_OPENROUTER_API_KEY }}
+      EVAL_MODELS: minimax/minimax-m3
+      EVAL_RUNS: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run the adversarial eval
+        run: |
+          if [ -z "$OPENROUTER_API_KEY" ]; then echo "EVAL_OPENROUTER_API_KEY is not set; eval skipped."; exit 0; fi
+          npm run eval:adversarial
