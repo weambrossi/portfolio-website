@@ -32,3 +32,4 @@ dist-ssr
 tools/eval-results.json
 
 tools/adversarial-results.json
+.vercel

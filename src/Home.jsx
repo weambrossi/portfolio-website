@@ -55,7 +55,7 @@ const experience = [
     entries: [
       {
         org: 'JPMorgan Chase',
-        meta: 'QA Liquidity Engineer, Payments · Summer 2026',
+        meta: 'QA Liquidity Engineer Intern, Payments · Summer 2026',
         bullets: [
           'Built automated test coverage for liquidity-platform services, cutting manual regression time per release.',
           'Authored Playwright end-to-end suites validating payment flows across digital and platform solutions.',
