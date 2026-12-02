@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     const r = await answer(question, { history: cleanHistory(body?.history) }) // bad history is dropped, not a 400
     budget.add(r.cost)
     log({ route: 'chat', status: 200, ms: Date.now() - t0, cost: r.cost, questionChars: question.length, stoppedBy: r.stoppedBy })
-    return send(res, 200, { answer: r.answer, trace: r.trace, stoppedBy: r.stoppedBy, cost: r.cost, check: r.check })
+    return send(res, 200, { answer: r.answer, sources: r.sources, trace: r.trace, stoppedBy: r.stoppedBy, cost: r.cost, check: r.check })
   } catch (e) {
     console.error('[chat]', e.message)
     log({ route: 'chat', status: 502, ms: Date.now() - t0, questionChars: question.length })

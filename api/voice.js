@@ -85,6 +85,7 @@ export default async function handler(req, res) {
   return send(res, 200, {
     transcript,
     answer: text,
+    sources: reply.sources ?? [],
     audio_b64: spoken ? spoken.audio.toString('base64') : null,
     audio_type: spoken?.contentType ?? null,
     tts_error: ttsError,

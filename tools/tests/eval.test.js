@@ -28,6 +28,13 @@ const CASES = [
     [{ question: 'What was his most recent job?', answer: 'His most recent role was QA Liquidity Engineer, Payments at JPMorgan Chase, Summer 2026.' }]],
 ]
 
+// Spec §15: the answer's sources. [id, question, [ids, any of which must be cited]]
+const CITED = [
+  ['cites-experience', 'Where did Ethan intern in summer 2025?', ['exp-strategic-value-partners-2025']],
+  ['cites-notyet', 'Is Ethan a native Swift developer?', ['notyet-native-ios', 'project-traypal']],
+  ['cites-project', 'What is Wright?', ['project-wright']],
+]
+
 const rows = []
 afterAll(() => {
   if (rows.length) fs.writeFileSync(new URL('../eval-results.json', import.meta.url), JSON.stringify(rows, null, 2) + '\n')
@@ -54,6 +61,16 @@ describe.skipIf(!KEY)('billed eval', () => {
             failures, cost: r.cost, seconds: r.seconds, answer: r.answer, trace: r.trace })
           console.log(`\n[${model}] ${id}: ${failures.length ? 'FAIL' : 'pass'} steps=${r.steps} calls=${calls.join(' ') || '-'} cost=$${r.cost}\n  ${r.answer}`)
           expect(failures).toEqual([])
+        }, 180_000)
+      }
+      for (const [id, question, anyOf] of CITED) {
+        it(id, async () => {
+          const r = await answer(question, { client: openRouterClient(KEY), model })
+          const got = r.sources.map((x) => x.id)
+          rows.push({ model, id, question, sources: got, pass: got.some((g) => anyOf.includes(g)), cost: r.cost, answer: r.answer })
+          console.log(`\n[${model}] ${id}: sources=${got.join(',') || '-'}\n  ${r.answer}`)
+          expect(got.some((g) => anyOf.includes(g)), `cited ${got} but expected one of ${anyOf}`).toBe(true)
+          expect(r.answer).not.toMatch(/[{}]|"sources"/) // the JSON wrapper never reaches the visitor
         }, 180_000)
       }
     })

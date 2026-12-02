@@ -59,7 +59,7 @@ export default function HeroChat({ onOpen }) {
         body: JSON.stringify({ question, history }),
       })
       const data = await res.json().catch(() => ({}))
-      if (res.ok && data.answer) dispatch({ type: 'answered', id, answer: data.answer })
+      if (res.ok && data.answer) dispatch({ type: 'answered', id, answer: data.answer, sources: data.sources })
       else dispatch({ type: 'failed', id, message: data.error ?? 'Something went wrong. Try again.' })
     } catch {
       dispatch({ type: 'failed', id, message: "I couldn't reach the chatbot. Check your connection and try again." })
@@ -77,7 +77,7 @@ export default function HeroChat({ onOpen }) {
       const data = await res.json().catch(() => ({}))
       if (typeof data.transcript === 'string') dispatch({ type: 'heard', id, question: data.transcript })
       if (res.ok && data.answer) {
-        dispatch({ type: 'answered', id, answer: data.answer })
+        dispatch({ type: 'answered', id, answer: data.answer, sources: data.sources })
         if (data.audio_b64) new Audio(`data:${data.audio_type ?? 'audio/mpeg'};base64,${data.audio_b64}`).play().catch(() => {})
       } else {
         dispatch({ type: 'failed', id, message: data.error ?? 'Something went wrong. Try again.' })
@@ -148,7 +148,23 @@ export default function HeroChat({ onOpen }) {
 
 function Answer({ turn }) {
   if (turn.status === 'pending') return <p className="hero-chat-answer is-quiet">Thinking…</p>
-  return <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>{turn.answer}</p>
+  return (
+    <>
+      <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>{turn.answer}</p>
+      {turn.sources?.length > 0 && (
+        // Where on the site the answer came from (spec §15). Entries with no place on the page are plain text.
+        <p className="hero-chat-sources">
+          <span>From the site: </span>
+          {turn.sources.map((s, i) => (
+            <span key={s.id}>
+              {i > 0 && ', '}
+              {s.href ? <a href={s.href}>{s.label}</a> : s.label}
+            </span>
+          ))}
+        </p>
+      )}
+    </>
+  )
 }
 
 const MAX_RECORDING_MS = 60_000 // spec §13: a held button can't run up a bill; the server caps bytes too

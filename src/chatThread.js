@@ -20,7 +20,8 @@ export function chatThread(state, action) {
     case 'failed': {
       const status = action.type === 'answered' ? 'done' : 'error'
       const answer = action.type === 'answered' ? action.answer : action.message
-      return { ...state, turns: state.turns.map((t) => (t.id === action.id ? { ...t, status, answer } : t)) }
+      const sources = action.type === 'answered' && Array.isArray(action.sources) ? action.sources : []
+      return { ...state, turns: state.turns.map((t) => (t.id === action.id ? { ...t, status, answer, sources } : t)) }
     }
     case 'heard': {
       // Voice (spec §13): the transcript replaces the placeholder, so the visitor sees what was heard.

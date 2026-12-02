@@ -513,3 +513,43 @@ Implements [`intent/abuse-guards.md`](intent/abuse-guards.md).
 5. A question over 500 characters, or a non-string, is 400 before any model call.
 6. The log line for a request has no question, answer, transcript, address or header.
 7. The in-memory table stays under its size bound under 1,000 distinct addresses.
+
+---
+
+## Cited sources
+
+Implements [`intent/cited-sources.md`](intent/cited-sources.md).
+
+### 15. Reply contract and citations (`tools/sources.js`, `tools/answer.js`, `src/HeroChat.jsx`)
+- **What it does:** The system prompt (rule 8) asks the model for one JSON object,
+  `{"answer": string, "sources": [id]}`, where each id is copied from the PROFILE entry the answer
+  relies on (at most three; `[]` for a refusal or a tool-result answer). `parseReply()` finds the
+  first JSON object in the reply (a code fence or a sentence around it is tolerated), keeps `answer`
+  only if it is a non-empty string, and keeps only ids that exist in the profile (`indexProfile()`),
+  once each. Anything else becomes a plain answer with no sources, never an error and never raw JSON
+  shown as the answer. `answer()` returns `{answer, sources: [{id, label, href}]}`; `api/chat.js` and
+  `api/voice.js` pass `sources` along. The claim check still reads only the answer text.
+- **Where citations link:** experience → `#experience`; leadership and organizations → `#leadership`;
+  studio → `#studio`; a project → its case study (`#/projects/<slug>`); facts and not-yet entries →
+  no link (shown as plain text).
+- **Language:** JavaScript. **Why:** same runtime as the route; the parser is a pure function the
+  tests call without a model. **Structured-output alternatives rejected:** OpenRouter's
+  `response_format: json_schema` together with tool calling (model support differs per provider and
+  the loop already sends tools on every step; a prompt contract plus a validator in code works on
+  both shipped models and fails safe); a second model call to find sources (doubles the cost per
+  question for something code can check).
+- **RAG (decision, not built):** the whole profile is about 6k tokens and goes in the prompt, so the
+  citation is a lookup in a known list, not a retrieval. Embeddings would add a call and could drop
+  the entry that answers the question. Revisit if the profile outgrows the prompt.
+- **Model:** unchanged (`minimax/minimax-m3`, compared with `anthropic/claude-haiku-5.5`).
+
+### Behaviors (citations)
+1. Plain JSON, fenced JSON, and JSON with words around it all parse.
+2. An id not in the profile, a duplicate, or a non-string is dropped; at most three are kept.
+3. A reply that is not JSON, has no usable `answer`, or has a non-array `sources` degrades to a plain
+   answer with no sources.
+4. Facts and not-yet entries are citable with no link; every id in the profile is indexed.
+5. The route returns `sources` with the answer; the chat thread stores them per turn.
+6. Billed eval (`npm run eval`): "Where did Ethan intern in summer 2025?" cites the Strategic Value
+   Partners entry; "Is Ethan a native Swift developer?" cites the not-yet entry; "What is Wright?"
+   cites the Wright project, on both models, and no answer shows `{` or `"sources"`.
