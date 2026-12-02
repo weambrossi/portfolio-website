@@ -79,4 +79,13 @@ describe('voice turns (Week 7, spec §13)', () => {
     const s = chatThread(ask(initialThread, '…'), { type: 'heard', id: 1, question: '  ' })
     expect(s.turns[0].question).toBe('(nothing heard)')
   })
+
+  it('an answer keeps the sources it came with, and none when there are none', () => {
+    let s = ask(initialThread, 'First?')
+    s = chatThread(s, { type: 'answered', id: 1, answer: 'Wright.', sources: [{ id: 'project-wright', label: 'Wright', href: '#/projects/wright' }] })
+    expect(s.turns[0].sources).toEqual([{ id: 'project-wright', label: 'Wright', href: '#/projects/wright' }])
+    let t = ask(initialThread, 'Second?')
+    t = chatThread(t, { type: 'answered', id: 1, answer: 'Nope.' })
+    expect(t.turns[0].sources).toEqual([])
+  })
 })
