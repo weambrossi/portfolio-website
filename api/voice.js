@@ -5,6 +5,7 @@
 // sees the key. The answer comes from the same answer() as the typed path (api/chat.js), so the
 // profile grounding, the tool, the step cap, and the claim check all apply to what is said aloud.
 import { answer } from '../tools/answer.js'
+import { admit, budget, log } from '../tools/limits.js'
 import { DEFAULT_MODEL as TTS_DEFAULT, DEFAULT_VOICE as TTS_VOICE_DEFAULT, speak, speakable } from '../voice/speak.js'
 import { ACCEPTED_TYPES, DEFAULT_MODEL as STT_DEFAULT, formatOf, transcribe } from '../voice/transcribe.js'
 
@@ -19,6 +20,12 @@ const DIDNT_CATCH = "I didn't catch that. Try again, or type your question."
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' })
+  const refused = admit(req, 'voice') // origin, rate limit, daily cap: before the body is read or anything billed
+  if (refused) {
+    if (refused.retryAfter) res.setHeader('Retry-After', String(refused.retryAfter))
+    log({ route: 'voice', status: refused.status, reason: refused.reason })
+    return send(res, refused.status, { error: refused.error })
+  }
 
   const type = String(req.headers['content-type'] ?? '')
   const format = formatOf(type)
@@ -71,12 +78,14 @@ export default async function handler(req, res) {
   }
 
   const cost = costs(heard.cost, reply.cost, spoken?.cost ?? 0)
-  // One line per turn in the server log (never the key): what CHECKS.md's "One turn" records.
-  console.log(`[voice] turn: heard ${JSON.stringify(transcript)} | answered ${JSON.stringify(text)} | `
-    + `stt $${cost.stt} chat $${cost.chat} tts $${cost.tts} (est.) total $${cost.total}${ttsError ? ` | TTS FAILED: ${ttsError}` : ''}`)
+  // One line per turn in the server log: costs and times only. What was heard and said is not logged.
+  budget.add(cost.total)
+  log({ route: 'voice', status: 200, ms: Date.now() - t0, cost: cost.total, questionChars: transcript.length })
+  if (ttsError) console.error('[voice] speech failed')
   return send(res, 200, {
     transcript,
     answer: text,
+    sources: reply.sources ?? [],
     audio_b64: spoken ? spoken.audio.toString('base64') : null,
     audio_type: spoken?.contentType ?? null,
     tts_error: ttsError,

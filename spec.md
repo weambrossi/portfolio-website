@@ -465,6 +465,97 @@ transcribers + 2 speech calls) is about 2 cents. Real numbers are in `voice/CHEC
 
 ---
 
+## Abuse guards (portfolio hardening)
+
+Implements [`intent/abuse-guards.md`](intent/abuse-guards.md).
+
+### 14. Guards (`tools/limits.js`, applied first in `api/chat.js` and `api/voice.js`)
+- **What it does:** Before a request's body is read, `admit(req, route)` runs three checks and
+  returns the refusal to send, or `null`:
+  1. **Same origin:** an `Origin` header that is not this site's host (or in `ALLOWED_ORIGINS`) → 403.
+     A request with no `Origin` (curl, a script) is let through to the next two checks.
+  2. **Rate limit per visitor:** a sliding window per client address, `CHAT_RATE_PER_MIN` (default 8)
+     and `VOICE_RATE_PER_MIN` (default 4, a voice turn costs about ten times a typed one) → 429 with
+     `Retry-After`. A refused request does not extend the block. The table holds at most 5,000
+     addresses, oldest dropped, so a script cycling addresses cannot grow memory.
+  3. **Daily spending cap:** `CHAT_DAILY_CAP_USD` (default 1.00), shared by chat and voice, summed
+     from the `cost` each reply reports, reset at 00:00 UTC → 503 "resting". A cap of 0 turns the
+     bot off.
+- **Logging:** `logLine()` writes one JSON line with only `route, status, ms, cost, questionChars,
+  stoppedBy, reason`. The voice route used to log the transcript and the spoken answer; it no longer
+  does. `answer()` logs how many claims the check found unsupported, not their text.
+- **Language:** JavaScript, the same Node runtime as the routes. **Why:** the routes are already
+  JavaScript; the guards are 90 lines with no dependency. **Alternatives rejected:** Upstash Redis or
+  Vercel KV for a shared counter (an account and a dependency for a site that gets a handful of
+  visitors; the cost is that limits are per serverless instance, which is why the OpenRouter credit
+  limit is the real cap); `@vercel/firewall` rate limiting SDK (a dependency, and Hobby plan limits
+  are tight).
+- **Edge rate limit (by hand):** Vercel's WAF rate-limiting rule on `/api/chat` and `/api/voice` is
+  available on Hobby with one rule; Ethan adds it in the dashboard (Firewall > Rules). It is recorded
+  in `CHECKS.md` when done, not assumed.
+- **Client address:** the first `x-forwarded-for` entry. Vercel's docs say it carries the client's
+  address and that Vercel overwrites a client-supplied value; a different host would need its own
+  header. The address is held in memory for the window and never logged.
+- **Failure handling:** a guard never throws into the route: a missing header is treated as an unknown
+  visitor, and a missing env var uses the default.
+- **Streaming (decision, not built):** the answer is at most 40 words and arrives in one to five
+  seconds, and the claim check (`tools/check.js`) must see the whole answer before the visitor does.
+  Streaming would show text the check might then reject. The hero shows "Thinking…" meanwhile.
+  Revisit if answers get longer.
+
+### Behaviors (guards)
+1. Eight questions in a minute from one address are answered; the ninth is 429 with `Retry-After`, and
+   `answer()` was called eight times.
+2. A different address is not limited by the first one's count.
+3. `Origin: https://evil.example` → 403 and no model call. No `Origin` → allowed.
+4. After the day's spend reaches the cap, the next request is 503 and no model call; the next UTC day
+   it works again.
+5. A question over 500 characters, or a non-string, is 400 before any model call.
+6. The log line for a request has no question, answer, transcript, address or header.
+7. The in-memory table stays under its size bound under 1,000 distinct addresses.
+
+---
+
+## Cited sources
+
+Implements [`intent/cited-sources.md`](intent/cited-sources.md).
+
+### 15. Reply contract and citations (`tools/sources.js`, `tools/answer.js`, `src/HeroChat.jsx`)
+- **What it does:** The system prompt (rule 8) asks the model for one JSON object,
+  `{"answer": string, "sources": [id]}`, where each id is copied from the PROFILE entry the answer
+  relies on (at most three; `[]` for a refusal or a tool-result answer). `parseReply()` finds the
+  first JSON object in the reply (a code fence or a sentence around it is tolerated), keeps `answer`
+  only if it is a non-empty string, and keeps only ids that exist in the profile (`indexProfile()`),
+  once each. Anything else becomes a plain answer with no sources, never an error and never raw JSON
+  shown as the answer. `answer()` returns `{answer, sources: [{id, label, href}]}`; `api/chat.js` and
+  `api/voice.js` pass `sources` along. The claim check still reads only the answer text.
+- **Where citations link:** experience → `#experience`; leadership and organizations → `#leadership`;
+  studio → `#studio`; a project → its case study (`#/projects/<slug>`); facts and not-yet entries →
+  no link (shown as plain text).
+- **Language:** JavaScript. **Why:** same runtime as the route; the parser is a pure function the
+  tests call without a model. **Structured-output alternatives rejected:** OpenRouter's
+  `response_format: json_schema` together with tool calling (model support differs per provider and
+  the loop already sends tools on every step; a prompt contract plus a validator in code works on
+  both shipped models and fails safe); a second model call to find sources (doubles the cost per
+  question for something code can check).
+- **RAG (decision, not built):** the whole profile is about 6k tokens and goes in the prompt, so the
+  citation is a lookup in a known list, not a retrieval. Embeddings would add a call and could drop
+  the entry that answers the question. Revisit if the profile outgrows the prompt.
+- **Model:** unchanged (`minimax/minimax-m3`, compared with `anthropic/claude-haiku-5.5`).
+
+### Behaviors (citations)
+1. Plain JSON, fenced JSON, and JSON with words around it all parse.
+2. An id not in the profile, a duplicate, or a non-string is dropped; at most three are kept.
+3. A reply that is not JSON, has no usable `answer`, or has a non-array `sources` degrades to a plain
+   answer with no sources.
+4. Facts and not-yet entries are citable with no link; every id in the profile is indexed.
+5. The route returns `sources` with the answer; the chat thread stores them per turn.
+6. Billed eval (`npm run eval`): "Where did Ethan intern in summer 2025?" cites the Strategic Value
+   Partners entry; "Is Ethan a native Swift developer?" cites the not-yet entry; "What is Wright?"
+   cites the Wright project, on both models, and no answer shows `{` or `"sources"`.
+
+---
+
 ## Hosting
 
 Implements [`intent/deploy.md`](intent/deploy.md).

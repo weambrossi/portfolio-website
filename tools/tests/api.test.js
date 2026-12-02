@@ -2,7 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../answer.js', () => ({
-  answer: vi.fn(async () => ({ answer: 'ok', trace: [], stoppedBy: 'answer', cost: 0, check: { supported: true, unsupported: [] } })),
+  answer: vi.fn(async () => ({ answer: 'ok', sources: [{ id: 'project-wright', label: 'Wright', href: '#/projects/wright' }], trace: [], stoppedBy: 'answer', cost: 0, check: { supported: true, unsupported: [] } })),
 }))
 const { answer } = await import('../answer.js')
 const { default: handler } = await import('../../api/chat.js')
@@ -28,5 +28,11 @@ describe('POST /api/chat history', () => {
     const res = await call({ question: 'Hi', history: 'not an array' })
     expect(res.statusCode).toBe(200)
     expect(answer).toHaveBeenCalledWith('Hi', { history: [] })
+  })
+
+  it('returns the sources with the answer', async () => {
+    process.env.OPENROUTER_API_KEY = 'test'
+    const res = await call({ question: 'What is Wright?' })
+    expect(res.body.sources).toEqual([{ id: 'project-wright', label: 'Wright', href: '#/projects/wright' }])
   })
 })

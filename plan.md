@@ -291,3 +291,63 @@ code that makes them pass.
 Drafted with Claude Code at Ethan's request, 2026-11-15.
 
 **Approved by:** Ethan Ambrossi, 2026-11-15
+
+---
+
+## Abuse guards (portfolio hardening)
+
+Branch `abuse-guards`. One feature, one PR. Tests first, then code, as before.
+
+1. Intent and spec §14 (above), then this plan. **Approval:** Ethan, on the pull request.
+2. `tools/tests/limits.test.js` and `tools/tests/guards.api.test.js` (failing): limiter, budget,
+   origin, client key, log whitelist, and the chat route's 429/403/503/400 and log behavior.
+3. `tools/limits.js`; wire into `api/chat.js`. Tests green.
+4. `voice/tests/guards.test.js` (failing), then wire into `api/voice.js`, replacing the voice log line
+   that held the transcript and the answer.
+5. `answer()` logs a count, not claim text.
+6. Record in `CHECKS.md` (after deploy): the Vercel WAF rule, the credit limit on the key.
+
+### Risks
+| What could break | How I'd notice / what I'd do |
+|---|---|
+| In-memory limits reset when Vercel starts a new instance, so a patient attacker gets more than 8 a minute. | Said plainly in spec §14. The credit limit on the key and the daily cap are the real ceiling; the WAF rule is the edge limit. |
+| Everyone behind one school or office address shares a limit. | 8 a minute is generous for one human; the 429 message says to wait a minute. |
+| A wrong `x-forwarded-for` on another host puts everyone in one bucket. | The key falls back to the socket address, then `unknown`. Re-check if the host changes. |
+
+### Questions asked about this plan
+- **What stops a visitor from running up the bill by changing the question each time?** The per-address
+  limit (8 a minute), the 500-character cap, the step cap of 4 calls per question, `max_tokens`, the
+  daily cap in code, and the credit limit on the key. The last two are independent of the first.
+- **What would make the log leak personal data?** A new field. `logLine` keeps a whitelist, and the
+  test sends a question, answer, address and email through it and expects none to come out.
+
+### Proof
+| Kind | What | Cost |
+|---|---|---|
+| No key | `npm test`: limiter, budget, origin, key, log whitelist, both routes' refusals before any model call | $0 |
+| By hand | After deploy: 10 quick requests with `curl` get a 429; a request with a foreign `Origin` gets 403 | about $0.01 |
+
+---
+
+## Cited sources
+
+Branch `cited-sources`. One feature, one PR; tests before the code they test.
+
+1. Intent and spec §15 (above). **Approval:** Ethan, on the pull request.
+2. `tools/tests/sources.test.js`, a `chatThread` test, and an API test (failing).
+3. `tools/sources.js`; prompt rule 8; `answer()` parses the reply; routes return `sources`.
+4. Chat thread keeps `sources`; the hero shows "From the site:" under the answer.
+5. Billed eval: three citation cases on two models (about two cents). Result in `CHECKS.md`.
+
+### Risks
+| What could break | How I'd notice / what I'd do |
+|---|---|
+| A model answers in plain text, or wraps JSON in prose. | The parser degrades to a plain answer; the tests cover both. A model that never complies would show as empty `sources` in the eval. |
+| A model cites a real id for the wrong claim. | Not caught by code: the id is real, the fit is a judgment. The eval checks the right id is cited for three questions; it cannot prove every citation fits. Recorded in `CHECKS.md`. |
+| The JSON wrapper shows in the hero. | The eval asserts no `{` or `"sources"` in any shown answer. |
+
+### Questions asked about this plan
+- **What if the model cites an entry that does not exist?** `indexProfile()` is the allow-list; the id
+  is dropped and the answer still shows.
+- **Why not scroll to the entry?** The page does not render from `profile.json` yet, so an entry has
+  no anchor. That refactor is a PR of its own.

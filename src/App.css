@@ -980,3 +980,17 @@ body {
     font-size: 22vw;
   }
 }
+
+/* Where the answer came from (spec §15): quiet text under the answer, links underlined, no motion. */
+.hero-chat-sources {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--gray);
+}
+
+.hero-chat-sources a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
