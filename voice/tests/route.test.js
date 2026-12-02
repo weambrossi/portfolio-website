@@ -16,6 +16,7 @@ vi.mock('../speak.js', async (orig) => ({
   speak: vi.fn(async (text) => ({ audio: Buffer.from('ID3fake'), contentType: 'audio/mpeg', chars: text.length, bytes: 7, cost: 0.002, costIsEstimate: true, seconds: 0.4, model: 'm', voice: 'v' })),
 }))
 
+process.env.VOICE_RATE_PER_MIN = '1000' // these tests are not about the rate limit (guards.test.js is)
 const { answer } = await import('../../tools/answer.js')
 const { transcribe } = await import('../transcribe.js')
 const { speak } = await import('../speak.js')

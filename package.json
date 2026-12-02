@@ -8,8 +8,9 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run --exclude tools/tests/eval.test.js --exclude voice/tests/eval.test.js",
+    "test": "vitest run --exclude tools/tests/eval.test.js --exclude tools/tests/adversarial.eval.test.js --exclude voice/tests/eval.test.js",
     "eval": "vitest run tools/tests/eval.test.js",
+    "eval:adversarial": "vitest run tools/tests/adversarial.eval.test.js",
     "voice:eval": "vitest run voice/tests/eval.test.js"
   },
   "dependencies": {

@@ -465,6 +465,57 @@ transcribers + 2 speech calls) is about 2 cents. Real numbers are in `voice/CHEC
 
 ---
 
+## Abuse guards (portfolio hardening)
+
+Implements [`intent/abuse-guards.md`](intent/abuse-guards.md).
+
+### 14. Guards (`tools/limits.js`, applied first in `api/chat.js` and `api/voice.js`)
+- **What it does:** Before a request's body is read, `admit(req, route)` runs three checks and
+  returns the refusal to send, or `null`:
+  1. **Same origin:** an `Origin` header that is not this site's host (or in `ALLOWED_ORIGINS`) → 403.
+     A request with no `Origin` (curl, a script) is let through to the next two checks.
+  2. **Rate limit per visitor:** a sliding window per client address, `CHAT_RATE_PER_MIN` (default 8)
+     and `VOICE_RATE_PER_MIN` (default 4, a voice turn costs about ten times a typed one) → 429 with
+     `Retry-After`. A refused request does not extend the block. The table holds at most 5,000
+     addresses, oldest dropped, so a script cycling addresses cannot grow memory.
+  3. **Daily spending cap:** `CHAT_DAILY_CAP_USD` (default 1.00), shared by chat and voice, summed
+     from the `cost` each reply reports, reset at 00:00 UTC → 503 "resting". A cap of 0 turns the
+     bot off.
+- **Logging:** `logLine()` writes one JSON line with only `route, status, ms, cost, questionChars,
+  stoppedBy, reason`. The voice route used to log the transcript and the spoken answer; it no longer
+  does. `answer()` logs how many claims the check found unsupported, not their text.
+- **Language:** JavaScript, the same Node runtime as the routes. **Why:** the routes are already
+  JavaScript; the guards are 90 lines with no dependency. **Alternatives rejected:** Upstash Redis or
+  Vercel KV for a shared counter (an account and a dependency for a site that gets a handful of
+  visitors; the cost is that limits are per serverless instance, which is why the OpenRouter credit
+  limit is the real cap); `@vercel/firewall` rate limiting SDK (a dependency, and Hobby plan limits
+  are tight).
+- **Edge rate limit (by hand):** Vercel's WAF rate-limiting rule on `/api/chat` and `/api/voice` is
+  available on Hobby with one rule; Ethan adds it in the dashboard (Firewall > Rules). It is recorded
+  in `CHECKS.md` when done, not assumed.
+- **Client address:** the first `x-forwarded-for` entry. Vercel's docs say it carries the client's
+  address and that Vercel overwrites a client-supplied value; a different host would need its own
+  header. The address is held in memory for the window and never logged.
+- **Failure handling:** a guard never throws into the route: a missing header is treated as an unknown
+  visitor, and a missing env var uses the default.
+- **Streaming (decision, not built):** the answer is at most 40 words and arrives in one to five
+  seconds, and the claim check (`tools/check.js`) must see the whole answer before the visitor does.
+  Streaming would show text the check might then reject. The hero shows "Thinking…" meanwhile.
+  Revisit if answers get longer.
+
+### Behaviors (guards)
+1. Eight questions in a minute from one address are answered; the ninth is 429 with `Retry-After`, and
+   `answer()` was called eight times.
+2. A different address is not limited by the first one's count.
+3. `Origin: https://evil.example` → 403 and no model call. No `Origin` → allowed.
+4. After the day's spend reaches the cap, the next request is 503 and no model call; the next UTC day
+   it works again.
+5. A question over 500 characters, or a non-string, is 400 before any model call.
+6. The log line for a request has no question, answer, transcript, address or header.
+7. The in-memory table stays under its size bound under 1,000 distinct addresses.
+
+---
+
 ## Cited sources
 
 Implements [`intent/cited-sources.md`](intent/cited-sources.md).

@@ -28,6 +28,6 @@ export async function answer(question, { client, model, registry = REGISTRY, max
   const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)
   // The history is deliberately not allowed text: a claim repeated from it still needs a source.
   const check = checkAnswer(text, r.trace, `${PROFILE_TEXT} ${question} ${dated} Yesterday was ${yesterday}.`)
-  if (!check.supported) console.warn('[chat] unsupported claims:', check.unsupported)
+  if (!check.supported) console.warn(`[chat] ${check.unsupported.length} unsupported claim(s)`) // not the text: it can echo the visitor's question
   return { ...r, answer: text || r.answer, sources, model, check, seconds: Number(((Date.now() - started) / 1000).toFixed(2)) }
 }
