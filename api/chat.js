@@ -20,7 +20,7 @@ export default async function handler(req, res) {
 
   try {
     const r = await answer(question, { history: cleanHistory(body?.history) }) // bad history is dropped, not a 400
-    return send(res, 200, { answer: r.answer, trace: r.trace, stoppedBy: r.stoppedBy, cost: r.cost, check: r.check })
+    return send(res, 200, { answer: r.answer, sources: r.sources, trace: r.trace, stoppedBy: r.stoppedBy, cost: r.cost, check: r.check })
   } catch (e) {
     console.error('[chat]', e.message)
     return send(res, 502, { error: "I couldn't reach the model just now. Try again in a moment." })

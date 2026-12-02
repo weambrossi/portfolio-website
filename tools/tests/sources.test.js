@@ -21,7 +21,7 @@ describe('indexProfile', () => {
   })
   it('every id in the profile is indexed', () => {
     const ids = []
-    for (const [k, v] of Object.entries(profile)) if (Array.isArray(v)) ids.push(...v.map((e) => e.id).filter(Boolean))
+    for (const v of Object.values(profile)) if (Array.isArray(v)) ids.push(...v.map((e) => e.id).filter(Boolean))
     for (const id of ids) expect(index, id).toHaveProperty(id)
   })
 })

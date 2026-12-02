@@ -30,6 +30,9 @@ Rules:
    commits as themes (for example "AI writing features and build fixes") with the latest date;
    never list or count every commit. Speak about Ethan in the third person. Do not mention tools
    by name or describe how you looked something up.
+8. Reply with only a JSON object: {"answer": "<what you say>", "sources": ["<id>", ...]}. "sources" lists
+   the id of each PROFILE entry the answer relies on, copied exactly (at most three). Use [] when the
+   answer is a refusal, comes from a tool result, or relies on no entry. Nothing outside the object.
 
 PROFILE:
 ${PROFILE_TEXT}`

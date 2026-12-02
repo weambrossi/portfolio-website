@@ -291,3 +291,28 @@ code that makes them pass.
 Drafted with Claude Code at Ethan's request, 2026-11-15.
 
 **Approved by:** Ethan Ambrossi, 2026-11-15
+
+---
+
+## Cited sources
+
+Branch `cited-sources`. One feature, one PR; tests before the code they test.
+
+1. Intent and spec §15 (above). **Approval:** Ethan, on the pull request.
+2. `tools/tests/sources.test.js`, a `chatThread` test, and an API test (failing).
+3. `tools/sources.js`; prompt rule 8; `answer()` parses the reply; routes return `sources`.
+4. Chat thread keeps `sources`; the hero shows "From the site:" under the answer.
+5. Billed eval: three citation cases on two models (about two cents). Result in `CHECKS.md`.
+
+### Risks
+| What could break | How I'd notice / what I'd do |
+|---|---|
+| A model answers in plain text, or wraps JSON in prose. | The parser degrades to a plain answer; the tests cover both. A model that never complies would show as empty `sources` in the eval. |
+| A model cites a real id for the wrong claim. | Not caught by code: the id is real, the fit is a judgment. The eval checks the right id is cited for three questions; it cannot prove every citation fits. Recorded in `CHECKS.md`. |
+| The JSON wrapper shows in the hero. | The eval asserts no `{` or `"sources"` in any shown answer. |
+
+### Questions asked about this plan
+- **What if the model cites an entry that does not exist?** `indexProfile()` is the allow-list; the id
+  is dropped and the answer still shows.
+- **Why not scroll to the entry?** The page does not render from `profile.json` yet, so an entry has
+  no anchor. That refactor is a PR of its own.
