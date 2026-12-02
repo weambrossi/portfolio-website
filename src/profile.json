@@ -14,7 +14,7 @@
     {
       "id": "exp-jpmorgan-chase-2026",
       "org": "JPMorgan Chase",
-      "meta": "QA Liquidity Engineer, Payments · Summer 2026",
+      "meta": "QA Liquidity Engineer Intern, Payments · Summer 2026",
       "bullets": [
         "Built automated test coverage for liquidity-platform services, cutting manual regression time per release.",
         "Authored Playwright end-to-end suites validating payment flows across digital and platform solutions.",
@@ -103,7 +103,7 @@
       "year": "2026",
       "status": "shipped",
       "caseStudy": "#/projects/traypal",
-      "summary": "TrayPal puts every station, every meal, and every dining hall on campus in your pocket: live menus, real ratings from other students, and nutrition that adds up as you build your tray. It runs as a web app at traypal.app and as a native iOS app, serving multiple universities from one platform.",
+      "summary": "TrayPal puts every station, every meal, and every dining hall on campus in your pocket: live menus, real ratings from other students, and nutrition that adds up as you build your tray. It runs as a web app at traypal.app and as an iOS app built in Expo and React Native, serving multiple universities from one platform.",
       "details": [
         "Problem: University dining menus live in vendor portals that are slow, cramped on a phone, and say nothing about what is actually good. Most students find out what is for dinner by walking to the dining hall. TrayPal turns the menu into something you check like the weather: what is on right now, what other students rated well, and how it fits your goals.",
         "The menu: Menus are fetched from each school’s DineOnCampus listings by a Playwright service on a dedicated server. It refreshes today often, tomorrow less often, and rotates through a three-week horizon. Results go to Redis for speed and Supabase for permanent history, so the public API answers from cache in under 100ms. Raw menus are flat lists of dish names. TrayPal sorts each station into headed sections: a model decides once what each dish is (a starch, a protein, a sauce), and that layout is reused at every school and on every day. The menu reads the same way everywhere and nobody has to curate it by hand, with full nutrition one tap away.",
@@ -111,7 +111,7 @@
         "Community: Ratings and a campus feed show what people are actually eating. Profiles track your streak, your go-to dishes, and your top-rated meals. Moderation covers reporting, blocking, and a banned-word filter across every write path.",
         "Stack: Next.js, React, TypeScript, and Tailwind on Vercel · Expo and React Native for iOS · Supabase (Postgres and auth) · Upstash Redis · Playwright on a dedicated VPS · OpenAI and Anthropic APIs.",
         "Role: Co-founded with Joud Bitar. I led the iOS app, built in Expo and React Native on the same menu logic, theme, and API contracts as the web app. On the web side, I built the bearer-auth bridge that lets the native client call the same Next.js routes, plus content moderation, account deletion, and the journal.",
-        "Outcome: Live at traypal.app, starting with Trinity College, with a native iOS app on the same backend. One platform runs every school, and each new campus is a configuration change rather than a new app.",
+        "Outcome: Live at traypal.app, starting with Trinity College, with an iOS app (Expo and React Native) on the same backend. One platform runs every school, and each new campus is a configuration change rather than a new app.",
         "Press: The Trinity Tripod profiled TrayPal in April 2026: how it started as “Better Menu,” the student-athletes, lifters, and students with dietary restrictions we interviewed while building it, and the plan to keep it free for students while expanding to other campuses."
       ],
       "links": [
@@ -119,7 +119,7 @@
         "https://trinitytripod.com/features/coding-and-community-the-traypal-app-aims-to-improve-dining-at-trinity/"
       ],
       "annotation": {
-        "what": "A dining-hall app with live menus, student ratings, and nutrition tracking, on the web and as a native iOS app. It does not handle ordering or payments.",
+        "what": "A dining-hall app with live menus, student ratings, and nutrition tracking, on the web and as an iOS app built with Expo and React Native. It does not handle ordering or payments.",
         "why": "Expo/React Native so the iOS app shares menu logic, theme, and API contracts with the Next.js web app. The alternative was native Swift, which would mean two codebases. Playwright scraping because the vendor offers no public API.",
         "breaks": "The menu depends on scraping DineOnCampus; if their markup or availability changes, menus go stale until the scraper is fixed. Redis serves cached data in the meantime.",
         "learned": "The code was the easy part; the business was talking to users. A 60-second in-app survey (24 responses): 13 said they'd be very disappointed if TrayPal disappeared. Pricing it for Trinity Athletics taught me that a product's first problem is getting someone to care, not whether they can afford it."
@@ -146,6 +146,23 @@
       "links": [
         "https://wright-alpha.vercel.app",
         "https://github.com/weambrossi/wright"
+      ]
+    },
+    {
+      "id": "project-mpi-microbenchmarking",
+      "title": "MPI Microbenchmarks",
+      "type": "HPC · C",
+      "role": "Author",
+      "year": "2026",
+      "status": "shipped",
+      "links": [
+        "https://github.com/weambrossi/MPI-Microbenchmarking"
+      ],
+      "summary": "I wrote a small benchmark suite in C that measures how an MPI installation performs on the four communication primitives most distributed programs depend on: point-to-point latency, point-to-point bandwidth, broadcast, and all-reduce. It was my high-performance computing term project.",
+      "details": [
+        "What it measures: Each benchmark sweeps message size from 0 bytes up to 4 MiB in powers of two, repeats every measurement many times, and records process count, iterations, time, latency, and bandwidth to CSV.",
+        "How it is built: The whole suite is a single C file with a Makefile and run scripts, small enough to read and explain line by line, and a separate script plots the CSVs as line plots. It is inspired by the OSU Micro-Benchmarks and the Intel MPI Benchmarks.",
+        "What it is not: It characterises the cost of MPI communication on a given cluster; it does not speed up a particular application."
       ]
     }
   ],
@@ -197,11 +214,6 @@
       "id": "notyet-linux",
       "skill": "Linux (systems administration)",
       "why": "I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration."
-    },
-    {
-      "id": "notyet-hpc",
-      "skill": "High-performance computing",
-      "why": "None of my projects have needed parallel or cluster computing, so I've prioritized shipping products over HPC."
     }
   ]
 }

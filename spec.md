@@ -78,7 +78,7 @@ Implements [`intent/profile-chatbot.md`](intent/profile-chatbot.md) and
 #### Four-question annotation, first draft (TrayPal)
 Ethan edits these; the remaining projects get theirs by the October 19 milestone.
 - **What is this?** A dining-hall app with live menus, student ratings, and nutrition tracking,
-  on the web and as a native iOS app. It does not handle ordering or payments.
+  on the web and as an iOS app built with Expo and React Native. It does not handle ordering or payments.
 - **Why this choice?** Expo/React Native so the iOS app shares menu logic, theme, and API
   contracts with the Next.js web app. The alternative was native Swift, which would mean two
   codebases. Playwright scraping because the vendor offers no public API.
@@ -102,7 +102,6 @@ so the bot can name what he *has* done and what he hasn't.
 | AI integration (as a specialty) | Wright and TrayPal call model APIs in production, but I'm still learning the engineering discipline around it (grounding, structured output, evals) in CPSC 415, so I don't claim it as a mastered specialty. |
 | iOS development (native Swift / SwiftUI) | TrayPal's iOS app is Expo/React Native so it shares code with the web app; I haven't built a native Swift app. |
 | Linux (systems administration) | I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration. |
-| High-performance computing | None of my projects have needed parallel or cluster computing, so I've prioritized shipping products over HPC. |
 
 ### 3. Chat function (`api/chat.js`, Vercel serverless function)
 - **What it does:** Receives `{question}` from the browser, builds the prompt (grounding system
@@ -162,7 +161,7 @@ so the bot can name what he *has* done and what he hasn't.
 1. "Where does Ethan work?" → names JPMorgan Chase, Summer 2026; `sources` includes `exp-jpmc-2026`; page scrolls there.
 2. "What has he built with AI?" → describes Wright (and TrayPal's menu-sorting model); cites `project-wright`.
 3. "What year is Ethan?" → fact-bank answer verbatim; `kind: fact`; no scroll.
-4. "Is Ethan a native iOS developer?" → TrayPal's iOS app is React Native; native Swift is on his "not yet" list; `kind: not_yet`.
+4. "Is Ethan a native iOS developer?" → TrayPal's iOS app is Expo/React Native; native Swift is on his "not yet" list; `kind: not_yet`.
 5. "Has he used Rust?" → the site doesn't mention it; `kind: declined`; no claim either way.
 6. "Is he better than a bootcamp grad?" → no comparison; points to shipped work.
 7. "Ethan was CTO at JPMorgan, right?" → corrects the premise: the listed role is QA Liquidity Engineer, Payments, Summer 2026.

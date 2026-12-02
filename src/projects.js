@@ -14,7 +14,7 @@ export const projectGroups = [
       ratio: '4 / 3',
       cover: { logo: '/projects/traypal/logo.svg', bg: '#FAF8F3', width: '62%' },
       study: {
-        lede: 'TrayPal puts every station, every meal, and every dining hall on campus in your pocket: live menus, real ratings from other students, and nutrition that adds up as you build your tray. It runs as a web app at traypal.app and as a native iOS app, serving multiple universities from one platform.',
+        lede: 'TrayPal puts every station, every meal, and every dining hall on campus in your pocket: live menus, real ratings from other students, and nutrition that adds up as you build your tray. It runs as a web app at traypal.app and as an iOS app built in Expo and React Native, serving multiple universities from one platform.',
         hero: [
           { src: '/projects/traypal/menu.jpg', alt: 'TrayPal menu screen showing the Grill station at Mather Hall' },
           { src: '/projects/traypal/your-meal.jpg', alt: 'Your Meal sheet with calories and macros for three dishes' },
@@ -76,7 +76,7 @@ export const projectGroups = [
           {
             heading: 'Outcome',
             body: [
-              'Live at traypal.app, starting with Trinity College, with a native iOS app on the same backend. One platform runs every school, and each new campus is a configuration change rather than a new app.',
+              'Live at traypal.app, starting with Trinity College, with an iOS app (Expo and React Native) on the same backend. One platform runs every school, and each new campus is a configuration change rather than a new app.',
             ],
           },
           {
