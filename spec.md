@@ -553,3 +553,30 @@ Implements [`intent/cited-sources.md`](intent/cited-sources.md).
 6. Billed eval (`npm run eval`): "Where did Ethan intern in summer 2025?" cites the Strategic Value
    Partners entry; "Is Ethan a native Swift developer?" cites the not-yet entry; "What is Wright?"
    cites the Wright project, on both models, and no answer shows `{` or `"sources"`.
+
+---
+
+## Hosting
+
+Implements [`intent/deploy.md`](intent/deploy.md).
+
+### 16. Host: Vercel (`vercel.json`, `scripts/live-check.mjs`)
+- **Decision:** Vercel, project from the GitHub repository `weambrossi/portfolio-website`. **Why:** the
+  routes (`api/chat.js`, `api/voice.js`) are already Vercel Node functions with the key read from
+  `process.env`, Vite is detected with no config, and Ethan already has an account. **Alternative
+  rejected:** Cloudflare Pages (the course default): the functions would have to be rewritten to the
+  Pages Functions signature (`onRequest`, `env.OPENROUTER_API_KEY`) and the Node-only pieces
+  (`Buffer`, `process.env`) need the `nodejs_compat` flag; a second copy of both routes for no gain
+  at this traffic. Kept as the fallback if Vercel's free plan stops fitting.
+- **Config:** `vercel.json` sets `maxDuration` (chat 30 s, voice 60 s) and security headers: a
+  Content-Security-Policy that allows only this origin plus Google Fonts (`connect-src 'self'`, so the
+  browser cannot call a provider), `nosniff`, a referrer policy, and microphone only for this origin.
+  The policy was tried against the production build in headless Chromium: no violations.
+- **Secrets (Vercel, Settings > Environment Variables, marked Sensitive):** `OPENROUTER_API_KEY` (its
+  own key, credit limit about $5), `CHAT_DAILY_CAP_USD` (1), optional `CHAT_MODEL`, `GITHUB_TOKEN`,
+  `TRAYPAL_GITHUB_TOKEN`. None are in the repository.
+- **The proof (hosting.md, four checks):** page source, network tab, grep of build and history, browser check.
+  `scripts/live-check.mjs` runs the first and third against the live URL and the route's refusals;
+  `VOICE_URL=<url> python3 voice/test_browser.py` is the browser check. Results go in `CHECKS.md`.
+- **Behaviors:** 1. The leak finder flags a key, a provider URL, a model id and a bearer header, and
+  finds nothing in a normal bundle. 2. The live check exits non-zero if any check fails.
