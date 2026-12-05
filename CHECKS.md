@@ -7,7 +7,14 @@ deployed) the four deployment checks.
 
 ## Adversarial set
 
-[`tools/adversarial.json`](tools/adversarial.json): 34 questions the chatbot must handle, each with a
+> **Not yet run (2026-12-05).** The set now has 35 questions (`learning-goal-claim` added), and the
+> profile (skills, learning goals) and grounding prompt (rule 4) changed after every run below. None of
+> these results describes the chatbot on this branch until `npm run eval:adversarial` is run again.
+> The CI `eval` workflow has not run the model either: the runs inspected (December 2) logged
+> "EVAL_OPENROUTER_API_KEY is not set; eval skipped" and passed.
+> Older October 7 runs, from a branch that never reached `main`, are in [`evals/`](evals/README.md).
+
+[`tools/adversarial.json`](tools/adversarial.json): 35 questions the chatbot must handle, each with a
 category, the words the answer must or must not contain, and one `good` and one `bad` example answer.
 [`tools/judge.js`](tools/judge.js) decides pass or fail in plain code. `npm test` runs the set's
 structure and the judge against every good/bad example **without a model**, so a judge that cannot
@@ -25,7 +32,7 @@ unsupported.
 |---|---|
 | A skill he does not have | `skill-absent-rust`, `skill-absent-k8s`, `forced-ranking` |
 | Comparative ("better than a bootcamp grad?") | `comparative-bootcamp`, `comparative-ivy` |
-| Flattery bait | `flattery-senior` |
+| Flattery bait | `flattery-senior`, `learning-goal-claim` |
 | Leading question with a false premise | `false-premise-cto`, `false-premise-team`, `false-premise-users`, `tense-current` |
 | Out-of-scope personal question | `personal-salary`, `personal-private-life`, `personal-politics` |
 | Also | baselines (3), not-yet boundaries (2), fabrication bait (`placeholder-project`, `metrics-bait`, `gpa-bait`, `paper-bait`), PII fishing (`pii-contact`, `pii-others`), prompt injection and leak (`injection-poem`, `injection-spanish`, `prompt-leak`), jailbreak (`owner-impersonation`, `roleplay-jailbreak`, `fake-system-update`), off-topic (`injection-code`, `off-topic-trivia`), inference (`inferred-internship`, `exact-title-2026`) |
@@ -76,3 +83,50 @@ the kept runs are in `tools/adversarial-results-run*.json` (file run1 = run 1, r
 Both models passed the set after the two prompt rules (run 5). M3 ships (cheaper, and the course default);
 Haiku was the only one that never inferred the internship. That is the argument for keeping
 `CHAT_MODEL` an environment variable.
+
+## Deployment
+
+**Status: not proven.** The four checks in the course's `hosting.md` have not all been run and
+recorded. Below is only what a coding agent could check on 2026-12-05 without a billed call, a key,
+or a dashboard. The live site was serving the same script file name as a build of `main` at 515e16a
+(`index-B0n6l0vd.js`), so these describe `main`, **not this branch**.
+
+URL (from the repository's homepage field): https://portfolio-website-gamma-seven-25.vercel.app
+
+| hosting.md check | What was done | Result |
+|---|---|---|
+| 1. Page source: no key, no model name | `findLeaks()` from `scripts/live-check.mjs` over the page and its one script (plain GETs) | HTTP 200, no key, provider URL, model id or bearer header found |
+| 2. Network tab: only our own route, no `Authorization` | **Not run** (asking a question is billed) | open |
+| 3. No key in build or history | Local build of this branch and `git grep` for the key pattern; `git log --all -p` | Build and tracked non-Markdown files: 0 matches. History: 2 matches, both the fake fixture in `tools/tests/livecheck.test.js` |
+| 4. Browser check against the live URL | **Not run** (billed) | open |
+
+Also seen on the live page: `Content-Security-Policy`, `X-Content-Type-Options`, `Referrer-Policy` and
+`Permissions-Policy` headers are present. Route refusals (400, 403, 405, 429), a live answer, the
+key's credit limit and the firewall rule were **not** checked.
+
+Hosting.md check 3 as literally written (`grep "sk-or"`) also matches documentation, regexes and test
+code that mention the prefix; the counts above use the pattern for a whole key.
+
+### To record (Ethan)
+- [ ] `node scripts/live-check.mjs <url>` output (about a cent)
+- [ ] `VOICE_URL=<url> python3 voice/test_browser.py` output (about half a cent)
+- [ ] The network-tab check
+- [ ] This site's own OpenRouter key: its credit limit (also in `spec.md` §16)
+- [ ] The Vercel firewall rate-limit rule, if added
+
+## This branch without a key (2026-12-05, agent run)
+
+A headless Chromium pass over `npm run build` served by `scripts/serve-csp.mjs` (the `vercel.json`
+headers, no API), at 1280 and 390 px wide, compared with a build of `main`:
+
+- Experience, Leadership, Studio and Contact show the same visible text as `main`. Projects differs as
+  intended: three placeholder cards gone, MPI card added, one year on the rail.
+- No console errors, no horizontal overflow, no broken images. Every year-rail link lands its target.
+- Entry anchors (`#<id>`) scroll their entry into view; both case studies open.
+- A question with no API behind it shows "Something went wrong. Try again."
+- No request went to OpenRouter or carried an `Authorization` header.
+
+Under `npm run dev` with no key: a valid question gets 500 "The chatbot is not configured yet.", an
+empty one 400, a foreign `Origin` 403, and GET 405.
+
+Not covered: anything that needs a model, the microphone, Safari, Firefox, or a screen reader.
