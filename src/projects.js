@@ -181,11 +181,6 @@ export const projectGroups = [
     }),
   ],
   [fromProfile('mpi-microbenchmarking', { ratio: '4 / 3', cover: { label: 'MPI', bg: '#ECEDEA' } })],
-  [
-    { slug: 'project-atlas', title: 'Project Atlas', type: 'Web', year: '2025', ratio: '1 / 1' },
-    { slug: 'shellycli', title: 'ShellyCLI', type: 'CLI Tool', year: '2024', ratio: '16 / 9' },
-  ],
-  [{ slug: 'project-ember', title: 'Project Ember', type: 'Web', year: '2023', ratio: '3 / 2' }],
 ]
 
 // Reading order — drives the rail years and case-study prev/next.
