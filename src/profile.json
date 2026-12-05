@@ -192,6 +192,28 @@
       "url": "https://youtu.be/BqrSclTRpxc"
     }
   ],
+  "skills": [
+    {"id": "skill-typescript", "name": "TypeScript", "evidence": ["project-traypal", "project-wright"]},
+    {"id": "skill-react", "name": "React", "evidence": ["project-traypal", "project-wright"]},
+    {"id": "skill-next-js", "name": "Next.js", "evidence": ["project-traypal", "project-wright"]},
+    {"id": "skill-react-native", "name": "React Native", "evidence": ["project-traypal"]},
+    {"id": "skill-expo", "name": "Expo", "evidence": ["project-traypal"]},
+    {"id": "skill-tailwind", "name": "Tailwind", "evidence": ["project-traypal", "project-wright"]},
+    {"id": "skill-supabase", "name": "Supabase", "evidence": ["project-traypal", "project-wright"]},
+    {"id": "skill-playwright", "name": "Playwright", "evidence": ["exp-jpmorgan-chase-2026", "project-traypal"]},
+    {"id": "skill-vitest", "name": "Vitest", "evidence": ["project-wright"]},
+    {"id": "skill-tiptap", "name": "Tiptap", "evidence": ["project-wright"]},
+    {"id": "skill-zod", "name": "zod", "evidence": ["project-wright"]},
+    {"id": "skill-anthropic-api", "name": "Anthropic API", "evidence": ["project-wright"]},
+    {"id": "skill-asp-net-core", "name": "ASP.NET Core", "evidence": ["exp-strategic-value-partners-2025"]},
+    {"id": "skill-rabbitmq", "name": "RabbitMQ", "evidence": ["exp-strategic-value-partners-2025"]},
+    {"id": "skill-alteryx", "name": "Alteryx", "evidence": ["exp-jpmorgan-chase-2024"]},
+    {"id": "skill-c", "name": "C", "evidence": ["project-mpi-microbenchmarking"]},
+    {"id": "skill-mpi", "name": "MPI", "evidence": ["project-mpi-microbenchmarking"]}
+  ],
+  "learningGoals": [
+    {"id": "goal-ai-integration-discipline", "goal": "The engineering discipline around AI integration: grounding, structured output, evals", "basis": "notyet-ai-integration"}
+  ],
   "facts": [
     {
       "id": "fact-school",

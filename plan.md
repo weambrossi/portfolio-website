@@ -351,3 +351,78 @@ Branch `cited-sources`. One feature, one PR; tests before the code they test.
   is dropped and the answer still shows.
 - **Why not scroll to the entry?** The page does not render from `profile.json` yet, so an entry has
   no anchor. That refactor is a PR of its own.
+
+---
+
+## Where the approved plan above and the repository differ
+
+Written after the fact, 2026-12-05, by a coding agent. The approved text above is left as it was.
+The October build of steps 1 to 5 (`lib/`, `scripts/eval.mjs`, `tests/`) was never merged into
+`main`; Week 8 rebuilt the chatbot under `tools/`. `api/prompt.js`, `api/validate.js`,
+`src/scrollToSource.js` and `tests/*.test.js` do not exist. The page was moved onto `profile.json`
+only in the last section below. Scroll-and-highlight (step 6) is not built.
+
+---
+
+## Deploy (written after the fact)
+
+**Written 2026-12-05, after the work merged (PR #13, 2026-12-02). No plan section existed
+beforehand, so this records what was done. It is not a plan anyone approved.** Spec §16.
+
+| File | What it does |
+|---|---|
+| `scripts/live-check.mjs`, `tools/tests/livecheck.test.js` | Leak patterns and route refusals against a live URL |
+| `vercel.json` | Function durations and security headers, including the CSP |
+| `scripts/serve-csp.mjs` | Serve `dist/` with those headers locally |
+| `DEPLOY.md` | The dashboard steps only Ethan can do |
+
+Order in history: live-check script and tests (75ef454), then config, hosting decision and steps
+(89dea6c). The gate then failed on a fake key in the test (fixed in PR #14).
+
+**Still open:** the four hosting.md checks are not recorded, and the key's limit and the firewall rule
+are not confirmed. **Approved by:** not approved.
+
+---
+
+## Profile honesty (written after the fact)
+
+**Written 2026-12-05, after the work merged (PR #15, 2026-12-02). No plan section existed
+beforehand. It is not a plan anyone approved.** Intent: `intent/profile-honesty.md`.
+
+Changed `src/profile.json`, the matching text in `src/Home.jsx` and `src/projects.js`, three
+adversarial cases, and added `tools/tests/profile.test.js`. The PR says the tests failed 4 of 8 before
+the edits; it is a single commit, so history does not show the red run. **Approved by:** not approved.
+
+---
+
+## Finish the portfolio (2026-12-05)
+
+Implements [`intent/finish-portfolio.md`](intent/finish-portfolio.md) and spec §17.
+
+**This section was not approved before the code was written**, which `CLAUDE.md` asks for. Ethan
+asked an agent to do the work in one pass on a local branch. Read this and the diff before merging;
+nothing here is pushed.
+
+### Order (each behavior change: failing tests committed first)
+1. Housekeeping: untrack `.DS_Store`; copy the October 7 eval results into `evals/`.
+2. Page renders from `profile.json` (`src/Home.jsx`, `src/projects.js`, `tools/tests/page.test.js`).
+3. Citations link to entry anchors (`tools/sources.js`).
+4. `skills` and `learningGoals` (`src/profile.json`, `tools/sources.js`, `tools/prompt.js`, one
+   adversarial case).
+5. MPI Microbenchmarks card.
+6. Remove the placeholder cards, in one commit with its test, so `git revert` restores them.
+7. `ANNOTATION.md`, `CHECKS.md` "Deployment", `REVIEW.md`.
+
+### Risks
+| What could break | How I'd notice |
+|---|---|
+| Moving data to JSON changes what renders | A test renders the page and looks for every bullet and id; browser screenshots |
+| The year rails stop working | Browser check of every rail link |
+| The longer prompt changes model behavior | Cannot be tested without a billed run. Open until Ethan runs `npm run eval:adversarial` |
+| A skill list that overstates | Test: each skill's name appears in each cited entry. Judgment of "skill" is still Ethan's |
+
+### Proof
+`npm test`, `npm run lint`, `npm run build`, and a headless browser pass over the built site with no
+API route (so no billed call is possible).
+
+**Approved by:** (pending: Ethan)

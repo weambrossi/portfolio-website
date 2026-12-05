@@ -1,16 +1,20 @@
-// Project data shared by the homepage masonry and the case-study pages.
-// Cards grouped in the same inner array stay stacked together in one column.
-// `cover` puts the project's logo on a tinted card; otherwise `ratio` shapes a
-// gray placeholder until real artwork lands. `study` holds the case-study
-// page; projects without one render the empty template.
+// Project cards shared by the homepage masonry and the case-study pages.
+// Title, type, role and year come from src/profile.json (the source of truth); this file holds only
+// what the page adds: layout, cover art and the case-study layout (`study`, whose text a test keeps
+// equal to the profile's). Cards in the same inner array stay stacked together in one column.
+// A project with a `study` links to its case-study page; one without links to its first link.
+import profile from './profile.json' with { type: 'json' }
+
+// The card for the profile entry `project-<slug>`, plus its layout.
+function fromProfile(slug, layout) {
+  const entry = profile.projects.find((p) => p.id === `project-${slug}`)
+  const { id, title, type, role, year, links } = entry
+  return { id, slug, title, type, role, year, href: layout.study ? `#/projects/${slug}` : links[0], ...layout }
+}
+
 export const projectGroups = [
   [
-    {
-      slug: 'traypal',
-      title: 'TrayPal',
-      type: 'Full-Stack',
-      role: 'Co-founder, iOS lead',
-      year: '2026',
+    fromProfile('traypal', {
       ratio: '4 / 3',
       cover: { logo: '/projects/traypal/logo.svg', bg: '#FAF8F3', width: '62%' },
       study: {
@@ -101,15 +105,10 @@ export const projectGroups = [
           },
         ],
       },
-    },
+    }),
   ],
   [
-    {
-      slug: 'wright',
-      title: 'Wright',
-      type: 'AI · Full-Stack',
-      role: 'Solo',
-      year: '2026',
+    fromProfile('wright', {
       ratio: '3 / 4',
       cover: { logo: '/projects/wright/logo.svg', bg: '#1E2A44', width: '52%' },
       study: {
@@ -179,13 +178,9 @@ export const projectGroups = [
           { label: 'GitHub', href: 'https://github.com/weambrossi/wright' },
         ],
       },
-    },
+    }),
   ],
-  [
-    { slug: 'project-atlas', title: 'Project Atlas', type: 'Web', year: '2025', ratio: '1 / 1' },
-    { slug: 'shellycli', title: 'ShellyCLI', type: 'CLI Tool', year: '2024', ratio: '16 / 9' },
-  ],
-  [{ slug: 'project-ember', title: 'Project Ember', type: 'Web', year: '2023', ratio: '3 / 2' }],
+  [fromProfile('mpi-microbenchmarking', { ratio: '4 / 3', cover: { label: 'MPI', bg: '#ECEDEA' } })],
 ]
 
 // Reading order — drives the rail years and case-study prev/next.

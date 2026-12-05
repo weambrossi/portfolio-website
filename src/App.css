@@ -618,6 +618,13 @@ body {
   height: auto;
 }
 
+/* A text cover for a project with no logo. */
+.proj-cover-label {
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  color: #1a1a1a;
+}
+
 .proj-card:hover .proj-image {
   opacity: 0.82;
 }

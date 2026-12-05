@@ -19,10 +19,12 @@ function Figure({ images, caption, className = '' }) {
 }
 
 function CaseStudy({ slug }) {
-  const index = projectsOrdered.findIndex((p) => p.slug === slug)
-  const project = projectsOrdered[index]
-  const prev = projectsOrdered[index - 1]
-  const next = projectsOrdered[index + 1]
+  // Prev/next skips cards that link out instead of having a page here.
+  const pages = projectsOrdered.filter((p) => !p.href?.startsWith('http'))
+  const index = pages.findIndex((p) => p.slug === slug)
+  const project = pages[index]
+  const prev = index < 0 ? undefined : pages[index - 1]
+  const next = index < 0 ? undefined : pages[index + 1]
   const study = project?.study
 
   return (
