@@ -5,8 +5,8 @@
 const MAX_SOURCES = 3
 
 // Where on the page each kind of entry lives: its own anchor (`#<id>`), or a project's case study.
-// Facts and not-yet entries are citable but have no place to scroll to, so their href is null and the
-// page shows them as plain text.
+// Facts, not-yet entries, skills and learning goals are citable but have no place to scroll to, so
+// their href is null and the page shows them as plain text.
 const anchor = (e) => `#${e.id}`
 const SECTIONS = {
   experience: (e) => ({ label: `${e.org}, ${e.meta}`, href: anchor(e) }),
@@ -16,6 +16,8 @@ const SECTIONS = {
   studio: (e) => ({ label: e.title, href: anchor(e) }),
   facts: (e) => ({ label: e.q, href: null }),
   notYet: (e) => ({ label: e.skill, href: null }),
+  skills: (e) => ({ label: e.name, href: null }),
+  learningGoals: (e) => ({ label: e.goal, href: null }),
 }
 
 export function indexProfile(profile) {
