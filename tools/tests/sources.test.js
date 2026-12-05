@@ -9,10 +9,13 @@ const parse = (t) => parseReply(t, index)
 
 describe('indexProfile', () => {
   it('indexes every citable id with a label and, where the page has a place for it, a link', () => {
-    expect(index['exp-jpmorgan-chase-2026']).toMatchObject({ label: expect.stringContaining('JPMorgan'), href: '#experience' })
+    expect(index['exp-jpmorgan-chase-2026']).toMatchObject({ label: expect.stringContaining('JPMorgan'), href: '#exp-jpmorgan-chase-2026' })
     expect(index['project-traypal']).toMatchObject({ label: 'TrayPal', href: '#/projects/traypal' })
-    expect(index['lead-prep-for-prep-2023'].href).toBe('#leadership')
-    expect(index['the-territory'].href).toBe('#studio')
+    expect(index['lead-prep-for-prep-2023'].href).toBe('#lead-prep-for-prep-2023')
+    expect(index['the-territory'].href).toBe('#the-territory')
+    expect(index['org-men-of-color-alliance'].href).toBe('#org-men-of-color-alliance')
+    // A project without a case study links to its card.
+    expect(index['project-mpi-microbenchmarking'].href).toBe('#project-mpi-microbenchmarking')
   })
   it('facts and not-yet entries are citable but have no place on the page', () => {
     expect(index['notyet-native-ios']).toMatchObject({ href: null })
