@@ -4,14 +4,16 @@
 
 const MAX_SOURCES = 3
 
-// Where on the page each kind of entry lives. Facts and not-yet entries are citable but have no
-// place to scroll to, so their href is null and the page shows them as plain text.
+// Where on the page each kind of entry lives: its own anchor (`#<id>`), or a project's case study.
+// Facts and not-yet entries are citable but have no place to scroll to, so their href is null and the
+// page shows them as plain text.
+const anchor = (e) => `#${e.id}`
 const SECTIONS = {
-  experience: (e) => ({ label: `${e.org}, ${e.meta}`, href: '#experience' }),
-  leadership: (e) => ({ label: e.org, href: '#leadership' }),
-  organizations: (e) => ({ label: e.org, href: '#leadership' }),
-  projects: (e) => ({ label: e.title, href: e.caseStudy ?? '#projects' }),
-  studio: (e) => ({ label: e.title, href: '#studio' }),
+  experience: (e) => ({ label: `${e.org}, ${e.meta}`, href: anchor(e) }),
+  leadership: (e) => ({ label: e.org, href: anchor(e) }),
+  organizations: (e) => ({ label: e.org, href: anchor(e) }),
+  projects: (e) => ({ label: e.title, href: e.caseStudy ?? anchor(e) }),
+  studio: (e) => ({ label: e.title, href: anchor(e) }),
   facts: (e) => ({ label: e.q, href: null }),
   notYet: (e) => ({ label: e.skill, href: null }),
 }
