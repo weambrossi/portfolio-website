@@ -30,6 +30,15 @@ describe('skills', () => {
     }
   })
 
+  // TrayPal is co-founded, so its stack line alone does not show who did what. A skill resting only
+  // on it must be named in Ethan's own role, which for now means the Expo / React Native iOS app.
+  it('does not claim a team project\'s whole stack as his own', () => {
+    const own = ['React Native', 'Expo']
+    for (const s of profile.skills ?? []) {
+      if (s.evidence.every((id) => id === 'project-traypal')) expect(own, s.name).toContain(s.name)
+    }
+  })
+
   it('lists nothing that is also not-yet', () => {
     const notYet = profile.notYet.map((n) => n.skill.toLowerCase())
     for (const s of profile.skills ?? []) expect(notYet).not.toContain(s.name.toLowerCase())

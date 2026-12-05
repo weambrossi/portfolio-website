@@ -28,6 +28,10 @@ describe('the page renders from the profile', () => {
     for (const url of [profile.person.links.github, profile.person.links.linkedin]) expect(html).toContain(url)
   })
 
+  it('has a year at the end of every id the year rails group by', () => {
+    for (const e of [...profile.experience, ...profile.leadership]) expect(e.id).toMatch(/-(19|20)\d{2}$/)
+  })
+
   it('never uses the same id twice', () => {
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])
