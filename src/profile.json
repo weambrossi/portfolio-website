@@ -200,7 +200,6 @@
     {"id": "skill-expo", "name": "Expo", "evidence": ["project-traypal"]},
     {"id": "skill-tailwind", "name": "Tailwind", "evidence": ["project-traypal", "project-wright"]},
     {"id": "skill-supabase", "name": "Supabase", "evidence": ["project-traypal", "project-wright"]},
-    {"id": "skill-redis", "name": "Redis", "evidence": ["project-traypal"]},
     {"id": "skill-playwright", "name": "Playwright", "evidence": ["exp-jpmorgan-chase-2026", "project-traypal"]},
     {"id": "skill-vitest", "name": "Vitest", "evidence": ["project-wright"]},
     {"id": "skill-tiptap", "name": "Tiptap", "evidence": ["project-wright"]},
