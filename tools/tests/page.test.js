@@ -54,3 +54,17 @@ describe('case studies say what the profile says', () => {
     }
   })
 })
+
+describe('project cards', () => {
+  const card = (id) => html.match(new RegExp(`<a[^>]*id="${id}"[^>]*>`))?.[0] ?? ''
+
+  it('links a project with a case study to it', () => {
+    expect(card('project-traypal')).toContain('href="#/projects/traypal"')
+    expect(card('project-wright')).toContain('href="#/projects/wright"')
+  })
+
+  it('links a project without a case study to its repository, not to an empty page', () => {
+    expect(card('project-mpi-microbenchmarking')).toContain('href="https://github.com/weambrossi/MPI-Microbenchmarking"')
+    expect(projectsOrdered.find((p) => p.slug === 'mpi-microbenchmarking')?.study).toBeUndefined()
+  })
+})
