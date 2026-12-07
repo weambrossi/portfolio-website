@@ -210,6 +210,35 @@ body {
   margin-bottom: 0.5rem;
 }
 
+/* Questions vs. answers (spec §8): a gray em dash before every question. Inline on narrow
+   screens; from 960px it hangs in the margin so the question's text doesn't move. */
+.hero-chat-question::before,
+.hero-chat-followup-question::before {
+  content: '—';
+  margin-right: 0.3em;
+  color: var(--gray);
+}
+
+@media (min-width: 960px) {
+  .hero-chat-question,
+  .hero-chat-followup-question {
+    position: relative;
+  }
+
+  .hero-chat-question::before,
+  .hero-chat-followup-question::before {
+    position: absolute;
+    right: 100%;
+  }
+
+  /* The thread scrolls, which would clip a hanging dash: widen it into the margin by a gutter
+     and pad the content back, so the text stays aligned with the first question. */
+  .hero-chat-thread {
+    left: -1.75rem;
+    padding-left: 1.75rem;
+  }
+}
+
 .hero-chat-form--followup {
   margin-top: 1.6rem;
 }
@@ -616,6 +645,13 @@ body {
 .proj-cover img {
   display: block;
   height: auto;
+}
+
+/* A text cover for a project with no logo. */
+.proj-cover-label {
+  font-size: 2rem;
+  letter-spacing: 0.08em;
+  color: #1a1a1a;
 }
 
 .proj-card:hover .proj-image {

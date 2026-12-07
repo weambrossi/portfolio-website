@@ -1,12 +1,11 @@
-// No key, no model: the profile must not contradict itself, and the page text that shows the same
-// facts (src/Home.jsx, src/projects.js) must say what the profile says. Facts Ethan confirmed
+// No key, no model: the profile must not contradict itself. The page renders from the profile
+// (tools/tests/page.test.js); src/projects.js still holds case-study text. Facts Ethan confirmed
 // (Dec 2026): the 2026 JPMorgan role was an internship; TrayPal's iOS app is Expo/React Native;
 // he has done HPC work (MPI-Microbenchmarking).
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import profile from '../../src/profile.json' with { type: 'json' }
 
-const home = readFileSync(new URL('../../src/Home.jsx', import.meta.url), 'utf8')
 const projectsJs = readFileSync(new URL('../../src/projects.js', import.meta.url), 'utf8')
 const all = (v) => JSON.stringify(v)
 
@@ -16,10 +15,6 @@ describe('JPMorgan 2026 role', () => {
   it('says it was an internship', () => {
     expect(entry.meta).toMatch(/intern/i)
     expect(entry.meta).toMatch(/Summer 2026/)
-  })
-
-  it('reads the same on the page as in the profile', () => {
-    expect(home).toContain(`meta: '${entry.meta}'`)
   })
 })
 
