@@ -256,6 +256,11 @@ Two additions after Week 8 (decided 2026-11-11).
   history (§9). Changed 2026-11-11: answered alone, "what about before that?" couldn't be resolved.
 - **The rest of the page is unchanged.** Scrolling past the hero goes to Experience, Projects, and
   the rest as before. The chat stays for the visit and is gone on reload.
+- **Questions vs. answers** (added 2026-12-07): every question, the first included, starts with a
+  gray em dash. Questions and answers share one font and ink, so the dash is the only mark that
+  tells them apart. Where the margin has room (960 px and wider) the dash hangs in it, so the
+  question's text stays exactly where it was typed. On narrower screens the dash sits inline, and
+  the first question shifts right by one dash when it is sent.
 - **Pending and errors:** "Thinking…" in gray under the question. Errors show in the answer's
   place, and the visitor can ask again.
 - **Accessibility:** the answers region is `aria-live="polite"`. With reduced motion there are no
