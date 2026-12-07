@@ -160,6 +160,34 @@ const organizations = [
 // placeholder until one exists).
 const studio = [
   {
+    id: 'trinity-football',
+    title: 'Trinity Football',
+    date: 'December 2026',
+    thumb: '/studio/trinity-football.jpg',
+    url: 'https://youtu.be/jQQEOSwZ_ZY',
+  },
+  {
+    id: 'womens-soccer-amherst',
+    title: "Women's Soccer: Trinity vs. Amherst",
+    date: 'November 2026',
+    thumb: '/studio/womens-soccer-amherst.jpg',
+    url: 'https://youtu.be/MqvQxAGgQGk',
+  },
+  {
+    id: 'mens-soccer-wesleyan',
+    title: "Men's Soccer: Trinity vs. Wesleyan",
+    date: 'October 2026',
+    thumb: '/studio/mens-soccer-wesleyan.jpg',
+    url: 'https://youtu.be/dgaKx_AEUVE',
+  },
+  {
+    id: 'side-out-sessions',
+    title: 'Side Out Sessions',
+    date: 'October 2026',
+    thumb: '/studio/side-out-sessions.jpg',
+    url: 'https://youtu.be/kB9p14heL0k',
+  },
+  {
     id: 'the-territory',
     title: 'The Territory',
     date: 'April 2026',
