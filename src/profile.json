@@ -149,6 +149,67 @@
       ]
     },
     {
+      "id": "project-curiodex",
+      "title": "Curiodex",
+      "type": "Full-Stack · Databases",
+      "role": "Solo",
+      "year": "2026",
+      "status": "shipped",
+      "links": [],
+      "caseStudy": "#/projects/curiodex",
+      "summary": "Curiodex is a web app where collectors catalog the small objects they care about, like a keychain from a trip or a grandparent’s compass, keep the story behind each one, and trade them with other collectors. Every curio carries its full ownership history, and the collection can be searched by meaning instead of by keyword.",
+      "details": [
+        "Problem: Small objects carry personal meaning, but they get lost or stuck in a drawer, and the stories behind them are forgotten. When an object changes hands, its history goes with nobody. Curiodex gives each object a record: what it is, how it was first acquired, everyone who has owned it, and why it matters.",
+        "Search by meaning: Typing “something my grandfather gave me” finds the brass compass and the yo-yo Grandpa Luis made, even though no story uses those words. A keyword search for the same phrase finds nothing, and the page shows that count beside the results. Each curio’s name, story and tags are embedded on the server with all-MiniLM-L6-v2 into a Chroma vector store, while SQLite stays the system of record. Every write updates both stores inside one SQLite transaction, so a curio exists in one store only if it exists in both.",
+        "Trades: Collectors propose, edit, accept, decline and withdraw trade offers. Accepting one moves every curio in it at once: inside a single transaction it re-checks who owns each curio, closes and reopens ownership records, clears showcases and wishlists, withdraws other offers on the same curios, and updates the vector store. If any step fails, nothing is written.",
+        "Stack: Python, FastAPI and SQLite · Chroma with all-MiniLM-L6-v2 embeddings, run locally · React 19 and Mantine, built with Vite · pytest.",
+        "Role: Solo, for CPSC 372 Database Fundamentals at Trinity College, Fall 2026. I designed the schema, the ten queries and the index, and built the app end to end.",
+        "Outcome: Complete: every requirement of the course project is built and documented, from the ER diagram to a setup guide for a fresh machine. It runs locally and is not deployed."
+      ]
+    },
+    {
+      "id": "project-house-of-livvy",
+      "title": "House of Livvy",
+      "type": "Web · E-commerce",
+      "role": "Solo",
+      "year": "2026",
+      "status": "shipped",
+      "links": [
+        "https://liv-jewelers.vercel.app",
+        "https://github.com/weambrossi/liv-jewelers"
+      ],
+      "caseStudy": "#/projects/house-of-livvy",
+      "summary": "House of Livvy (the Liv Jewelers project) is the storefront for a small fine-jewelry brand: moissanite studs, chains, rings and bracelets, made to order. I designed and built it from research to launch, with a particle hologram on the home page and a studio that turns a photo of a piece into on-body shots.",
+      "details": [
+        "Direction: I started by studying eight jewelry sites, from Sophie Buhai and AGMES to Mejuri, and wrote down what to borrow and what to avoid at a small brand’s scale. The direction that came out of it is a gallery: few words, photographs that carry the page, and every piece numbered.",
+        "The hologram: The home page opens on a hand drawn in dots with three.js. A script turns a photo into a map of brightness, depth and outline; dots gather where the photo is brighter and along its edges, so the flat photo gains relief as it tilts. The rings and bracelet are generated as small 3D shapes in gold and stone.",
+        "The catalog: The catalog comes from the brand’s Instagram: scripts clean up the product photos and cut them out, and every piece gets a numbered page with its finishes and a request form. Orders are by request rather than a checkout, because every piece is made to order.",
+        "The studio: A private studio, which runs only on the developer’s machine, takes a photo of a piece and generates on-body shots (hand, ear, neck, wrist, or a studio still) through OpenRouter. Several image models can run side by side for comparison, approved shots are published as a new piece or as extra photos for an existing one, and the studio tracks what each generation cost.",
+        "Stack: Next.js 16 and React 19 on Vercel · three.js · OpenRouter image models (Nano Banana, Flux, GPT Image) · Python scripts for photo cleanup.",
+        "Role: Solo: research, visual identity, design and code.",
+        "Outcome: Live at liv-jewelers.vercel.app with 19 pieces, each with a still and an on-body shot."
+      ]
+    },
+    {
+      "id": "project-tucker",
+      "title": "TUCKER",
+      "type": "AI · MCP",
+      "role": "Team of three, server lead",
+      "year": "2026",
+      "status": "shipped",
+      "links": [],
+      "caseStudy": "#/projects/tucker",
+      "summary": "TUCKER is an MCP server that lets an AI agent read what Bloomberg, CNBC, The New York Times and The Guardian are reporting, through their official feeds and APIs, and an agent that turns that coverage into a sourced briefing comparing how each outlet framed a story. Built for CPSC 415 (AI Integration) with Joud Bitar and Lane Faison.",
+      "details": [
+        "The task: Given a topic and a time window, the agent gathers coverage from at least three outlets, writes a briefing that compares how each one framed the story, cites every claim to an article the server actually returned, flags what it could not source, and waits for a person to confirm before the brief is saved.",
+        "The server: I built the read tools: list_sources, get_headlines, search_news and get_article. Each source module turns a feed or API reply into one article shape, and the server makes no model calls; it is plain code. Only official feeds and APIs are used and article pages are never fetched, since Bloomberg and CNBC block AI agents. A session cache remembers every article id the server returned, so later tools can refuse ids the agent made up. We dropped the Wall Street Journal after finding that its public feeds had stopped updating in January 2025: a frozen feed would have had the agent cite year-old news as current.",
+        "Citations and the save gate: Every claim in a brief carries a marker tied to a recorded citation, labeled when the source was only a headline or a summary. Saving takes two steps: the agent can prepare a brief, but only a person can confirm it.",
+        "Stack: Python 3.13 · the official MCP Python SDK, over stdio and HTTP · httpx and feedparser · pydantic · Claude Haiku and Sonnet through OpenRouter for the agent · pytest and ruff in CI · Railway.",
+        "Role: A team of three: Joud Bitar, Lane Faison and me. I owned the news tools and the deployed server on Railway, which sits behind a bearer token so strangers can’t burn through the API quotas. Joud and Lane built the citation checks, the save gate, our own agent loop, and the eval.",
+        "Outcome: It runs in two hosts: Claude Code, where /brief <topic> drives the whole workflow, and our own agent loop with a step cap and a cost cap. The eval passed five of five tasks on both Haiku and Sonnet, and Sonnet cost about 13 times as much."
+      ]
+    },
+    {
       "id": "project-mpi-microbenchmarking",
       "title": "MPI Microbenchmarks",
       "type": "HPC · C",

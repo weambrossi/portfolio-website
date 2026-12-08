@@ -647,6 +647,19 @@ body {
   height: auto;
 }
 
+/* A screenshot cover that fills the card. */
+.proj-shot {
+  overflow: hidden;
+}
+
+.proj-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
 /* A text cover for a project with no logo. */
 .proj-cover-label {
   font-size: 2rem;
