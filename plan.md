@@ -426,3 +426,17 @@ nothing here is pushed.
 API route (so no billed call is possible).
 
 **Approved by:** (pending: Ethan)
+
+## More projects (2026-12-08)
+
+Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; not yet approved.
+
+| Step | Files |
+|---|---|
+| Screenshots | `public/projects/{curiodex,house-of-livvy,tucker}/*.jpg` |
+| Profile | `src/profile.json`: three entries, no annotations |
+| Case studies | `src/projects.js`: three `study` blocks; `src/Home.jsx` + `src/App.css`: image covers |
+| Tests | `tools/tests/moreProjects.test.js`: new cards link to their studies; every study image exists |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass over each case study.
+**Risk:** longer profile changes chatbot answers; noticed only by the billed eval (not run).

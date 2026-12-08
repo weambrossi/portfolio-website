@@ -289,7 +289,11 @@ function Home() {
                           {...(p.href?.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                           key={p.slug}
                         >
-                          {p.cover ? (
+                          {p.cover?.image ? (
+                            <div className="proj-image proj-shot" style={{ aspectRatio: p.ratio }}>
+                              <img src={p.cover.image} alt={p.cover.alt ?? ''} loading="lazy" style={{ objectPosition: p.cover.position }} />
+                            </div>
+                          ) : p.cover ? (
                             <div
                               className="proj-image proj-cover"
                               style={{ aspectRatio: p.ratio, background: p.cover.bg }}

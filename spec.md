@@ -543,3 +543,30 @@ approved.
 ### Deployment record still owed (hosting.md)
 The decision and rejected alternative are in §16. The key's credit limit and the four check results
 are **not recorded**; see `CHECKS.md`, "Deployment".
+
+---
+
+## More projects (2026-12-08)
+
+Drafted by a coding agent from Ethan's request; not yet approved.
+
+### 21. Curiodex, House of Livvy and TUCKER (`src/profile.json`, `src/projects.js`, `src/Home.jsx`, `src/App.css`, `public/projects/`)
+Implements [`intent/more-projects.md`](intent/more-projects.md).
+- **What it does:** three new `projects` entries (`project-curiodex`, `project-house-of-livvy`,
+  `project-tucker`) with `summary` and `details`, and a `study` for each in `src/projects.js`, so each
+  card opens a case study. The text is written from each repository's README, spec and docs.
+- **Screenshots:** taken with Playwright from the running apps (Curiodex at its local FastAPI server,
+  House of Livvy at its Next.js dev server with the dev badge hidden). TUCKER has no interface: one
+  image is a real MCP client session against `tucker.server` over stdio with no API keys
+  (`list_sources`, `search_news`), the other a brief from its `briefs/` folder rendered as a page.
+  Saved as JPEG under `public/projects/<slug>/`.
+- **Cards:** a cover may be `{ image }`, a screenshot that fills the card (`object-fit: cover`). The
+  three new cards use it; existing covers are unchanged.
+- **Language:** JavaScript, the existing stack. No new dependency.
+- **Behaviors:**
+  1. Each new card links to `#/projects/<slug>`, and its case study renders.
+  2. Every lede and paragraph of the three studies appears in the matching profile entry (existing
+     test).
+  3. Every image a study names exists under `public/`.
+- **Not verified without a key:** how the chatbot answers about the new projects. The billed eval is
+  not rerun.
