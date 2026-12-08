@@ -10,7 +10,7 @@
   --chat-bg: #ffffff;   /* the hero once a question is asked */
   --hairline: #e4e5e4;
 
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-display: 'Xanh Mono', 'Courier New', Georgia, 'Times New Roman', serif;
   --font-serif: 'EB Garamond', Georgia, 'Times New Roman', serif;
 }
 
@@ -266,6 +266,19 @@ body {
 
 .hero-chat-form--followup .hero-chat-voice {
   top: calc(50% - 0.2rem);
+}
+
+/* The first prompt: the icons sit on their own line under the input,
+   nudged left so the mic glyph lines up with the text above */
+.hero-chat-form:not(.hero-chat-form--followup) .hero-chat-input {
+  padding-right: 0;
+}
+
+.hero-chat-form:not(.hero-chat-form--followup) .hero-chat-voice {
+  position: static;
+  transform: none;
+  margin-top: 0.4rem;
+  margin-left: -0.5rem;
 }
 
 .hero-chat-mic,
@@ -1008,25 +1021,23 @@ body {
   color: var(--ink-muted);
 }
 
-/* Wordmark — dramatic Didone-style display serif, full-bleed edge to edge.
+/* Wordmark — Xanh Mono (a monospaced serif) in normal case, full-bleed edge to edge.
    Hierarchy carried by extreme scale contrast, not color. */
 .wordmark {
   font-family: var(--font-display);
-  font-weight: 600;
-  font-optical-sizing: auto;
-  font-variation-settings: 'opsz' 144, 'SOFT' 0, 'WONK' 0;
-  text-transform: uppercase;
+  font-weight: 400;
+  text-transform: none;
   line-height: 0.86;
   letter-spacing: -0.015em;
   white-space: nowrap;
-  font-size: 10.6vw; /* scaled so the name nearly touches both edges */
+  font-size: 12.9vw; /* scaled so the name nearly touches both edges */
 }
 
 @media (max-width: 640px) {
   /* stack the name on two lines so it still reads large on narrow screens */
   .wordmark {
     white-space: normal;
-    font-size: 22vw;
+    font-size: 23vw;
   }
 }
 
