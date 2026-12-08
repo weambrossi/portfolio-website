@@ -543,3 +543,87 @@ approved.
 ### Deployment record still owed (hosting.md)
 The decision and rejected alternative are in §16. The key's credit limit and the four check results
 are **not recorded**; see `CHECKS.md`, "Deployment".
+
+---
+
+## Chat additions (2026-12-08)
+
+Drafted by a coding agent from Ethan's request; approved by Ethan, 2026-12-08. Each section below is its own branch and
+pull request.
+
+### 18. Film links (`tools/sources.js`, `src/HeroChat.jsx`)
+Implements [`intent/film-links.md`](intent/film-links.md).
+- **What it does:** `indexProfile()` gives each `studio` source a `watch` field, the entry's `url` from
+  the profile (`null` if it has none, or if it is not an `https://` URL). The route already passes
+  `sources` through, so nothing else on the server changes. In `Answer`, for each cited source with a
+  `watch` URL, the first case-insensitive occurrence of its `label` (the film's title) in the answer
+  text becomes a link to that URL (`target="_blank" rel="noopener noreferrer"`). If the title does not
+  appear in the text, a "Watch <title>" link is added after the answer instead, so every cited film
+  is one click from playing. The "From the site:" line is unchanged (it still scrolls to the card).
+- **Prompt:** rule 8 gains one sentence: when the answer is about one of his films, cite that film's
+  `studio` id. No URL is ever asked of the model or read from its reply.
+- **Why this way:** the URL is a lookup by an id our code already validated, so a fabricated or
+  altered link cannot reach the page. **Alternatives rejected:** asking the model to write Markdown
+  links (the model would produce URLs, and a wrong one would be clickable); a separate film tool (a
+  tool call for data already in the prompt).
+- **Voice:** unchanged. The spoken text has no URL; the on-screen answer gets the same links.
+- **Behaviors:**
+  1. `indexProfile()` gives every studio entry its `watch` URL and every other kind `watch: null`
+     (or no field).
+  2. An answer naming a cited film renders that title as a link to its YouTube URL, opened in a new tab.
+  3. A cited film whose title is not in the text gets a "Watch <title>" link after the answer.
+  4. A film named in the text but not cited, or an id the profile lacks, gets no link.
+  5. A title is linked once, even if it appears twice; text around it is unchanged and is never
+     parsed as HTML.
+  6. Billed eval: "What is The Territory?" cites `the-territory`; "What films has he made?" cites at
+     least one studio id.
+
+### 19. Starter questions (`src/HeroChat.jsx`, `src/App.css`)
+Implements [`intent/starter-questions.md`](intent/starter-questions.md).
+- **What it does:** Before the first question, three buttons sit under the hero input:
+  "What has he built with AI?", "Where has he worked?", "What films has he made?". Clicking one asks
+  it through the same function as a typed question. After the first question they are not rendered.
+- **Why these three:** each is in the billed eval, so it is known to answer and cite. "Where has he
+  worked?" rather than "Where is he working?": the JPMorgan role ended in summer 2026, and a
+  present-tense starter invites the "currently working" answer the `tense-current` adversarial case
+  forbids.
+- **Code:** `ask` is split into the form handler and `askQuestion(text)`; the form calls it with the
+  input's value, a starter with its own text. The list is a constant `STARTERS` in `HeroChat.jsx`.
+- **Accessibility:** a `<ul>` of `<button type="button">`s labelled "Suggested questions", reachable by
+  Tab after the input. Type-to-chat still sends keystrokes to the input.
+- **Behaviors:**
+  1. The first render shows the three starters; none is shown once a turn exists.
+  2. Clicking a starter POSTs `{question: <its text>, history: []}` to `/api/chat`, exactly as typing it would.
+  3. A starter is disabled while a question is pending.
+  4. Billed eval gains the three starter questions verbatim (with the existing `ai-shipped` and
+     `where-work` expectations, and the §18 film case).
+
+### 20. "How this works" page (`src/HowItWorks.jsx`, `src/App.jsx`, `src/HeroChat.jsx`, `src/App.css`)
+Implements [`intent/how-it-works.md`](intent/how-it-works.md).
+- **What it does:** a small "How this works" link under the hero chat (on load and after answers)
+  goes to `#/how-it-works`. `App.jsx`'s hash router renders `HowItWorks`, laid out like a case study,
+  with a "Back" link to `#/`.
+- **Content (each item says where its number comes from):**
+  1. *Grounded:* answers come only from the profile the page itself renders, sent whole with every
+     question; anything else gets "the site doesn't say" (§4).
+  2. *Cited:* the model returns the ids of the entries it used; code drops any id the profile lacks,
+     and each kept one links to its place on the page (§15).
+  3. *Checked:* a check in code looks for names, numbers and dates in the answer that are in neither
+     the profile nor a tool result (§6, item 9).
+  4. *Live data:* one read-only tool fetches recent GitHub commits; the model asks, the code validates
+     and runs it, at most 4 model calls per question (§6).
+  5. *Tested:* an adversarial set (false premises, flattery, fabrication bait, injection), with the
+     case count and pass count of the **latest recorded run** and its date. Today that is run 6, 34 / 34;
+     the set now has 35 cases and the prompt and profile changed since (`REVIEW.md`, pass 3), so the
+     page must not ship until the set is rerun and the result recorded in `CHECKS.md`.
+  6. *Guarded:* same-origin check, a per-visitor rate limit, and a daily spending cap (§14).
+  7. *Cheap:* about $0.0005 per typed question and $0.005 per spoken one, measured (`CHECKS.md`).
+  8. *Voice:* the same answer, spoken, under the same rules (§13).
+- **Kept off the page:** the exact rate-limit and cap values, the system prompt, unbuilt items.
+- **Numbers are constants in `HowItWorks.jsx`, each with a comment naming its source line**, so a
+  test can check they match `CHECKS.md` (behavior 3).
+- **Behaviors:**
+  1. `#/how-it-works` renders the page; `#/` and case studies are unaffected.
+  2. The hero shows the "How this works" link before and after the first question.
+  3. Each number on the page appears in the file its comment names.
+  4. The page has a link back to the home page.

@@ -426,3 +426,41 @@ nothing here is pushed.
 API route (so no billed call is possible).
 
 **Approved by:** (pending: Ethan)
+
+---
+
+## Chat additions (2026-12-08)
+
+Implements spec §18 to §20 and `intent/film-links.md`, `intent/starter-questions.md`,
+`intent/how-it-works.md`. Drafted by a coding agent; approved by Ethan before any code.
+
+### Branches (in this order; each merged before the next starts)
+| Branch | Files | Tests first (committed failing) |
+|---|---|---|
+| `chat-film-links` | `tools/sources.js` (`watch` field), `src/HeroChat.jsx` (`linkFilms()` pure helper + render), `tools/prompt.js` (one sentence in rule 8), `tools/tests/eval.test.js` (two cited cases) | `tools/tests/sources.test.js`: §18 behaviors 1, 4. New `src/linkFilms.test.js` (or under `tools/tests/`): behaviors 2, 3, 5 on the pure helper, no DOM |
+| `chat-starter-questions` | `src/HeroChat.jsx` (`STARTERS`, `askQuestion`), `src/App.css`, `tools/tests/eval.test.js` (three starter questions verbatim) | `tools/tests/page.test.js` or a new render test: starters on first render, POST body on click, gone after a turn, disabled while pending |
+| `chat-how-it-works` | `src/HowItWorks.jsx` (new), `src/App.jsx` (route), `src/HeroChat.jsx` (link), `src/App.css` | Route renders; link present before and after a turn; each number constant appears in its named source file |
+
+`chat-additions-spec` (this branch: the three intents, spec §18 to §20, this plan) merges first.
+
+### What I can't do without you
+- **Billed eval.** The new eval cases and the prompt sentence in §18 change model behavior, and the
+  How-it-works page quotes the adversarial result. Run once after `chat-film-links` merges:
+  `npm run eval` and `npm run eval:adversarial` (a few cents: run 6, 34 cases on M3, cost $0.0165). Record in `CHECKS.md`.
+  The How-it-works branch does not merge until that result is in.
+- **Approvals** on the three intents and this section.
+
+### Risks
+| What could break | How I'd notice |
+|---|---|
+| The extra prompt sentence shifts other answers | Billed adversarial rerun, compared with run 6 |
+| Linking text inside the answer opens an HTML-injection path | The helper returns React nodes from plain strings, never `dangerouslySetInnerHTML`; behavior 5 test with `<script>` in the text |
+| Starters break type-to-chat or the caret | Existing hero tests plus a headless browser pass |
+| The How-it-works page drifts from `CHECKS.md` | Behavior 3 test fails when a number no longer appears in its source |
+| Mobile layout of three starters | Headless pass at 375 px wide |
+
+### Proof per branch
+`npm test`, `npm run lint`, `npm run build`, and a headless browser pass over the built site with no
+API key (so no billed call happens).
+
+**Approved by:** Ethan, 2026-12-08 (in chat)
