@@ -443,12 +443,6 @@ function Home() {
                     </a>
                   </li>
                 </ul>
-                <img
-                  className="contact-portrait"
-                  src="/portrait.webp"
-                  alt="Portrait of Walter Ambrossi"
-                  loading="lazy"
-                />
               </div>
             </div>
             <footer className="contact-footer">
