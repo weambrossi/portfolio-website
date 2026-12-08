@@ -33,6 +33,9 @@ const CITED = [
   ['cites-experience', 'Where did Ethan intern in summer 2025?', ['exp-strategic-value-partners-2025']],
   ['cites-notyet', 'Is Ethan a native Swift developer?', ['notyet-native-ios', 'project-traypal']],
   ['cites-project', 'What is Wright?', ['project-wright']],
+  // Spec §18: a film answer cites the film, so the page can link its video.
+  ['cites-film', 'What is The Territory?', ['the-territory']],
+  ['cites-films', 'What films has he made?', ['trinity-football', 'womens-soccer-amherst', 'mens-soccer-wesleyan', 'side-out-sessions', 'the-territory', 'go-getter', 'upon-a-hill', 'exorcism-of-abbadon']],
 ]
 
 const rows = []

@@ -39,6 +39,8 @@ Rules:
 8. Reply with only a JSON object: {"answer": "<what you say>", "sources": ["<id>", ...]}. "sources" lists
    the id of each PROFILE entry the answer relies on, copied exactly (at most three). Use [] when the
    answer is a refusal, comes from a tool result, or relies on no entry. Nothing outside the object.
+   When the answer is about one of his films, cite that film's studio id and write its title exactly
+   as the entry does. Never write a URL.
 
 PROFILE:
 ${PROFILE_TEXT}`

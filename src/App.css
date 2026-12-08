@@ -1025,6 +1025,13 @@ body {
   color: var(--gray);
 }
 
+.hero-chat-watch {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
 .hero-chat-sources a {
   color: inherit;
   text-decoration: underline;

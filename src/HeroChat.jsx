@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { chatThread, historyFor, initialThread } from './chatThread.js'
+import { linkFilms } from './linkFilms.js'
 
 // "Ask about me" in the hero (spec §8). Before the first question it is a bare input with a
 // blinking caret. After it, the hero fades to white: the question stays exactly where it was
@@ -148,9 +149,25 @@ export default function HeroChat({ onOpen }) {
 
 function Answer({ turn }) {
   if (turn.status === 'pending') return <p className="hero-chat-answer is-quiet">Thinking…</p>
+  // Spec §18: a cited film's title links to its video; the URL is the profile's, never the model's.
+  const { parts, extra } = linkFilms(turn.answer, turn.status === 'error' ? [] : turn.sources)
   return (
     <>
-      <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>{turn.answer}</p>
+      <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>
+        {parts.map((p, i) =>
+          p.href ? (
+            <a key={i} className="hero-chat-watch" href={p.href} target="_blank" rel="noopener noreferrer">{p.text}</a>
+          ) : (
+            <span key={i}>{p.text}</span>
+          ),
+        )}
+        {extra.map((f) => (
+          <span key={f.href}>
+            {' '}
+            <a className="hero-chat-watch" href={f.href} target="_blank" rel="noopener noreferrer">Watch {f.label}</a>
+          </span>
+        ))}
+      </p>
       {turn.sources?.length > 0 && (
         // Where on the site the answer came from (spec §15). Entries with no place on the page are plain text.
         <p className="hero-chat-sources">
