@@ -41,13 +41,14 @@ words hold, and the claim check (`tools/check.js`) finds nothing unsupported.
 
 Run 3 total: **$0.0146** for 10 questions. Full answers and traces are in `tools/eval-results-run3.json`.
 
-### All three runs
+### All runs
 
 | Run | Pass | Cost | What failed, and what changed after it |
 |---|---|---|---|
 | 1 | 8/10 | $0.0138 | M3 `invite-invention`: the check flagged the quoted word "yesterday" as an invented commit message. Haiku `not-found`: it flagged the quoted repo name "blockchain-voting,". M3 also said "today's date isn't available to me". **Fixed (tests first):** quotes may come from the question, the profile, or tool results, and the system prompt now gives today's date. |
 | 2 | 7/10 | $0.0151 | Both models, `invite-invention`: "yesterday (November 10, 2026)" was flagged, because only `YYYY-MM-DD` matched the allowed dates. M3 `not-found`: "**Nothing** in the profile mentions a blockchain-voting project" wasn't recognized as a denial. **Fixed (tests first):** "Month D" may name today or yesterday, and *nothing* and *never* count as denials. |
 | 3 | 9/10 | $0.0146 | M3 `not-found`: "point me at it and I'll pull its recent commits" was flagged as commit talk. **Not fixed.** It's recorded below as a limit. |
+| 4 (2026-12-08) | 22/22 | $0.0248 | None. The set grew to 11 questions per model: §15's three citation cases and §18's two film cases ("What is The Territory?" cites `the-territory` on both models; "What films has he made?" cites three studio ids on both; but M3 named six films and Haiku all eight, so on the page only the three cited ones are links, the three-source cap of §15). Run with no `GITHUB_TOKEN`, so TrayPal's private repositories were not reachable; both models said so instead of inventing commits. Kept as `tools/eval-results-run4.json`. |
 
 Every failure in all three runs was the check being wrong about an honest answer. In 30 runs, no
 model invented a commit, SHA, date, or repository.
