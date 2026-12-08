@@ -46,7 +46,7 @@ was called.
 |---|---|---|
 | 1 | blocker | Wright and MPI Microbenchmarks have no four-question annotation in the profile. `ANNOTATION.md` holds unconfirmed drafts. `npm test` shows both as `todo` |
 | 1 | blocker | The assignment requires a public repository; this one was private on 2026-12-05 |
-| 3 | blocker | The prompt, profile and adversarial set changed and no model has been run since. All recorded results are for older text |
+| 3 | ~~blocker~~ | The prompt, profile and adversarial set changed and no model has been run since. All recorded results are for older text. **Resolved 2026-12-08:** adversarial run 7 (M3, 35 / 35) and eval run 4 (both models, 22 / 22) on the current text, `CHECKS.md` |
 | 2 | major | The deployment checks are incomplete, and the site key's credit limit is unconfirmed (`CHECKS.md`, "Deployment") |
 | 4 | major | No pull request in this repository has a recorded review (#1 to #15 show zero), and the course asks for reviewed pull requests |
 | 3 | major | The CI `eval` job passes without running when `EVAL_OPENROUTER_API_KEY` is unset, which it was |

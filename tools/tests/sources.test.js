@@ -22,6 +22,16 @@ describe('indexProfile', () => {
     expect(index['notyet-native-ios'].label).toMatch(/Swift/)
     expect(index['fact-school'].href).toBeNull()
   })
+  it('studio entries carry their video URL as `watch`; nothing else does (spec §18)', () => {
+    for (const film of profile.studio) expect(index[film.id].watch, film.id).toBe(film.url)
+    expect(index['project-wright'].watch ?? null).toBeNull()
+    expect(index['exp-jpmorgan-chase-2026'].watch ?? null).toBeNull()
+  })
+  it('a studio url that is not https is not offered as a link', () => {
+    const odd = indexProfile({ studio: [{ id: 'f1', title: 'F', url: 'javascript:alert(1)' }, { id: 'f2', title: 'G' }] })
+    expect(odd.f1.watch).toBeNull()
+    expect(odd.f2.watch).toBeNull()
+  })
   it('every id in the profile is indexed', () => {
     const ids = []
     for (const v of Object.values(profile)) if (Array.isArray(v)) ids.push(...v.map((e) => e.id).filter(Boolean))

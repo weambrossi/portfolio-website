@@ -8,12 +8,14 @@ const MAX_SOURCES = 3
 // Facts, not-yet entries, skills and learning goals are citable but have no place to scroll to, so
 // their href is null and the page shows them as plain text.
 const anchor = (e) => `#${e.id}`
+// A film's video (spec §18): taken from the profile, only if it is an https URL, never from the model.
+const video = (e) => (typeof e.url === 'string' && /^https:\/\//.test(e.url) ? e.url : null)
 const SECTIONS = {
   experience: (e) => ({ label: `${e.org}, ${e.meta}`, href: anchor(e) }),
   leadership: (e) => ({ label: e.org, href: anchor(e) }),
   organizations: (e) => ({ label: e.org, href: anchor(e) }),
   projects: (e) => ({ label: e.title, href: e.caseStudy ?? anchor(e) }),
-  studio: (e) => ({ label: e.title, href: anchor(e) }),
+  studio: (e) => ({ label: e.title, href: anchor(e), watch: video(e) }),
   facts: (e) => ({ label: e.q, href: null }),
   notYet: (e) => ({ label: e.skill, href: null }),
   skills: (e) => ({ label: e.name, href: null }),
