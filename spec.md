@@ -559,7 +559,12 @@ Implements [`intent/film-links.md`](intent/film-links.md).
   `watch` URL, the first case-insensitive occurrence of its `label` (the film's title) in the answer
   text becomes a link to that URL (`target="_blank" rel="noopener noreferrer"`). If the title does not
   appear in the text, a "Watch <title>" link is added after the answer instead, so every cited film
-  is one click from playing. The "From the site:" line is unchanged (it still scrolls to the card).
+  is one click from playing. **Named films (2026-12-08):** any other film whose title appears in the
+  answer exactly as the profile writes it (case-sensitive) is linked too, cited or not, with the URL
+  from `profile.studio` (`https://` only). Eval run 4 showed why: asked for his films, both models
+  named six to eight but could cite only three. Exact case keeps a phrase like "the territory" in
+  ordinary prose from becoming a link. The "From the site:" line is unchanged (it still scrolls to
+  the card).
 - **Prompt:** rule 8 gains one sentence: when the answer is about one of his films, cite that film's
   `studio` id. No URL is ever asked of the model or read from its reply.
 - **Why this way:** the URL is a lookup by an id our code already validated, so a fabricated or
@@ -572,7 +577,8 @@ Implements [`intent/film-links.md`](intent/film-links.md).
      (or no field).
   2. An answer naming a cited film renders that title as a link to its YouTube URL, opened in a new tab.
   3. A cited film whose title is not in the text gets a "Watch <title>" link after the answer.
-  4. A film named in the text but not cited, or an id the profile lacks, gets no link.
+  4. A film named in the text exactly as the profile writes it is linked even if not cited; a title
+     not in the profile, a different-case mention of an uncited film, or an id the profile lacks gets no link.
   5. A title is linked once, even if it appears twice; text around it is unchanged and is never
      parsed as HTML.
   6. Billed eval: "What is The Territory?" cites `the-territory`; "What films has he made?" cites at
