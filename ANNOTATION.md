@@ -2,8 +2,10 @@
 
 > **DRAFT. Written by a coding agent on 2026-12-05. Ethan has not confirmed any of it.**
 > The Comprehension Defense asks these four questions, so rewrite every answer in your own words and
-> delete what you cannot explain out loud. Everything below comes from this repository or the public
-> `wright` and `MPI-Microbenchmarking` repositories. `TODO (only you)` marks what no file can answer.
+> delete what you cannot explain out loud. Everything below comes from this repository, the public
+> `wright`, `MPI-Microbenchmarking` and `liv-jewelers` repositories, the local `curiodex` and TUCKER
+> repositories, and your own `CPSC-415/annotation-notes-ethan.md`. Curiodex, House of Livvy and TUCKER
+> were drafted on 2026-12-08. `TODO (only you)` marks what no file can answer.
 > "Candidate material" is a recorded event you might have learned from. It is not a claim that you did.
 
 **To finish a project's entry:** rewrite it here, then copy the four answers into that project's
@@ -69,6 +71,102 @@ updated since). Confirm it is still true.
   - The repository holds no result CSVs or plots (only `results/.gitkeep`), so it shows no measured
     numbers.
 - **What did I learn?** TODO (only you). What did your curves actually look like on the cluster?
+
+### Curiodex (`project-curiodex`)
+Drafted 2026-12-08 from the case study and the `curiodex` repository (`README.md`,
+`docs/technical.md`).
+
+- **What is this?** DRAFT. A web app where collectors catalog small objects with the story behind
+  each, keep every object's full ownership history, trade them, and search the collection by meaning.
+  A solo project for CPSC 372 Database Fundamentals. It runs locally and is not deployed, and it has
+  no logins: an "Acting as" choice picks the collector.
+- **Why this choice?** DRAFT, from `docs/technical.md`, "Technology choices".
+  - SQLite as the system of record: nothing to install or run, one file rebuilt from the SQL files.
+  - Chroma with all-MiniLM-L6-v2 as the second store: runs in-process on a CPU, no server, no API
+    key, no PyTorch.
+  - Chroma is written inside the same SQLite transaction, before `COMMIT`, so a failed Chroma write
+    rolls the curio back.
+  - FastAPI so validation lives in one place and every error reaches the page as a sentence.
+  - TODO (only you): what you considered instead of a vector store (SQLite full-text search?), and
+    why the "search by meaning" feature was worth a second store at all.
+- **What breaks?** DRAFT, from "Known limitations"; check each.
+  - The two stores can disagree in one case: Chroma succeeds and SQLite's `COMMIT` then fails, so the
+    index is briefly ahead until **Rebuild index** is run. The case study says "a curio exists in one
+    store only if it exists in both", which is true except in this gap: be ready to explain it.
+  - No accounts. The server checks accept, decline and withdraw against the acting collector, but
+    other edits are not checked, so anyone can act as anyone.
+  - Search quality depends on a small model: good matches score only 0.3 to 0.5, and ranking among
+    weak matches is noisy.
+  - Scans are generated stand-in models; the app records a path but does not upload files.
+  - ONNX Runtime has no wheels for Python 3.15, so setup needs 3.14 or earlier.
+- **What did I learn?** TODO (only you). Candidate material: the trade-accept transaction (re-check
+  ownership, close and reopen ownership records, clear showcases and wishlists, withdraw other offers,
+  update Chroma) and the two tests that force a step to fail and check nothing was written. The
+  AI session logs are in `ai-logs/`.
+
+### House of Livvy (`project-house-of-livvy`)
+Drafted 2026-12-08 from the case study and the public `liv-jewelers` repository.
+
+- **What is this?** DRAFT. The storefront for a small made-to-order fine-jewelry brand: a gallery-style
+  site with 19 numbered pieces, a three.js particle hologram on the home page, and a studio on the
+  developer's machine that turns a photo of a piece into on-body shots through OpenRouter image models.
+  It takes requests, not payments.
+- **Why this choice?** DRAFT.
+  - Orders by request instead of a checkout, because every piece is made to order (case study).
+  - The studio runs only in dev, so the site has no admin route and no model key in production;
+    approved images are committed and deployed as static files (`README.md`, "Admin studio").
+  - Several image models side by side, with cost tracked per generation, so the choice of model is
+    made on real shots.
+  - The direction came from studying eight jewelry sites (`docs/design-brief.md`).
+  - TODO (only you): why Next.js for a site this size, and why a particle hologram rather than a photo.
+- **What breaks?** DRAFT; check each before the defense.
+  - **The request form sends nothing.** `src/components/RequestForm.tsx` only sets `sent` to true and
+    shows "Request received. We reply within two business days…". A customer who uses it on the live
+    site is told the brand will reply, and the brand never sees the request. The contact and newsletter
+    forms are the same (`README.md`, "Placeholders still in the site"). Fix it or say so in the profile.
+  - The README is out of date: it describes 12 pieces, `[Name]` placeholders and a checkout stub, while
+    `data/catalog.json` has 19 entries and the site takes requests.
+  - The on-body shots are generated, not photographed; each is marked "Digitally styled", and a shot
+    can misplace or distort a piece (the "Center the middle-finger ring" commit fixed one case on the
+    hologram).
+  - Publishing means committing images and redeploying, so only the developer can add a piece.
+- **What did I learn?** TODO (only you). Candidate material: building the catalog from the brand's
+  Instagram instead of waiting for product photos, and comparing image models on cost and quality.
+
+### TUCKER (`project-tucker`)
+Drafted 2026-12-08 from the case study and your own notes in
+`CPSC-415/annotation-notes-ethan.md` (components C1, news tools, and C4, the deployed server). The
+team's `ANNOTATION.md` still has TODO for both of your components, so this answer can serve there too.
+
+- **What is this?** DRAFT. An MCP server with four read-only news tools (`list_sources`,
+  `get_headlines`, `search_news`, `get_article`) over the official feeds and APIs of Bloomberg, CNBC,
+  The New York Times and The Guardian, plus an agent that writes a sourced briefing comparing how each
+  outlet framed a story. A team of three; I owned the news tools and the deployed server on Railway.
+  The server makes no model calls.
+- **Why this choice?** DRAFT, from your notes.
+  - Official feeds and APIs only: Bloomberg pages return 403 and a captcha, and Bloomberg's and CNBC's
+    robots.txt block AI agents.
+  - No model in the server. Rejected: a summarizing tool on a cheap model, which would cost money and
+    add a second place for unsupported claims.
+  - A session cache of returned article ids, so later tools refuse ids the model made up.
+  - Python rather than TypeScript: the TypeScript MCP SDK is more mature, but the agent loop would be
+    split across two languages.
+  - Railway for the deployed server: a long-running process keeps the cache between requests. Rejected:
+    Vercel (per-request functions, read-only file system) and Cloudflare Python Workers.
+  - Bearer token and a rate cap, because the NYT and Guardian quotas are the server's only spend.
+  - Dropped the Wall Street Journal: its feeds stopped updating in January 2025.
+- **What breaks?** DRAFT, from your notes.
+  - Only The Guardian gives full text; Bloomberg, CNBC and Google News give headlines or summaries, so
+    briefs often rest on summaries.
+  - RSS "search" is a word filter over a few sections; a phrasing mismatch finds nothing.
+  - Replay keys searches on the exact query URL, so a model that rewords a topic gets "not recorded".
+    This caused three eval failures; the fix on `replay-search-ethan` is not merged.
+  - The deployed server is one process: the cache and citations are shared by every caller, lost on
+    restart, and the rate limit is global, so one caller can use up everyone's quota.
+- **What did I learn?** TODO (only you). Candidate material from your notes: httpx logged every request
+  URL at INFO, so the live NYT key reached Claude Code's MCP log (`22181b3`); the NYT API no longer
+  sent `lead_paragraph`, which only a live recording showed (`c26df27`); and `DEPLOY.md` documented an
+  `--url` flag that did not exist (`241c36e`).
 
 ## This site (not a profile project, but the defense is conducted over it)
 

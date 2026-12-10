@@ -17,15 +17,15 @@ click again to watch.
 
 ## Not in scope
 - Embedding or playing the video inside the chat.
-- Linking films the answer names but does not cite.
-- Listing more than three films in one answer (the citation cap stays at three; the Studio
-  section shows all of them).
+- Changing the three-source cap: a film beyond the cap is still linked if the answer names it.
 
 ## Success looks like
 - "What is The Territory?" shows an answer in which "The Territory" is a link that opens its YouTube
   video in a new tab.
-- "What films has he made?" links each film it cites (up to three).
-- A made-up film, or a film the model names without citing it, gets no link.
+- "What films has he made?" links every film it names, cited or not.
+- A made-up film gets no link.
+- Changed 2026-12-08 after eval run 4: the models named six or eight films but could cite only
+  three, so the rest showed as plain text. Ethan approved linking every named film.
 
 ## Open questions
 None.
