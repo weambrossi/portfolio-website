@@ -660,3 +660,18 @@ Implements [`intent/more-projects.md`](intent/more-projects.md).
   3. Every image a study names exists under `public/`.
 - **Not verified without a key:** how the chatbot answers about the new projects. The billed eval is
   not rerun.
+
+## Harkness (2026-12-09)
+
+Drafted by a coding agent from Ethan's request; not yet approved.
+
+### 22. Harkness (`src/profile.json`, `src/projects.js`, `public/projects/harkness/`)
+Implements [`intent/harkness.md`](intent/harkness.md).
+- **What it does:** a `project-harkness` entry with `summary` and `details`, and a `study` in
+  `src/projects.js`, so the card opens a case study. Text written from the Harkness README and commits.
+- **Cover:** `{ image }` with the professor drawing (`kissel.jpg`), ratio 4 / 5.
+- **Screenshots:** taken with Playwright from a copy of Harkness run with `AI_MOCK=1`, keys blanked
+  and a scratch `DATA_DIR`; the exam room shows a real coached exchange copied from the local database.
+- **Behaviors:** the card links to `#/projects/harkness` and the study renders with screenshots
+  (spec §21 test, slug added); every paragraph appears in the profile entry (existing test).
+- **Not verified without a key:** how the chatbot answers about Harkness.

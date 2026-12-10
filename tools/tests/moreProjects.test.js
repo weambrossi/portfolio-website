@@ -8,7 +8,7 @@ import Home from '../../src/Home.jsx'
 import CaseStudy from '../../src/CaseStudy.jsx'
 import { projectsOrdered } from '../../src/projects.js'
 
-const SLUGS = ['curiodex', 'house-of-livvy', 'tucker']
+const SLUGS = ['curiodex', 'house-of-livvy', 'tucker', 'harkness']
 const html = renderToStaticMarkup(createElement(Home))
 const publicFile = (src) => new URL(`../../public${src}`, import.meta.url)
 
