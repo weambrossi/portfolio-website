@@ -210,6 +210,27 @@
       ]
     },
     {
+      "id": "project-harkness",
+      "title": "Harkness",
+      "type": "AI · Education",
+      "role": "Solo",
+      "year": "2026",
+      "status": "shipped",
+      "caseStudy": "#/projects/harkness",
+      "links": [
+        "https://github.com/weambrossi/harkness"
+      ],
+      "summary": "Harkness is a practice partner for the oral final in FYSM 168, The Great Conversations, at Trinity College. Students pick the eight items they will bring to the exam, then talk them through out loud with an AI examiner that has read the course: it asks the exam's questions, follows up when an answer goes vague, and sends them back to the text instead of handing out answers.",
+      "details": [
+        "Problem: The final is a 45-minute conversation about eight items from the semester, and the only way to practise talking about a text is to talk about it. Reading notes doesn't show where an answer goes thin. The exam brief itself warns against memorizing what an AI says, so Harkness never lectures: it asks, listens, and points back to the page.",
+        "The examiner: The examiner asks the brief's questions (why the item matters, what question it answers, the opposing view, how it changed you) and anchors each one in a specific moment of the text. In coaching mode, each answer gets two sentences of feedback and a retry; the fixes collect into a roadmap that ticks off when a later answer shows them. A mock exam runs straight through, with per-item feedback at the end. The examiner's avatar is a South Park-style drawing of the course's professor, whose jaw moves with the loudness of his voice.",
+        "Talking, not typing: Talk mode is the default. The examiner speaks through ElevenLabs, the student's answer streams to realtime transcription, and the turn is sent when they finish speaking. Students can talk over him, hold to think, or type instead. Each session remembers what earlier sessions found, so practice picks up where it left off.",
+        "The course library: The examiner grounds its questions in the course texts: the Sourcebook, the Wootton selections, the founding documents and public-domain works. A builder cuts each reading's pages out of the course PDFs, reads scanned pages with macOS Vision OCR, and writes a corpus of about 2.8 million characters. Each examiner turn gets the 16,000 characters most relevant to the current item and conversation. The texts are copyrighted, so they are never committed and never shown to students.",
+        "Stack: Next.js 16, React, TypeScript and Tailwind · SQLite with Drizzle · OpenRouter (DeepSeek V4.1 Flash by default) · ElevenLabs voice and realtime transcription · Python, PyMuPDF and macOS Vision for the corpus · Vitest.",
+        "Role: Solo. I built it for my own FYSM 168 section to prepare for the oral final."
+      ]
+    },
+    {
       "id": "project-mpi-microbenchmarking",
       "title": "MPI Microbenchmarks",
       "type": "HPC · C",

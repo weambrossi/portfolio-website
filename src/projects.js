@@ -440,6 +440,75 @@ export const projectGroups = [
       ]
     }
   })],
+  [fromProfile('harkness', {
+    ratio: '4 / 5',
+    cover: {
+      image: '/projects/harkness/kissel.jpg',
+      alt: 'The Harkness examiner: a South Park-style drawing of a professor in glasses and a pinstripe suit',
+      position: 'center top'
+    },
+    study: {
+      lede: "Harkness is a practice partner for the oral final in FYSM 168, The Great Conversations, at Trinity College. Students pick the eight items they will bring to the exam, then talk them through out loud with an AI examiner that has read the course: it asks the exam's questions, follows up when an answer goes vague, and sends them back to the text instead of handing out answers.",
+      heroWide: true,
+      hero: [
+        {
+          src: '/projects/harkness/exam.jpg',
+          alt: 'The exam room: the cartoon examiner, his question about Plato’s cave, a student answer, and coaching in a side panel'
+        }
+      ],
+      blocks: [
+        {
+          heading: 'Problem',
+          body: [
+            "The final is a 45-minute conversation about eight items from the semester, and the only way to practise talking about a text is to talk about it. Reading notes doesn't show where an answer goes thin. The exam brief itself warns against memorizing what an AI says, so Harkness never lectures: it asks, listens, and points back to the page."
+          ]
+        },
+        {
+          heading: 'The examiner',
+          body: [
+            "The examiner asks the brief's questions (why the item matters, what question it answers, the opposing view, how it changed you) and anchors each one in a specific moment of the text. In coaching mode, each answer gets two sentences of feedback and a retry; the fixes collect into a roadmap that ticks off when a later answer shows them. A mock exam runs straight through, with per-item feedback at the end. The examiner's avatar is a South Park-style drawing of the course's professor, whose jaw moves with the loudness of his voice."
+          ]
+        },
+        {
+          images: [
+            { src: '/projects/harkness/items.jpg', alt: 'My 8 items: three numbered items, each with its readings and an optional note on the angle' },
+            { src: '/projects/harkness/practice.jpg', alt: 'Practice exams: coaching or mock exam, the items to cover, and a length of 15, 30 or 45 minutes' }
+          ],
+          caption: 'Picking the eight items, then choosing how to practise.'
+        },
+        {
+          heading: 'Talking, not typing',
+          body: [
+            "Talk mode is the default. The examiner speaks through ElevenLabs, the student's answer streams to realtime transcription, and the turn is sent when they finish speaking. Students can talk over him, hold to think, or type instead. Each session remembers what earlier sessions found, so practice picks up where it left off."
+          ]
+        },
+        {
+          heading: 'The course library',
+          body: [
+            "The examiner grounds its questions in the course texts: the Sourcebook, the Wootton selections, the founding documents and public-domain works. A builder cuts each reading's pages out of the course PDFs, reads scanned pages with macOS Vision OCR, and writes a corpus of about 2.8 million characters. Each examiner turn gets the 16,000 characters most relevant to the current item and conversation. The texts are copyrighted, so they are never committed and never shown to students."
+          ]
+        },
+        {
+          heading: 'Stack',
+          body: [
+            'Next.js 16, React, TypeScript and Tailwind · SQLite with Drizzle · OpenRouter (DeepSeek V4.1 Flash by default) · ElevenLabs voice and realtime transcription · Python, PyMuPDF and macOS Vision for the corpus · Vitest.'
+          ]
+        },
+        {
+          heading: 'Role',
+          body: [
+            'Solo. I built it for my own FYSM 168 section to prepare for the oral final.'
+          ]
+        }
+      ],
+      links: [
+        {
+          label: 'GitHub',
+          href: 'https://github.com/weambrossi/harkness'
+        }
+      ]
+    }
+  })],
   [fromProfile('mpi-microbenchmarking', { ratio: '4 / 3', cover: { label: 'MPI', bg: '#ECEDEA' } })],
 ]
 
