@@ -32,6 +32,10 @@ describe('the page renders from the profile', () => {
     for (const e of [...profile.experience, ...profile.leadership]) expect(e.id).toMatch(/-(19|20)\d{2}$/)
   })
 
+  it('asks by typing or microphone only, with no file upload', () => {
+    expect(html).not.toContain('type="file"')
+  })
+
   it('never uses the same id twice', () => {
     const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((m) => m[1])
     expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([])

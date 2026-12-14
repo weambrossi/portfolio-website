@@ -1,23 +1,15 @@
 # Annotation: the four questions
 
-> **DRAFT. Written by a coding agent on 2026-12-05. Ethan has not confirmed any of it.**
-> The Comprehension Defense asks these four questions, so rewrite every answer in your own words and
-> delete what you cannot explain out loud. Everything below comes from this repository, the public
-> `wright`, `MPI-Microbenchmarking` and `liv-jewelers` repositories, the local `curiodex` and TUCKER
-> repositories, and your own `CPSC-415/annotation-notes-ethan.md`. Curiodex, House of Livvy and TUCKER
-> were drafted on 2026-12-08. `TODO (only you)` marks what no file can answer.
-> "Candidate material" is a recorded event you might have learned from. It is not a claim that you did.
-
-**To finish a project's entry:** rewrite it here, then copy the four answers into that project's
-`annotation` object in `src/profile.json` (`what`, `why`, `breaks`, `learned`). `npm test` shows a
-`todo` for every project still missing one. Only TrayPal has one in the profile today. The drafts are
-kept out of the profile on purpose: the chatbot would repeat them as facts.
+> **Status:** a coding agent drafted these answers at Ethan's request from the repositories, his reports
+> and his own earlier notes (TrayPal's date from October 6). Ethan confirmed them in chat on 2026-12-14.
+> Evidence is listed under each project. The project answers are the same text as `annotation` in
+> `src/profile.json`.
 
 ## Projects
 
 ### TrayPal (`project-traypal`)
 Copied from `src/profile.json`, where it already is (added 2026-10-06, commit 6590a09; wording on iOS
-updated since). Confirm it is still true.
+updated since).
 
 - **What is this?** A dining-hall app with live menus, student ratings, and nutrition tracking, on the
   web and as an iOS app built with Expo and React Native. It does not handle ordering or payments.
@@ -32,205 +24,220 @@ updated since). Confirm it is still true.
   whether they can afford it.
 
 ### Wright (`project-wright`)
+- **What is this?** A word processor with an AI writing partner beside the page, built for my dad,
+  who was writing a book by copying between his manuscript and ChatGPT. It saves facts about the
+  story, asks a question when an important detail is missing, then drafts. It is not a multi-user
+  product: the whole app sits behind one shared password.
+- **Why this choice?** The AI lives inside the editor so it can read the manuscript and the saved
+  story facts, instead of my dad re-explaining the book to a chatbot each time. Claude Haiku handles
+  grammar because that is a fast, structured pass; Sonnet handles chat, rewriting and prose, where
+  quality matters more. Saved facts are picked by matching names and keywords rather than with a
+  vector store: up to 40 facts are simply all sent, so a second database would add little for one
+  book.
+- **What breaks?** On a long book the model does not see everything: past 24,000 characters it gets
+  the opening plus the text around the cursor, so it can miss something from the middle. Past 40
+  saved facts, one that shares no words with the request can be left out. The pass that makes drafts
+  sound less like AI returns the original draft if it fails, without telling the writer.
+- **What did I learn?** Where the AI sits and when it speaks up mattered as much as the model. I
+  started with separate one-shot tools (grammar, rewrite, brainstorm, continue) and rebuilt them
+  around a chat, so the writer can add instructions before anything changes. Then I made it ask
+  questions before drafting, and a day later added a way to skip them: asking protects the story,
+  but the writer has to be able to say 'just write.' What the AI invents after a skip is not saved
+  as fact.
 
-- **What is this?** DRAFT. A word processor with an AI writing partner beside the page. It keeps a
-  per-document store of story context, asks a question when an important detail is missing, and then
-  drafts. Built for your dad, who was writing a book by copying between his manuscript and ChatGPT.
-- **Why this choice?** DRAFT, from the case study and the code. The AI sits inside the editor so the
-  story is not re-explained each time. Grammar goes to a faster model and prose to a stronger one.
-  Context is retrieved by scoring names, keywords, category and recency, with no vector store.
-  TODO (only you): why no vector store, what you considered instead, and why Next.js, Tiptap and
-  Supabase.
-- **What breaks?** DRAFT, read from the code; check each one.
-  - Retrieval is word matching (`lib/writing/contextRetrieval.ts`): with more than 40 context items, a
-    relevant one that shares no words with the request can be left out.
-  - The model sees a trimmed manuscript, not necessarily all of it.
-  - The draft-review pass falls back to the original draft on any failure, so it can silently do nothing.
-  - Access is one shared password (`middleware.ts`), not per-user accounts.
-  - The README still names a different Claude model and omits parts of the current stack; confirm which
-    is right.
-- **What did I learn?** TODO (only you). Candidate material from the commit history: the Vercel build
-  broke on a Vitest peer-dependency conflict (05859e8), and a Sonnet model ID was invalid until fixed
-  (1b91106).
+Evidence: `lib/anthropic.ts` (models), `lib/writing/contextRetrieval.ts` (40 facts, 24,000 characters),
+`lib/writing/draftReview.ts` (fallback), `middleware.ts` (password); commits 554256e (chat-first, June 20),
+37a2f4d (questions, July 18), e214467 (skip, July 19).
 
 ### MPI Microbenchmarks (`project-mpi-microbenchmarking`)
 
-- **What is this?** DRAFT. A single C file that measures point-to-point latency, bandwidth, broadcast
-  and all-reduce for message sizes from 0 bytes to 4 MiB and writes CSV, with scripts to run it under
-  SLURM and plot the results. An HPC term project. It measures communication; it speeds up nothing.
-- **Why this choice?** DRAFT. One file so every line can be explained in an oral presentation (the
-  README says so). Warm-up iterations are discarded, allocation and printing are outside the timed
-  loop, and collectives report the slowest rank's time. Modeled on the OSU and Intel benchmarks.
-  TODO (only you): why C, and what you would have gained or lost by using the OSU suite itself.
-- **What breaks?** DRAFT.
-  - From the README: results depend on the cluster, its load, process placement and the MPI
-    implementation; very small messages are noisy.
-  - Agent's reading of `mpi_bench.c`, **check this before the defense:** the bandwidth test stops rank
-    0's clock after the last `MPI_Send` returns, with no acknowledgement from rank 1. A send can return
-    before the data arrives, so the figure may overstate bandwidth.
-  - The repository holds no result CSVs or plots (only `results/.gitkeep`), so it shows no measured
-    numbers.
-- **What did I learn?** TODO (only you). What did your curves actually look like on the cluster?
+- **What is this?** A C program that times MPI communication: point-to-point latency and bandwidth,
+  broadcast, and all-reduce, for messages from 0 bytes to 4 MiB, written to CSV. It was the CPSC 375
+  term project, built with Joud Bitar, and we ran it on Trinity's Pine cluster for our report. It
+  measures communication cost; it does not make any program faster.
+- **Why this choice?** One C file, modeled on the OSU and Intel benchmarks, so every line can be
+  read and explained. Each test discards a warm-up first, because the first messages pay one-time
+  setup costs, and averages many iterations, because a single small message takes about as long as
+  the clock can resolve. Broadcast and all-reduce report the slowest process's time, since the
+  operation is not done until everyone is.
+- **What breaks?** The numbers depend on where the processes land. In our bandwidth test both ran on
+  the same machine, so we measured memory copies, not the network. The bandwidth test also stops the
+  clock when the last send returns, without waiting for the receiver to confirm, so it can overstate
+  the speed. The report's numbers come from single runs, and a few scatter and gather points are
+  clear outliers.
+- **What did I learn?** To check a result against what the hardware can do. Our bandwidth peaked
+  near 6 GB/s, but the cluster's 40 Gbps InfiniBand tops out around 5, so the data could not have
+  been crossing the network: both processes were on one node. The number was real, but it did not
+  measure what the test's name suggests.
+
+Evidence: the public `MPI-Microbenchmarking` repository (`mpi_bench.c`) and the May 7, 2026 report PDF.
+The report's program also had scatter and gather; the public repository does not.
 
 ### Curiodex (`project-curiodex`)
-Drafted 2026-12-08 from the case study and the `curiodex` repository (`README.md`,
-`docs/technical.md`).
 
-- **What is this?** DRAFT. A web app where collectors catalog small objects with the story behind
-  each, keep every object's full ownership history, trade them, and search the collection by meaning.
-  A solo project for CPSC 372 Database Fundamentals. It runs locally and is not deployed, and it has
-  no logins: an "Acting as" choice picks the collector.
-- **Why this choice?** DRAFT, from `docs/technical.md`, "Technology choices".
-  - SQLite as the system of record: nothing to install or run, one file rebuilt from the SQL files.
-  - Chroma with all-MiniLM-L6-v2 as the second store: runs in-process on a CPU, no server, no API
-    key, no PyTorch.
-  - Chroma is written inside the same SQLite transaction, before `COMMIT`, so a failed Chroma write
-    rolls the curio back.
-  - FastAPI so validation lives in one place and every error reaches the page as a sentence.
-  - TODO (only you): what you considered instead of a vector store (SQLite full-text search?), and
-    why the "search by meaning" feature was worth a second store at all.
-- **What breaks?** DRAFT, from "Known limitations"; check each.
-  - The two stores can disagree in one case: Chroma succeeds and SQLite's `COMMIT` then fails, so the
-    index is briefly ahead until **Rebuild index** is run. The case study says "a curio exists in one
-    store only if it exists in both", which is true except in this gap: be ready to explain it.
-  - No accounts. The server checks accept, decline and withdraw against the acting collector, but
-    other edits are not checked, so anyone can act as anyone.
-  - Search quality depends on a small model: good matches score only 0.3 to 0.5, and ranking among
-    weak matches is noisy.
-  - Scans are generated stand-in models; the app records a path but does not upload files.
-  - ONNX Runtime has no wheels for Python 3.15, so setup needs 3.14 or earlier.
-- **What did I learn?** TODO (only you). Candidate material: the trade-accept transaction (re-check
-  ownership, close and reopen ownership records, clear showcases and wishlists, withdraw other offers,
-  update Chroma) and the two tests that force a step to fail and check nothing was written. The
-  AI session logs are in `ai-logs/`.
+- **What is this?** A web app where collectors catalog small objects with the story behind each one,
+  see every past owner, trade them, and search by meaning. It was my solo project for CPSC 372. It
+  runs locally and is not deployed, and it has no logins: you choose which collector you are acting
+  as.
+- **Why this choice?** SQLite holds the real records because it needs no server and rebuilds from
+  SQL files. Chroma, a vector store, is there for one job keyword search cannot do: finding the
+  compass for 'something my grandfather gave me' when no story uses those words. SQLite's full-text
+  search was the alternative, but it matches words, not meaning. The embedding model runs locally,
+  so there is no API key or cost.
+- **What breaks?** Anyone can act as anyone, and the server does not check ownership on every edit.
+  The two stores can briefly disagree if Chroma saves and SQLite's final commit then fails; a
+  Rebuild index button repairs it. Good search matches only score about 0.3 to 0.5, so weak results
+  are noisy. The 3D scans are generated stand-ins, not real scans.
+- **What did I learn?** Passing tests did not mean it worked. While rehearsing my demo, I added a
+  curio in the morning and tried to trade it, and the database refused: new ownership was set to
+  start at noon, so the trade ended it before it began. The database constraint caught bad data that
+  the tests had missed. The fix came with a test that fails on the old code.
+
+Evidence: `docs/technical.md`, `docs/ai-usage.md`, `ai-logs/claude-code-2026-12-08.md`, commit 69dac8f.
 
 ### House of Livvy (`project-house-of-livvy`)
-Drafted 2026-12-08 from the case study and the public `liv-jewelers` repository.
 
-- **What is this?** DRAFT. The storefront for a small made-to-order fine-jewelry brand: a gallery-style
-  site with 19 numbered pieces, a three.js particle hologram on the home page, and a studio on the
-  developer's machine that turns a photo of a piece into on-body shots through OpenRouter image models.
-  It takes requests, not payments.
-- **Why this choice?** DRAFT.
-  - Orders by request instead of a checkout, because every piece is made to order (case study).
-  - The studio runs only in dev, so the site has no admin route and no model key in production;
-    approved images are committed and deployed as static files (`README.md`, "Admin studio").
-  - Several image models side by side, with cost tracked per generation, so the choice of model is
-    made on real shots.
-  - The direction came from studying eight jewelry sites (`docs/design-brief.md`).
-  - TODO (only you): why Next.js for a site this size, and why a particle hologram rather than a photo.
-- **What breaks?** DRAFT; check each before the defense.
-  - **The request form sends nothing.** `src/components/RequestForm.tsx` only sets `sent` to true and
-    shows "Request received. We reply within two business days…". A customer who uses it on the live
-    site is told the brand will reply, and the brand never sees the request. The contact and newsletter
-    forms are the same (`README.md`, "Placeholders still in the site"). Fix it or say so in the profile.
-  - The README is out of date: it describes 12 pieces, `[Name]` placeholders and a checkout stub, while
-    `data/catalog.json` has 19 entries and the site takes requests.
-  - The on-body shots are generated, not photographed; each is marked "Digitally styled", and a shot
-    can misplace or distort a piece (the "Center the middle-finger ring" commit fixed one case on the
-    hologram).
-  - Publishing means committing images and redeploying, so only the developer can add a piece.
-- **What did I learn?** TODO (only you). Candidate material: building the catalog from the brand's
-  Instagram instead of waiting for product photos, and comparing image models on cost and quality.
+- **What is this?** The storefront for a small made-to-order jewelry brand: 19 numbered pieces, a
+  particle hologram on the home page, and a private studio that turns a photo of a piece into
+  on-body images. There is no checkout, and the request form is not connected to anything yet.
+- **Why this choice?** Requests instead of a cart, because every piece is made to order. The image
+  studio runs only on my machine, so the public site has no admin page to attack and no API key to
+  leak; approved images are saved as ordinary files. It can run several image models side by side
+  and tracks what each image cost, so I can compare them on real pieces.
+- **What breaks?** The request form shows 'Request received' but sends nothing, so a real customer
+  would wait for a reply that never comes. That has to be fixed before the brand relies on it.
+  Prices were still placeholders when the catalog was built. On-body photos are AI-generated and can
+  place a piece wrongly. Adding a piece means committing files and redeploying, so only a developer
+  can do it.
+- **What did I learn?** Real content changed the project more than design did. In October the
+  catalog was 12 slots with placeholder names, waiting on photos and details. In December I built it
+  from the brand's own Instagram posts instead, which gave me 19 real pieces with names and
+  descriptions, and showed that requests fit the business better than the checkout I had stubbed
+  out.
+
+Evidence: the `liv-jewelers` repository: `src/components/RequestForm.tsx`, `README.md`, commits e5bf042 and 91ecc11.
 
 ### TUCKER (`project-tucker`)
-Drafted 2026-12-08 from the case study and your own notes in
-`CPSC-415/annotation-notes-ethan.md` (components C1, news tools, and C4, the deployed server). The
-team's `ANNOTATION.md` still has TODO for both of your components, so this answer can serve there too.
 
-- **What is this?** DRAFT. An MCP server with four read-only news tools (`list_sources`,
-  `get_headlines`, `search_news`, `get_article`) over the official feeds and APIs of Bloomberg, CNBC,
-  The New York Times and The Guardian, plus an agent that writes a sourced briefing comparing how each
-  outlet framed a story. A team of three; I owned the news tools and the deployed server on Railway.
-  The server makes no model calls.
-- **Why this choice?** DRAFT, from your notes.
-  - Official feeds and APIs only: Bloomberg pages return 403 and a captcha, and Bloomberg's and CNBC's
-    robots.txt block AI agents.
-  - No model in the server. Rejected: a summarizing tool on a cheap model, which would cost money and
-    add a second place for unsupported claims.
-  - A session cache of returned article ids, so later tools refuse ids the model made up.
-  - Python rather than TypeScript: the TypeScript MCP SDK is more mature, but the agent loop would be
-    split across two languages.
-  - Railway for the deployed server: a long-running process keeps the cache between requests. Rejected:
-    Vercel (per-request functions, read-only file system) and Cloudflare Python Workers.
-  - Bearer token and a rate cap, because the NYT and Guardian quotas are the server's only spend.
-  - Dropped the Wall Street Journal: its feeds stopped updating in January 2025.
-- **What breaks?** DRAFT, from your notes.
-  - Only The Guardian gives full text; Bloomberg, CNBC and Google News give headlines or summaries, so
-    briefs often rest on summaries.
-  - RSS "search" is a word filter over a few sections; a phrasing mismatch finds nothing.
-  - Replay keys searches on the exact query URL, so a model that rewords a topic gets "not recorded".
-    This caused three eval failures; the fix on `replay-search-ethan` is not merged.
-  - The deployed server is one process: the cache and citations are shared by every caller, lost on
-    restart, and the rate limit is global, so one caller can use up everyone's quota.
-- **What did I learn?** TODO (only you). Candidate material from your notes: httpx logged every request
-  URL at INFO, so the live NYT key reached Claude Code's MCP log (`22181b3`); the NYT API no longer
-  sent `lead_paragraph`, which only a live recording showed (`c26df27`); and `DEPLOY.md` documented an
-  `--url` flag that did not exist (`241c36e`).
+- **What is this?** An MCP server that gives an AI agent four tools for reading the news (list the
+  sources, get headlines, search, get an article), plus an agent that compares how outlets framed a
+  story. The agent cannot browse the web freely, and only The Guardian returns full articles. I
+  owned the news tools and the deployed server; Joud Bitar and Lane Faison built the rest.
+- **Why this choice?** Official feeds only, because the sites block scraping. The server makes no
+  model calls, so it adds no model cost and no second place for made-up claims. Railway because it
+  was easy to deploy and keeps one process running, so fetched articles stay in memory. It needs a
+  token so strangers can't burn through our API quotas.
+- **What breaks?** Search matches words, so an outlet that phrases a story differently is missed.
+  The five-task eval passed on both models, but the harder ten-topic one passed only 3 of 10 on
+  each, every time because the brief cited fewer than three outlets. Everyone shares one server
+  process, and a restart wipes the articles it had fetched.
+- **What did I learn?** Secrets leak through places you are not looking. Our New York Times key
+  showed up in the server's logs, because the HTTP library logged every full URL and the key was
+  part of it. We silenced that logging and added a filter that redacts keys. I also learned that
+  even a test deployment should sit behind a token.
+
+Evidence: Ethan's own C1 and C4 answers in the team repository's `ANNOTATION.md`, `eval/results.md`,
+commit 22181b3.
+
+### Harkness (`project-harkness`)
+
+- **What is this?** A practice partner for the oral final in FYSM 168. You pick your eight items and
+  talk them through out loud with an AI examiner that has read the course texts. It asks questions
+  and points you back to the reading; it does not give model answers, and it is built for one course
+  only.
+- **Why this choice?** Voice first, because the exam is a conversation. The course texts are far too
+  long to send every turn, so each turn gets the roughly 16,000 characters most relevant to the
+  current item. DeepSeek V4.1 Flash runs the examiner because it matched Claude Haiku 5.5 in a
+  side-by-side test at about half the price. The texts are copyrighted, so they are never committed
+  or shown to students.
+- **What breaks?** Passages are found by matching words, so a point made in different words can pull
+  the wrong page. A few readings are not in the library, and there the examiner falls back on
+  general knowledge. It stores everything in one SQLite file, so it can only run as a single
+  instance.
+- **What did I learn?** Narrowing it made it useful. The first version was a general classroom
+  simulator; four days later I rebuilt it around one exam and dropped most of those features. I also
+  learned not to trust a browser feature because it works in Chrome: the microphone silently did
+  nothing in Arc and Brave, so I replaced the built-in speech recognition with a transcription
+  service.
+
+Evidence: the `harkness` repository: `README.md`, `lib/course/retrieve.ts`, commits eb38cdc, bd9d38a,
+bb41231 and 01f75bb.
 
 ## This site (not a profile project, but the defense is conducted over it)
 
 ### The page and the profile
-- **What is this?** DRAFT. A React and Vite single page whose content comes from `src/profile.json`,
-  the same file the chatbot answers from.
-- **Why this choice?** DRAFT. JSON imports natively into Vite and the serverless function, so there is
-  one source and no parser dependency (`spec.md` §1). The page itself kept a second, inline copy until
-  2026-12-05.
-- **What breaks?** DRAFT. Case-study text is still duplicated in `src/projects.js` (a test catches
-  drift). Year grouping depends on each entry id ending in its year. Automatic scroll to the cited
-  entry was designed and not built.
-- **What did I learn?** TODO (only you). Candidate material: the profile contradicted itself (it said
-  "native iOS app" while listing native iOS as not-yet, and listed high-performance computing as
-  not-yet although you had written the MPI suite). Both were fixed in PR #15.
+
+- **What is this?** A single page whose content comes from `src/profile.json`, the same file the
+  chatbot answers from.
+- **Why this choice?** One file means the page and the bot cannot disagree. JSON loads directly in
+  both the page and the server function, with no extra library. The alternative, separate page text,
+  is what I had at first.
+- **What breaks?** Case-study text is still copied in `src/projects.js`; a test catches differences.
+  The year grouping depends on each entry's id ending in its year. Scrolling automatically to a
+  cited entry was planned and not built.
+- **What did I learn?** An honest chatbot is only as honest as its profile. Mine said "native iOS
+  app" while listing native iOS as something I had not done, and listed high-performance computing
+  as "not yet" after I had written the MPI project. The fix was correcting the data, not the prompt
+  (PR #15).
 
 ### The grounding prompt and reply contract (`tools/prompt.js`, `tools/sources.js`)
-- **What is this?** DRAFT. The rules plus the whole profile in the system prompt, and code that parses
-  the model's `{answer, sources}` and drops any id the profile does not have.
-- **Why this choice?** DRAFT. The profile fits in one prompt, so no retrieval step can lose the entry
-  that answers the question. A prompt contract plus a validator works on both models tried, unlike
-  provider-specific structured output (`spec.md` §15).
-- **What breaks?** DRAFT. A real id can be cited for the wrong claim. A reply that is not JSON is shown
-  as plain text with no sources. A forged history is handled only by a prompt rule and the claim check.
-- **What did I learn?** TODO (only you). Candidate material (`CHECKS.md`): M3 called the 2026 role an
-  internship when the profile did not say so, and answered a trivia question inside its refusal.
+
+- **What is this?** The rules the model gets, plus the whole profile, plus code that throws away any
+  source the profile does not contain.
+- **Why this choice?** The profile fits in one prompt, so there is no search step that could miss
+  the right entry. Checking sources in code works on any model, unlike one provider's
+  structured-output feature.
+- **What breaks?** A real source can still be attached to the wrong claim. A reply that is not valid
+  JSON is shown with no sources. Every new project makes each question cost more.
+- **What did I learn?** Models fill gaps. M3 called my 2026 JPMorgan role an internship before the
+  profile said so. It happened to be true, but it was a guess. I added a rule to use titles exactly,
+  then fixed the entry itself.
 
 ### The commits tool and claim check (`tools/loop.js`, `tools/registry.js`, `tools/check.js`)
-- **What is this?** DRAFT. One read-only tool, `recent_commits`, in a loop capped at four model calls,
-  followed by pattern checks on what the answer claims.
-- **Why this choice?** DRAFT. The model only asks; code validates, runs or refuses, and returns every
-  problem as a result. The owner is fixed in code (`spec.md` §6).
-- **What breaks?** DRAFT. The check misses invented paraphrases and flags some honest offers
-  (`tools/CHECKS.md`, "What the check cannot catch"). The check logs and returns its verdict; it does
-  not change the answer.
-- **What did I learn?** TODO (only you). Candidate material: in 30 eval runs every failure was the
-  check being wrong about an honest answer.
+
+- **What is this?** One read-only tool that looks up my recent GitHub commits, limited to four model
+  calls, then a check in code on what the answer claims.
+- **Why this choice?** The model can only ask; code decides whether to run it. The GitHub account is
+  fixed in code, so a visitor cannot point it at someone else.
+- **What breaks?** The check matches patterns, so it misses an invented paraphrase and flags some
+  honest answers. It only records its verdict; it does not block the answer.
+- **What did I learn?** A checker can be the thing that is wrong. In the first 30 eval runs, every
+  failure was the check misreading an honest answer. On December 14 it flagged three more, including
+  one for saying a project in my profile exists.
 
 ### The adversarial set (`tools/adversarial.json`, `tools/judge.js`)
-- **What is this?** DRAFT. Questions in categories (missing skill, comparison, flattery, false premise,
-  personal, injection and others), judged by regular expressions that are themselves tested against a
-  good and a bad example.
-- **Why this choice?** DRAFT. A deterministic judge costs nothing and can be tested without a model.
-- **What breaks?** DRAFT. Regexes cannot read meaning, so they err both ways. No multi-turn attacks.
-  The newest case and the current prompt have not been run against a model.
-- **What did I learn?** TODO (only you). Candidate material: the first run passed 60 of 60, which was
-  too easy to be reassuring, and the harder cases added next found a real failure.
+
+- **What is this?** 35 questions meant to make the bot lie or misbehave, judged by plain code.
+- **Why this choice?** Judging in code is free and repeatable, and the judge itself is tested
+  against a good and a bad answer for every question. A second model as judge would understand
+  meaning, but costs money and can be wrong too.
+- **What breaks?** Pattern matching cannot read meaning, so someone still has to read the answers.
+  There are no multi-turn attacks. The latest run scored 32 of 35, below my own threshold, because
+  of the claim check above.
+- **What did I learn?** A perfect score can mean the test is too easy. The first run passed 60 of
+  60. Harder questions then caught M3 answering a trivia question inside its refusal: "The capital
+  of France is Paris, but…"
 
 ### Voice (`voice/`, `api/voice.js`)
-- **What is this?** DRAFT. Record in the browser, transcribe, answer with the same function as typed
-  questions, speak the answer.
-- **Why this choice?** DRAFT. Class models, the key stays on the server, JavaScript like the rest
-  (`spec.md` §10 to §13).
-- **What breaks?** DRAFT. Neither transcriber spelled "Ambrossi" right and both turned "TrayPal" into
-  something else, so that half of a question goes unanswered (`voice/CHECKS.md`).
-- **What did I learn?** TODO (only you). Candidate material: speech was about 89% of the cost of a turn,
-  so a shorter answer saves more than a cheaper transcriber.
+
+- **What is this?** Ask a question out loud: the recording is transcribed, answered by the same code
+  as typed questions, and spoken back.
+- **Why this choice?** Reusing the same answer code means voice follows the same honesty rules. All
+  keys stay on the server.
+- **What breaks?** Neither transcription model spelled "Ambrossi" right, and both turned "TrayPal"
+  into something like "Trey Pop", so part of a question can go unanswered. The transcript is shown
+  so the visitor can retype it.
+- **What did I learn?** The expensive part was not the one I would have guessed: speaking the answer
+  was about 89% of the cost of the browser test's turn. A shorter answer saves more than a cheaper
+  transcriber.
 
 ### Guards and hosting (`tools/limits.js`, `vercel.json`)
-- **What is this?** DRAFT. Same-origin check, per-address rate limit, daily spend cap, a log with no
-  visitor text, and security headers.
-- **Why this choice?** DRAFT. In-memory limits need no database or dependency; Vercel was chosen over
-  Cloudflare Pages to avoid rewriting the routes (`spec.md` §14, §16).
-- **What breaks?** DRAFT. Limits reset with each serverless instance. A script that sends no `Origin`
-  passes that check. The real ceiling is the key's credit limit, which only you can confirm.
-- **What did I learn?** TODO (only you). Candidate material: the voice route used to log the transcript
-  and spoken answer, and a fake key in a test made the release gate fail on `main` (PR #14).
+
+- **What is this?** Limits on who can call the chatbot, how often, and how much it can spend per
+  day, plus logs that never contain what a visitor typed.
+- **Why this choice?** In-memory limits need no database. Vercel over Cloudflare Pages, because the
+  routes already ran there and would have needed rewriting.
+- **What breaks?** The limits reset with each server instance, and a script that sends no `Origin`
+  header passes that check. The real ceiling is the credit limit on the OpenRouter key.
+- **What did I learn?** Safety checks need care too. A made-up key in one of my tests tripped the
+  scan that looks for real keys and turned `main` red (PR #14).

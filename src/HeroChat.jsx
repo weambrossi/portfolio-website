@@ -186,13 +186,13 @@ function Answer({ turn }) {
 
 const MAX_RECORDING_MS = 60_000 // spec §13: a held button can't run up a bill; the server caps bytes too
 
-// Press to record, press again to send (stops itself at 60 s). The file picker is the fallback
-// for a declined microphone or a noisy room.
+// Press to record, press again to send (stops itself at 60 s). If the microphone is declined, a
+// short note points back to typing.
 function VoiceControls({ onAudio, disabled }) {
   const [recording, setRecording] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const recorderRef = useRef(null)
   const timerRef = useRef(null)
-  const fileRef = useRef(null)
   const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && navigator.mediaDevices?.getUserMedia
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
@@ -204,6 +204,7 @@ function VoiceControls({ onAudio, disabled }) {
   }
 
   const start = async () => {
+    setBlocked(false)
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       // Chrome and Firefox record webm/opus; Safari records mp4 (AAC). The server maps both.
@@ -221,7 +222,7 @@ function VoiceControls({ onAudio, disabled }) {
       setRecording(true)
       timerRef.current = setTimeout(stop, MAX_RECORDING_MS)
     } catch {
-      fileRef.current?.click() // microphone declined or unavailable: offer a clip instead
+      setBlocked(true) // microphone declined or unavailable
     }
   }
 
@@ -244,24 +245,7 @@ function VoiceControls({ onAudio, disabled }) {
           </svg>
         </button>
       )}
-      <label className="hero-chat-clip" title="Ask with an audio clip">
-        <input
-          ref={fileRef}
-          id="voice-file"
-          type="file"
-          accept="audio/*"
-          disabled={disabled}
-          onChange={(e) => {
-            const f = e.target.files?.[0]
-            e.target.value = ''
-            if (f) onAudio(f, f.type || 'audio/mpeg')
-          }}
-        />
-        <span className="visually-hidden">Ask with an audio clip</span>
-        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="M12 16V4m0 0-4 4m4-4 4 4M5 20h14" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </label>
+      {blocked && <span className="hero-chat-mic-note" role="status">Microphone unavailable. Type your question instead.</span>}
     </span>
   )
 }
