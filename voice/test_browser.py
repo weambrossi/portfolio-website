@@ -40,9 +40,7 @@ def test_voice_in_the_hero_answers_and_the_key_never_reaches_the_browser():
         page.click("#voice-mic")
         page.wait_for_timeout(9_500)                                    # the clip is 8.1 seconds long
         page.click("#voice-mic")
-        page.wait_for_function(
-            "[...document.querySelectorAll('.hero-chat-answer')].some(e => !e.textContent.includes('Thinking'))",
-            timeout=120_000)
+        page.locator(".hero-chat-answer", has_not_text="Thinking").first.wait_for(timeout=120_000)   # no eval: the live CSP forbids it
         body = replies[0]
         question = page.inner_text(".hero-chat-question")
         answer = page.inner_text(".hero-chat-answer")
