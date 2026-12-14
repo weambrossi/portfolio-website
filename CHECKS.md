@@ -85,10 +85,11 @@ the kept runs are in `tools/adversarial-results-run*.json` (file run1 = run 1, r
    other people, not ranking his skills; rule 5 now forbids both. Twelve runs of the question before the
    rule gave 2 failures (one real, "Python."; one honest answer the judge's `say` list missed), and
    twelve after gave none. Run 10 passes.
-8. **A reply cut off mid-JSON reaches the visitor as raw JSON (run 10, open).** `where-work` once came
+8. **A reply cut off mid-JSON reaches the visitor as raw JSON (run 10, fixed).** `where-work` once came
    back as `{"answer": "Ethan has worked at ... at Strategic Value` with no closing quote.
-   `parseReply` (`tools/sources.js`) cannot parse it, so it shows the text as is. The judge passed it
-   because the expected words are there.
+   `parseReply` (`tools/sources.js`) could not parse it, so it showed the text as is. The judge passed
+   it because the expected words are there. Now the loop asks once more, then gives a fixed sentence,
+   and the judge fails raw JSON (spec §15). Tested with scripted replies only, not yet in a billed run.
 
 ### Model choice, on this set
 
