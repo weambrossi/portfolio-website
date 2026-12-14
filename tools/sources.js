@@ -1,6 +1,9 @@
 // The reply contract (spec §15): the model answers with {"answer", "sources"}, and our code decides
-// what to believe. Parsing is defensive, ids the profile does not have are dropped, and anything
-// that is not usable JSON becomes a plain answer with no sources. The page never sees a model-made id.
+// what to believe. Parsing is defensive, ids the profile does not have are dropped, and plain text
+// becomes a plain answer with no sources. JSON that is cut off or has no answer is never shown.
+// The page never sees a model-made id.
+
+export const EMPTY_ANSWER = "I couldn't answer that reliably. Try rephrasing."
 
 const MAX_SOURCES = 3
 
@@ -33,8 +36,8 @@ export function indexProfile(profile) {
 export function parseReply(text, index) {
   const raw = String(text ?? '').trim()
   if (!raw) return { answer: '', sources: [] }
-  const obj = firstJsonObject(raw)
-  if (!obj || typeof obj.answer !== 'string' || !obj.answer.trim()) return { answer: raw, sources: [] }
+  const obj = usableReply(raw)
+  if (!obj) return { answer: looksLikeJson(raw) ? EMPTY_ANSWER : raw, sources: [] }
   const seen = new Set()
   const sources = []
   for (const id of Array.isArray(obj.sources) ? obj.sources : []) {
@@ -44,6 +47,26 @@ export function parseReply(text, index) {
     if (sources.length === MAX_SOURCES) break
   }
   return { answer: obj.answer.trim(), sources }
+}
+
+// True for a reply that tried to be the contract's JSON and has no usable answer, e.g. one cut off when
+// the token budget ran out. The loop asks again; parseReply refuses to show it.
+export function isBrokenReply(text) {
+  const raw = String(text ?? '').trim()
+  return !usableReply(raw) && looksLikeJson(raw)
+}
+
+function usableReply(raw) {
+  const obj = firstJsonObject(raw)
+  return typeof obj?.answer === 'string' && obj.answer.trim() && !looksLikeJson(obj.answer.trim()) ? obj : null
+}
+
+// Opens like JSON (fenced or not), names one of the contract's keys, or stops just after opening an
+// object or a json fence. Prose that merely contains braces is none of these.
+function looksLikeJson(raw) {
+  return /^(```\w*\s*)?(\{|\[\s*[{"])/.test(raw)
+    || /"(answer|sources)"\s*:/.test(raw)
+    || /(\{\s*("\w*"?)?|```json)$/.test(raw)
 }
 
 // The first {...} that parses, so a fence or a sentence around the JSON does not matter.

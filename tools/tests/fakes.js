@@ -19,6 +19,11 @@ export function answer(text) {
   return reply({ content: text, tool_calls: undefined }, 'stop')
 }
 
+// One reply that stopped early: by default because the token budget ran out.
+export function cutOff(text, finish = 'length') {
+  return reply({ content: text, tool_calls: undefined }, finish)
+}
+
 function reply(message, finish_reason) {
   return { choices: [{ message: { role: 'assistant', ...message }, finish_reason }], usage: { cost: 0.0001 } }
 }

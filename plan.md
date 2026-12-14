@@ -516,3 +516,18 @@ Implements spec §13 (history). Requested by Ethan in chat, 2026-12-14.
 
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless typed question then a spoken
 follow-up with stubbed routes (nothing billed).
+
+## Advocate (2026-12-14)
+
+Implements spec §25 and `intent/advocate.md`. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Verdict rule | `tools/prompt.js` |
+| Cases | `tools/adversarial.json`: four `advocacy` cases and one fabrication bait; `tools/judge.js`: category required |
+| Test | `tools/tests/answer.test.js`: the prompt allows a verdict and keeps the facts strict |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`; then one billed `npm run eval:adversarial`.
+**Risk:** "take his side" loosens the flattery and missing-skill answers; noticed by the billed eval.
+
+**Added the same day (spec §26):** prompt rule 10 and the `advocacy-good-at` case, for broad questions.
