@@ -97,18 +97,17 @@ Haiku was the only one that never inferred the internship. That is the argument 
 
 ## Deployment
 
-**Status: partly proven.** A coding agent ran `scripts/live-check.mjs` against the live site on
-2026-12-14 and all 8 checks passed. The network-tab and browser checks are still open. The live site
-was serving the same script and style file names as a build of `main` at d5e8303.
+**Status: the four checks pass.** Run by a coding agent on 2026-12-14 against the live site, after
+pull request #19 was deployed. The key's credit limit and the firewall rule are still unconfirmed.
 
 URL: https://portfolio-website-gamma-seven-25.vercel.app
 
 | hosting.md check | What was done | Result |
 |---|---|---|
 | 1. Page source: no key, no model name | `live-check.mjs`, 2026-12-14 | pass |
-| 2. Network tab: only our own route, no `Authorization` | **Not run** against the live URL | open |
+| 2. Network tab: only our own route, no `Authorization` | Typed question in headless Chromium, every request listed, 2026-12-14 | pass: the only POST was to our `/api/chat`; other hosts were Google Fonts only; no `Authorization` header |
 | 3. No key in build or history | Bundle: `live-check.mjs`, 2026-12-14. History: `git log --all -p` searched for key patterns, 2026-12-14 | Bundle: none. History: 3 matches, all made-up test strings |
-| 4. Browser check against the live URL | **Not run** | open |
+| 4. Browser check against the live URL | `VOICE_URL=<url> python3 voice/test_browser.py`, 2026-12-14 | pass: all assertions; the turn cost $0.0057 |
 
 ```
 PASS  page source and scripts hold no key, provider, or model id
@@ -130,8 +129,8 @@ code that mention the prefix; the counts above use the pattern for a whole key.
 
 ### To record (Ethan)
 - [x] `node scripts/live-check.mjs <url>` output (above, 2026-12-14)
-- [ ] `VOICE_URL=<url> python3 voice/test_browser.py` output (about half a cent)
-- [ ] The network-tab check
+- [x] `VOICE_URL=<url> python3 voice/test_browser.py` (2026-12-14)
+- [x] The network-tab check (2026-12-14)
 - [ ] This site's own OpenRouter key: its credit limit (also in `spec.md` §16)
 - [ ] The Vercel firewall rate-limit rule, if added
 
