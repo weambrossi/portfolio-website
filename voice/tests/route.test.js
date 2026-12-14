@@ -71,7 +71,7 @@ describe('POST /api/voice', () => {
   it('hears, answers through the same answer(), speaks a speakable answer, and reports three costs', async () => {
     const res = await call({ type: 'audio/webm;codecs=opus' })
     expect(res.statusCode).toBe(200)
-    expect(answer).toHaveBeenCalledWith('Where did Ethan Ambrossi intern?', { spoken: true })
+    expect(answer).toHaveBeenCalledWith('Where did Ethan Ambrossi intern?', { spoken: true, history: [] })
     const spokenText = 'Ethan interned at JPMorgan Chase. He built TrayPal. He built Wright.'
     expect(speak).toHaveBeenCalledWith(spokenText, expect.any(Object))
     expect(res.body).toMatchObject({
@@ -83,6 +83,39 @@ describe('POST /api/voice', () => {
       check: { supported: true, unsupported: [] },
     })
     expect(res.body.cost).toEqual({ stt: 0.00001, chat: 0.0012, tts: 0.002, total: 0.00321 })
+  })
+
+  // The page's request: a real multipart body, as the browser's FormData writes it.
+  async function form(parts) {
+    const fd = new FormData()
+    for (const [k, v] of Object.entries(parts)) fd.append(k, v)
+    const r = new Response(fd)
+    return { type: r.headers.get('content-type'), body: Buffer.from(await r.arrayBuffer()) }
+  }
+  const bytes = Buffer.from([0, 255, 13, 10, 45, 45])
+  const recording = new Blob([bytes], { type: 'audio/mp4' })
+  const turns = [1, 2, 3, 4].map((n) => ({ question: `q${n}`, answer: `a${n}` }))
+
+  it('a form carries the recording intact, and the last three turns reach answer()', async () => {
+    const res = await call(await form({ audio: recording, history: JSON.stringify(turns) }))
+    expect(res.statusCode).toBe(200)
+    expect(transcribe).toHaveBeenCalledWith(bytes, 'm4a', expect.any(Object))
+    expect(answer).toHaveBeenCalledWith('Where did Ethan Ambrossi intern?', { spoken: true, history: turns.slice(1) })
+  })
+
+  it('missing or bad history is dropped and the question is still answered', async () => {
+    for (const extra of [{}, { history: 'not json' }, { history: '{"question":"x"}' }, { history: '[{"question":1}]' }]) {
+      const res = await call(await form({ audio: recording, ...extra }))
+      expect(res.statusCode).toBe(200)
+      expect(answer).toHaveBeenLastCalledWith(expect.any(String), { spoken: true, history: [] })
+    }
+  })
+
+  it('refuses a form with no recording, a broken form, or a non-audio file, before any model call', async () => {
+    expect((await call(await form({ history: '[]' }))).statusCode).toBe(400)
+    expect((await call({ type: 'multipart/form-data; boundary=x', body: Buffer.from('junk') })).statusCode).toBe(400)
+    expect((await call(await form({ audio: new Blob(['hi'], { type: 'text/plain' }) }))).statusCode).toBe(415)
+    expect(transcribe).not.toHaveBeenCalled()
   })
 
   it('an empty transcript is a failed transcript: no chat call, no speech call, a plain message', async () => {

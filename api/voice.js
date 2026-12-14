@@ -1,10 +1,11 @@
-// POST /api/voice  body = the recording; Content-Type names its format (spec §13).
+// POST /api/voice  body = a form with `audio` and optional `history`, or the bare recording (spec §13).
 // -> {transcript, answer, audio_b64, audio_type, cost: {stt, chat, tts, total}, seconds, check, tts_error}
 //
-// Hear, think, speak: three billed calls, all on the server. The browser sends only audio and never
-// sees the key. The answer comes from the same answer() as the typed path (api/chat.js), so the
-// profile grounding, the tool, the step cap, and the claim check all apply to what is said aloud.
+// Hear, think, speak: three billed calls, all on the server. The browser never sees the key. The
+// answer comes from the same answer() as the typed path (api/chat.js), so the profile grounding,
+// the tool, the step cap, and the claim check all apply to what is said aloud.
 import { answer } from '../tools/answer.js'
+import { cleanHistory } from '../tools/history.js'
 import { admit, budget, log } from '../tools/limits.js'
 import { DEFAULT_MODEL as TTS_DEFAULT, DEFAULT_VOICE as TTS_VOICE_DEFAULT, speak, speakable } from '../voice/speak.js'
 import { ACCEPTED_TYPES, DEFAULT_MODEL as STT_DEFAULT, formatOf, transcribe } from '../voice/transcribe.js'
@@ -28,12 +29,21 @@ export default async function handler(req, res) {
   }
 
   const type = String(req.headers['content-type'] ?? '')
-  const format = formatOf(type)
-  if (!format) return send(res, 415, { error: `unsupported audio type "${type.split(';')[0]}"; send one of ${ACCEPTED_TYPES.join(', ')}` })
+  const isForm = /^multipart\/form-data\b/i.test(type)
+  let format = isForm ? null : formatOf(type)
+  if (!isForm && !format) return send(res, 415, unsupported(type))
   if (Number(req.headers['content-length'] ?? 0) > MAX_BYTES) return send(res, 413, tooBig())
 
-  const audio = await readBody(req)
+  let audio = await readBody(req)
   if (audio === null) return send(res, 413, tooBig())
+  let history = []
+  if (isForm) {
+    const form = await readForm(audio, type)
+    if (!form) return send(res, 400, { error: 'The recording could not be read.' })
+    format = formatOf(form.type)
+    if (!format) return send(res, 415, unsupported(form.type))
+    ;({ audio, history } = form)
+  }
   if (!audio.length) return send(res, 400, { error: 'The recording is empty.' })
   if (!process.env.OPENROUTER_API_KEY) {
     console.error('[voice] OPENROUTER_API_KEY is not set')
@@ -60,7 +70,7 @@ export default async function handler(req, res) {
   const t1 = Date.now()
   let reply
   try {
-    reply = await answer(transcript, { spoken: true })
+    reply = await answer(transcript, { spoken: true, history })
   } catch (e) {
     console.error('[voice] chat', e.message)
     return send(res, 502, { transcript, error: "I heard you, but couldn't reach the model just now. Try again in a moment." })
@@ -107,6 +117,30 @@ function secs(from, to = Date.now()) {
 
 function tooBig() {
   return { error: `The recording is too long (over ${MAX_BYTES / 1_000_000} MB). Keep questions under a minute.` }
+}
+
+function unsupported(type) {
+  return { error: `unsupported audio type "${type.split(';')[0]}"; send one of ${ACCEPTED_TYPES.join(', ')}` }
+}
+
+/** The form's recording and recent turns, or null if there is no readable recording. Bad history is dropped (spec §9). */
+async function readForm(body, contentType) {
+  try {
+    const form = await new Response(body, { headers: { 'Content-Type': contentType } }).formData()
+    const file = form.get('audio')
+    if (!file || typeof file === 'string') return null
+    return { audio: Buffer.from(await file.arrayBuffer()), type: file.type, history: parseHistory(form.get('history')) }
+  } catch {
+    return null
+  }
+}
+
+function parseHistory(text) {
+  try {
+    return cleanHistory(JSON.parse(text))
+  } catch {
+    return []
+  }
 }
 
 /** The raw body, or null once it passes the cap. Vercel may already have buffered it. */

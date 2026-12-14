@@ -465,6 +465,18 @@ API key (so no billed call happens).
 
 **Approved by:** Ethan, 2026-12-08 (in chat)
 
+## Company links (2026-12-14)
+
+Implements spec §24. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Find company names | `src/linkCompanies.js` (new), `tools/tests/linkCompanies.test.js` (new) |
+| Render and scroll | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless click on each name with a stubbed
+`/api/chat` (nothing billed).
+
 ## More projects (2026-12-08)
 
 Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; not yet approved.
@@ -479,18 +491,6 @@ Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; n
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass over each case study.
 **Risk:** longer profile changes chatbot answers; noticed only by the billed eval (not run).
 
-## Company links (2026-12-14)
-
-Implements spec §24. Requested by Ethan in chat, 2026-12-14.
-
-| Step | Files |
-|---|---|
-| Find company names | `src/linkCompanies.js` (new), `tools/tests/linkCompanies.test.js` (new) |
-| Render and scroll | `src/HeroChat.jsx` |
-
-**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless click on each name with a stubbed
-`/api/chat` (nothing billed).
-
 ## Live words while speaking (2026-12-14)
 
 Implements spec §23. Requested by Ethan in chat, 2026-12-14.
@@ -504,6 +504,18 @@ Implements spec §23. Requested by Ethan in chat, 2026-12-14.
 and a stubbed `/api/voice` (nothing billed).
 **Risk:** a browser gives the microphone to the recognizer and the recording is silent. Touch devices
 are skipped for this reason; desktop Chrome and Safari need a real spoken try.
+
+## Spoken follow-ups (2026-12-14)
+
+Implements spec §13 (history). Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Read the form, pass history on | `api/voice.js`, `voice/tests/route.test.js` |
+| Send recent turns with the recording | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless typed question then a spoken
+follow-up with stubbed routes (nothing billed).
 
 ## Advocate (2026-12-14)
 

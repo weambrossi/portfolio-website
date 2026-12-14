@@ -342,9 +342,13 @@ and `api/voice.js`.
 - **Language:** JavaScript, so the no-key tests run under the existing `npm test` (vitest).
 
 ### 13. Voice route and recorder (`api/voice.js`, `src/HeroChat.jsx`)
-- `POST /api/voice`: body is the recording; `Content-Type` names the format
+- `POST /api/voice`: body is `multipart/form-data` with `audio` (the recording, its part type naming
+  the format) and optional `history` (JSON text, the same turns as §9), so spoken follow-ups resolve
+  like typed ones. Parsed with Node's built-in `Response.formData()`, no dependency. **Rejected:**
+  history in a header or URL (size limits, and URLs get logged). A bare recording as the body still
+  works, with no history; then `Content-Type` names the format
   (`audio/webm` from Chrome's recorder, `audio/mp4` from Safari, `audio/wav`, `audio/mpeg`, …).
-  It transcribes, calls `answer()` from `tools/answer.js` with `{spoken: true}`, makes the answer
+  It transcribes, calls `answer()` from `tools/answer.js` with `{spoken: true, history}`, makes the answer
   speakable, speaks it, and returns
   `200 {transcript, answer, audio_b64, audio_type, cost: {stt, chat, tts, total}, seconds,
   check, tts_error}`.
@@ -384,8 +388,8 @@ and `api/voice.js`.
    spoken answer, and then `speakable(text)` enforces it in code: strips markdown (`*`, `_`, `#`,
    backticks, list markers, link syntax), replaces URLs with nothing, and keeps the first three
    sentences. The text shown is the same text spoken.
-6. **The key stays on the server; the browser sends only audio.** The page posts the recording to
-   `/api/voice`. (Live words, §23, are the browser's own feature and may use its vendor's service.)
+6. **The key stays on the server.** The page posts only the recording and this visit's recent turns
+   to `/api/voice`. (Live words, §23, are the browser's own feature and may use its vendor's service.)
    No request from the page carries an `Authorization` header or goes to
    `openrouter.ai`; the browser check asserts both.
 7. **Bounded input.** Over 4 MB → `413`. A `Content-Type` the server doesn't map to a format →
@@ -393,6 +397,9 @@ and `api/voice.js`.
 8. **Same answer function.** The voice route calls `answer()` from `tools/answer.js`; the tool,
    the step cap, and the claim check apply unchanged. A failed chat call → `502` with the
    transcript, so the visitor sees what was heard.
+   History goes through the same `cleanHistory()` (§9): bad history is dropped and the question is
+   still answered. A form that can't be read, or has no `audio` file, is a 400 before any model call.
+   A recording with nothing heard is shown as an error, so it never enters the history.
 9. **Every turn reports its bill.** `cost.stt` from the transcription's `usage.cost`, `cost.chat`
    from the chat loop, `cost.tts` estimated (behavior 2 of §11), and `cost.total`.
 
@@ -665,6 +672,25 @@ Implements [`intent/how-it-works.md`](intent/how-it-works.md).
 
 ---
 
+## Company links (2026-12-14)
+
+Drafted by a coding agent from Ethan's request in chat, 2026-12-14.
+
+### 24. Company links (`src/linkCompanies.js`, `src/HeroChat.jsx`)
+Implements [`intent/company-links.md`](intent/company-links.md).
+- **What it does:** the first mention of each `profile.experience` employer in an answer is an
+  underlined link that scrolls to that entry, cited or not (an answer can cite only three sources and
+  he has four jobs). "JPMorgan" and "Trinity College" count as short forms of the profile's names.
+- **Why this way:** a lookup in the page's own data. **Alternative rejected:** asking the model to mark
+  up the names, which would put model-written links on the page.
+- **Behaviors:**
+  1. Every employer named in a list of jobs links to its entry; the answer's text is unchanged.
+  2. A company with two stints links to the cited one, else the newest.
+  3. "Trinity College" links only if the teaching entry is cited or the answer mentions a TA or teaching
+     assistant, and never inside a longer name ("Trinity College Chapel Singers").
+  4. A company is linked once, and film links (§18) are untouched.
+  5. The scroll is smooth, or a jump under `prefers-reduced-motion`. Error messages get no links.
+
 ## More projects (2026-12-08)
 
 Drafted by a coding agent from Ethan's request; not yet approved.
@@ -726,25 +752,6 @@ Implements [`intent/voice.md`](intent/voice.md), "Live words".
   2. Enter while recording stops and sends the recording, not the preview text.
   3. A recognition error or missing support never affects the recording.
   4. No result is shown after recording stops.
-
-## Company links (2026-12-14)
-
-Drafted by a coding agent from Ethan's request in chat, 2026-12-14.
-
-### 24. Company links (`src/linkCompanies.js`, `src/HeroChat.jsx`)
-Implements [`intent/company-links.md`](intent/company-links.md).
-- **What it does:** the first mention of each `profile.experience` employer in an answer is an
-  underlined link that scrolls to that entry, cited or not (an answer can cite only three sources and
-  he has four jobs). "JPMorgan" and "Trinity College" count as short forms of the profile's names.
-- **Why this way:** a lookup in the page's own data. **Alternative rejected:** asking the model to mark
-  up the names, which would put model-written links on the page.
-- **Behaviors:**
-  1. Every employer named in a list of jobs links to its entry; the answer's text is unchanged.
-  2. A company with two stints links to the cited one, else the newest.
-  3. "Trinity College" links only if the teaching entry is cited or the answer mentions a TA or teaching
-     assistant, and never inside a longer name ("Trinity College Chapel Singers").
-  4. A company is linked once, and film links (§18) are untouched.
-  5. The scroll is smooth, or a jump under `prefers-reduced-motion`. Error messages get no links.
 
 ## Advocate (2026-12-14)
 

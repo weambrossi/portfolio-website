@@ -1,6 +1,8 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { chatThread, historyFor, initialThread } from './chatThread.js'
+import { linkCompanies } from './linkCompanies.js'
 import { linkFilms } from './linkFilms.js'
+import { recognizerFor, startLiveSpeech } from './liveSpeech.js'
 
 // "Ask about me" in the hero (spec §8). Before the first question it is a bare input with a
 // blinking caret. After it, the hero fades to white: the question stays exactly where it was
@@ -13,6 +15,7 @@ export default function HeroChat({ onOpen }) {
   const [focused, setFocused] = useState(false)
   const inputRef = useRef(null) // whichever input is on screen: the hero one, then the follow-up
   const threadRef = useRef(null)
+  const stopRecordingRef = useRef(null) // set while the mic is recording
   const pending = thread.turns.some((t) => t.status === 'pending')
 
   // Type-to-chat: focus on load, and any printable key pressed while the hero is on screen
@@ -47,6 +50,8 @@ export default function HeroChat({ onOpen }) {
 
   const ask = async (e) => {
     e.preventDefault()
+    // Enter while recording means "done talking": send the recording, not the live preview (spec §23).
+    if (stopRecordingRef.current) return stopRecordingRef.current()
     const question = value.trim()
     if (!question || pending) return
     const id = (thread.turns.at(-1)?.id ?? 0) + 1
@@ -67,25 +72,38 @@ export default function HeroChat({ onOpen }) {
     }
   }
 
-  // Voice (spec §13): the browser sends only the recording to our server, never to the provider.
-  const askByVoice = async (blob, type) => {
+  // Voice (spec §13): the page sends the recording, with the same recent turns as a typed question,
+  // to our server, never to the model provider.
+  const askByVoice = async (blob) => {
     if (pending) return
     const id = (thread.turns.at(-1)?.id ?? 0) + 1
+    const form = new FormData() // the browser writes the multipart Content-Type itself
+    form.append('audio', blob, 'question')
+    form.append('history', JSON.stringify(historyFor(thread))) // so a spoken follow-up resolves (spec §9)
     dispatch({ type: 'ask', question: '…' })
     setValue('')
     try {
-      const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': type }, body: blob })
+      const res = await fetch('/api/voice', { method: 'POST', body: form })
       const data = await res.json().catch(() => ({}))
       if (typeof data.transcript === 'string') dispatch({ type: 'heard', id, question: data.transcript })
-      if (res.ok && data.answer) {
+      if (res.ok && data.answer && data.transcript) {
         dispatch({ type: 'answered', id, answer: data.answer, sources: data.sources })
         if (data.audio_b64) new Audio(`data:${data.audio_type ?? 'audio/mpeg'};base64,${data.audio_b64}`).play().catch(() => {})
-      } else {
-        dispatch({ type: 'failed', id, message: data.error ?? 'Something went wrong. Try again.' })
+      } else { // also when nothing was heard, so that turn never becomes history
+        dispatch({ type: 'failed', id, message: data.error ?? data.answer ?? 'Something went wrong. Try again.' })
       }
     } catch {
       dispatch({ type: 'failed', id, message: "I couldn't reach the chatbot. Check your connection and try again." })
     }
+  }
+
+  // Live words (spec §23): a preview in the input, kept scrolled to the newest word.
+  const showLive = (text) => {
+    setValue(text)
+    requestAnimationFrame(() => {
+      const input = inputRef.current
+      if (input) input.scrollLeft = input.scrollWidth
+    })
   }
 
   const [first, ...rest] = thread.turns
@@ -112,7 +130,7 @@ export default function HeroChat({ onOpen }) {
           />
           {/* Stand-in caret while idle; the native one takes over on focus */}
           {!value && !focused && <span className="hero-chat-caret" aria-hidden="true" />}
-          <VoiceControls onAudio={askByVoice} disabled={pending} />
+          <VoiceControls onAudio={askByVoice} onLive={showLive} stopRef={stopRecordingRef} disabled={pending} />
         </form>
       )}
 
@@ -139,7 +157,7 @@ export default function HeroChat({ onOpen }) {
               autoComplete="off"
               spellCheck="false"
             />
-            <VoiceControls onAudio={askByVoice} disabled={pending} />
+            <VoiceControls onAudio={askByVoice} onLive={showLive} stopRef={stopRecordingRef} disabled={pending} />
           </form>
         </div>
       )}
@@ -147,16 +165,29 @@ export default function HeroChat({ onOpen }) {
   )
 }
 
+// Smooth, unless the visitor asked for less motion. A modified click keeps the browser's behavior.
+function scrollToEntry(e, id) {
+  const el = document.getElementById(id)
+  if (!el || e.metaKey || e.ctrlKey || e.shiftKey) return
+  e.preventDefault()
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+}
+
 function Answer({ turn }) {
   if (turn.status === 'pending') return <p className="hero-chat-answer is-quiet">Thinking…</p>
   // Spec §18: a cited film's title links to its video; the URL is the profile's, never the model's.
-  const { parts, extra } = linkFilms(turn.answer, turn.status === 'error' ? [] : turn.sources)
+  const { parts: filmParts, extra } = linkFilms(turn.answer, turn.status === 'error' ? [] : turn.sources)
+  // Spec §24: a company's name scrolls to its Experience entry.
+  const parts = turn.status === 'error' ? filmParts : linkCompanies(filmParts, turn.sources)
   return (
     <>
       <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>
         {parts.map((p, i) =>
           p.href ? (
             <a key={i} className="hero-chat-watch" href={p.href} target="_blank" rel="noopener noreferrer">{p.text}</a>
+          ) : p.anchor ? (
+            <a key={i} className="hero-chat-watch" href={`#${p.anchor}`} onClick={(e) => scrollToEntry(e, p.anchor)}>{p.text}</a>
           ) : (
             <span key={i}>{p.text}</span>
           ),
@@ -188,17 +219,23 @@ const MAX_RECORDING_MS = 60_000 // spec §13: a held button can't run up a bill;
 
 // Press to record, press again to send (stops itself at 60 s). If the microphone is declined, a
 // short note points back to typing.
-function VoiceControls({ onAudio, disabled }) {
+function VoiceControls({ onAudio, onLive, stopRef, disabled }) {
   const [recording, setRecording] = useState(false)
   const [blocked, setBlocked] = useState(false)
   const recorderRef = useRef(null)
   const timerRef = useRef(null)
+  const endLiveRef = useRef(null)
   const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && navigator.mediaDevices?.getUserMedia
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
+  useEffect(() => () => {
+    clearTimeout(timerRef.current)
+    endLiveRef.current?.()
+  }, [])
 
   const stop = () => {
     clearTimeout(timerRef.current)
+    endLiveRef.current?.()
+    stopRef.current = null
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
     setRecording(false)
   }
@@ -215,11 +252,13 @@ function VoiceControls({ onAudio, disabled }) {
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
         const type = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0]
-        if (chunks.length) onAudio(new Blob(chunks, { type }), type)
+        if (chunks.length) onAudio(new Blob(chunks, { type }))
       }
       recorderRef.current = recorder
       recorder.start()
       setRecording(true)
+      stopRef.current = stop
+      endLiveRef.current = startLiveSpeech(recognizerFor(window), onLive)
       timerRef.current = setTimeout(stop, MAX_RECORDING_MS)
     } catch {
       setBlocked(true) // microphone declined or unavailable
