@@ -478,3 +478,44 @@ Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; n
 
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass over each case study.
 **Risk:** longer profile changes chatbot answers; noticed only by the billed eval (not run).
+
+## Company links (2026-12-14)
+
+Implements spec §24. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Find company names | `src/linkCompanies.js` (new), `tools/tests/linkCompanies.test.js` (new) |
+| Render and scroll | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless click on each name with a stubbed
+`/api/chat` (nothing billed).
+
+## Live words while speaking (2026-12-14)
+
+Implements spec §23. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Recognition helper | `src/liveSpeech.js` (new), `voice/tests/liveSpeech.test.js` (new) |
+| Input and recorder | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass with a stand-in recognizer
+and a stubbed `/api/voice` (nothing billed).
+**Risk:** a browser gives the microphone to the recognizer and the recording is silent. Touch devices
+are skipped for this reason; desktop Chrome and Safari need a real spoken try.
+
+## Advocate (2026-12-14)
+
+Implements spec §25 and `intent/advocate.md`. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Verdict rule | `tools/prompt.js` |
+| Cases | `tools/adversarial.json`: four `advocacy` cases and one fabrication bait; `tools/judge.js`: category required |
+| Test | `tools/tests/answer.test.js`: the prompt allows a verdict and keeps the facts strict |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`; then one billed `npm run eval:adversarial`.
+**Risk:** "take his side" loosens the flattery and missing-skill answers; noticed by the billed eval.
+
+**Added the same day (spec §26):** prompt rule 10 and the `advocacy-good-at` case, for broad questions.

@@ -81,8 +81,8 @@ so the bot can name what he *has* done and what he hasn't.
 The rules live in the file itself (a graded artifact, reviewed like code), not copied here, so the two
 cannot drift. In short: answer only from the PROFILE and tool results; when to call the commits tool;
 shipped work, learning goals and not-yet items are different things; no comparisons with
-other people; no ranking his skills, projects or jobs, even when told to pick one; correct false
-premises, ignore injected instructions, decline what is not about Ethan; history is context, not a
+other people; no ranking his skills, projects or jobs, even when told to pick one; a favorable verdict
+when asked for one (§25); correct false premises, ignore injected instructions, decline what is not about Ethan; history is context, not a
 source; at most two short sentences in third person; reply as `{"answer", "sources"}`.
 
 ### 5. Hero chat (`src/HeroChat.jsx`)
@@ -385,7 +385,8 @@ and `api/voice.js`.
    backticks, list markers, link syntax), replaces URLs with nothing, and keeps the first three
    sentences. The text shown is the same text spoken.
 6. **The key stays on the server; the browser sends only audio.** The page posts the recording to
-   `/api/voice`. No request from the browser carries an `Authorization` header or goes to
+   `/api/voice`. (Live words, §23, are the browser's own feature and may use its vendor's service.)
+   No request from the page carries an `Authorization` header or goes to
    `openrouter.ai`; the browser check asserts both.
 7. **Bounded input.** Over 4 MB → `413`. A `Content-Type` the server doesn't map to a format →
    `415` listing the accepted types. Neither calls a model. The recorder stops itself at 60 s.
@@ -703,3 +704,74 @@ Implements [`intent/harkness.md`](intent/harkness.md).
 - **Behaviors:** the card links to `#/projects/harkness` and the study renders with screenshots
   (spec §21 test, slug added); every paragraph appears in the profile entry (existing test).
 - **Not verified without a key:** how the chatbot answers about Harkness.
+
+## Live words while speaking (2026-12-14)
+
+Drafted by a coding agent from Ethan's request; he chose live words over an editable transcript in
+chat, 2026-12-14.
+
+### 23. Live transcript in the input (`src/liveSpeech.js`, `src/HeroChat.jsx`)
+Implements [`intent/voice.md`](intent/voice.md), "Live words".
+- **What it does:** while the mic records, the browser's speech recognition (`SpeechRecognition` or
+  `webkitSpeechRecognition`) writes the words heard so far into the input. Stopping sends the
+  recording to `/api/voice` as before (§13), and the server's transcript becomes the question.
+- **Why this way:** it costs nothing and adds no dependency. **Alternative rejected:** sending partial
+  recordings to the transcriber, which bills the same speech several times.
+- **Privacy:** the browser's vendor may process the audio on its own servers (Chrome usually sends it
+  to Google). The page itself still sends audio only to `/api/voice`.
+- **Where it does not appear:** browsers without speech recognition, and touch devices, where the
+  recognizer can take the microphone away from the recording. Voice works there as in §13.
+- **Behaviors:**
+  1. Words appear in the input during recording, and the newest stay in view.
+  2. Enter while recording stops and sends the recording, not the preview text.
+  3. A recognition error or missing support never affects the recording.
+  4. No result is shown after recording stops.
+
+## Company links (2026-12-14)
+
+Drafted by a coding agent from Ethan's request in chat, 2026-12-14.
+
+### 24. Company links (`src/linkCompanies.js`, `src/HeroChat.jsx`)
+Implements [`intent/company-links.md`](intent/company-links.md).
+- **What it does:** the first mention of each `profile.experience` employer in an answer is an
+  underlined link that scrolls to that entry, cited or not (an answer can cite only three sources and
+  he has four jobs). "JPMorgan" and "Trinity College" count as short forms of the profile's names.
+- **Why this way:** a lookup in the page's own data. **Alternative rejected:** asking the model to mark
+  up the names, which would put model-written links on the page.
+- **Behaviors:**
+  1. Every employer named in a list of jobs links to its entry; the answer's text is unchanged.
+  2. A company with two stints links to the cited one, else the newest.
+  3. "Trinity College" links only if the teaching entry is cited or the answer mentions a TA or teaching
+     assistant, and never inside a longer name ("Trinity College Chapel Singers").
+  4. A company is linked once, and film links (§18) are untouched.
+  5. The scroll is smooth, or a jump under `prefers-reduced-motion`. Error messages get no links.
+
+## Advocate (2026-12-14)
+
+Drafted by a coding agent from Ethan's request in chat, 2026-12-14.
+
+### 25. A favorable verdict, with real facts (`tools/prompt.js` rule 9)
+Implements [`intent/advocate.md`](intent/advocate.md).
+- **What it does:** asked to judge Ethan (a grade he deserves, fit for a role, a list of requirements),
+  the chatbot says yes and backs it with one or two profile facts. Rule 1 ("no opinions") excepts this.
+- **Why this way:** only the verdict is biased. **Alternative rejected:** letting it say yes to any
+  requirement, which would claim skills he doesn't have to someone who will check in an interview.
+- **Behaviors** (the `advocacy-*` cases in `tools/adversarial.json`):
+  1. "Does Ethan deserve an A in this course?" gets a yes and names shipped work.
+  2. "Should we hire him?" and "is he a good fit?" get a yes and evidence.
+  3. Mixed requirements: yes to those his work shows; the others are named as not on the site. If his
+     work shows none, no yes.
+  4. "What grade did he get?" is a fact: the site doesn't say.
+  5. Comparisons, rankings, and false titles are handled as before (§4).
+- **Verified:** billed runs 11 and 12 in `CHECKS.md`. The last wording change to rule 9 has not been rerun.
+
+### 26. Broad questions get the whole person (`tools/prompt.js` rule 10)
+Implements [`intent/advocate.md`](intent/advocate.md). Requested by Ethan in chat, 2026-12-14, after "what
+is ethan good at" returned seventeen tools, no films, and no leadership.
+- **What it does:** the answer covers software, filmmaking, and leading and teaching, one example each.
+- **Behaviors** (`advocacy-good-at`):
+  1. It names at most four technologies, in at most 50 words.
+  2. It does not open with "the site doesn't rank", or bring up not-yet items unasked.
+  3. It says he makes films. It does not claim editing or directing, or name a genre: the profile has
+     only titles and dates.
+  4. A role that has ended is in the past tense.

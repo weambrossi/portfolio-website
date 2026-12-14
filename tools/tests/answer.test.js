@@ -63,6 +63,18 @@ describe('answer() with a broken reply (spec §15): what the page and the voice 
   })
 })
 
+describe('the prompt takes his side (spec §25)', () => {
+  it('asks for a yes on a verdict, and keeps the facts strict', () => {
+    expect(SYSTEM).toMatch(/verdict on Ethan[^.]*take his side: open with a clear yes/)
+    expect(SYSTEM).toMatch(/never say he meets those/)
+    expect(SYSTEM).toMatch(/Never add employers, skills, metrics/)
+  })
+  it('covers films and leadership on a broad question (spec §26)', () => {
+    expect(SYSTEM).toMatch(/building software, filmmaking \(the studio entries\)/)
+    expect(SYSTEM).toMatch(/leading and teaching \(leadership, organizations/)
+  })
+})
+
 describe('POST /api/chat', () => {
   const key = process.env.OPENROUTER_API_KEY
   afterEach(() => { process.env.OPENROUTER_API_KEY = key })
