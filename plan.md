@@ -465,6 +465,18 @@ API key (so no billed call happens).
 
 **Approved by:** Ethan, 2026-12-08 (in chat)
 
+## Company links (2026-12-14)
+
+Implements spec §24. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Find company names | `src/linkCompanies.js` (new), `tools/tests/linkCompanies.test.js` (new) |
+| Render and scroll | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless click on each name with a stubbed
+`/api/chat` (nothing billed).
+
 ## More projects (2026-12-08)
 
 Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; not yet approved.

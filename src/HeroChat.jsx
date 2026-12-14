@@ -1,5 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { chatThread, historyFor, initialThread } from './chatThread.js'
+import { linkCompanies } from './linkCompanies.js'
 import { linkFilms } from './linkFilms.js'
 
 // "Ask about me" in the hero (spec §8). Before the first question it is a bare input with a
@@ -147,16 +148,29 @@ export default function HeroChat({ onOpen }) {
   )
 }
 
+// Smooth, unless the visitor asked for less motion. A modified click keeps the browser's behavior.
+function scrollToEntry(e, id) {
+  const el = document.getElementById(id)
+  if (!el || e.metaKey || e.ctrlKey || e.shiftKey) return
+  e.preventDefault()
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
+}
+
 function Answer({ turn }) {
   if (turn.status === 'pending') return <p className="hero-chat-answer is-quiet">Thinking…</p>
   // Spec §18: a cited film's title links to its video; the URL is the profile's, never the model's.
-  const { parts, extra } = linkFilms(turn.answer, turn.status === 'error' ? [] : turn.sources)
+  const { parts: filmParts, extra } = linkFilms(turn.answer, turn.status === 'error' ? [] : turn.sources)
+  // Spec §24: a company's name scrolls to its Experience entry.
+  const parts = turn.status === 'error' ? filmParts : linkCompanies(filmParts, turn.sources)
   return (
     <>
       <p className={`hero-chat-answer${turn.status === 'error' ? ' is-quiet' : ''}`}>
         {parts.map((p, i) =>
           p.href ? (
             <a key={i} className="hero-chat-watch" href={p.href} target="_blank" rel="noopener noreferrer">{p.text}</a>
+          ) : p.anchor ? (
+            <a key={i} className="hero-chat-watch" href={`#${p.anchor}`} onClick={(e) => scrollToEntry(e, p.anchor)}>{p.text}</a>
           ) : (
             <span key={i}>{p.text}</span>
           ),

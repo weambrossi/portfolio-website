@@ -502,6 +502,7 @@ body {
 .exp-card {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: clamp(5rem, 9vh, 7rem); /* chat links land here (spec §24), clear of the fixed nav */
 }
 
 .exp-card-title {
