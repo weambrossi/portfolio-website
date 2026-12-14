@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import handler from '../../api/chat.js'
 import { DEFAULT_MODEL, answer } from '../answer.js'
 import { SYSTEM } from '../prompt.js'
-import { FakeClient, answer as said, toolCall } from './fakes.js'
+import { EMPTY_ANSWER } from '../sources.js'
+import { FakeClient, answer as said, cutOff, toolCall } from './fakes.js'
 
 describe('answer()', () => {
   it('sends the profile and the tool, defaults to the class model, and returns trace + check', async () => {
@@ -42,6 +43,23 @@ describe('answer()', () => {
   it('a quote taken from the profile is not flagged as an invented commit message', async () => {
     const fake = new FakeClient([said('Wright has a writing-mode selector with an "Ask Me First" mode.')])
     expect((await answer('What is Wright?', { client: fake })).check.supported).toBe(true)
+  })
+})
+
+describe('answer() with a broken reply (spec §15): what the page and the voice route receive', () => {
+  const CUT = '{"answer": "Ethan has worked at JPMorgan Chase and at Strategic Value'
+  it('returns the retry\'s answer and sources', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const r = await answer('Where does Ethan work?', { client: new FakeClient([cutOff(CUT), said('{"answer":"He interned at JPMorgan Chase.","sources":["exp-jpmorgan-chase-2026"]}')]) })
+    expect(r.answer).toBe('He interned at JPMorgan Chase.')
+    expect(r.sources.map((s) => s.id)).toEqual(['exp-jpmorgan-chase-2026'])
+    expect(warn.mock.calls.join()).toMatch(/broken reply at step 1: finish=length/)
+    expect(warn.mock.calls.join()).not.toMatch(/Strategic/) // the log never holds the answer
+  })
+  it('returns the fixed sentence when the retry is broken too', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const r = await answer('Where does Ethan work?', { client: new FakeClient([cutOff(CUT), cutOff(CUT)]), spoken: true })
+    expect(r).toMatchObject({ answer: EMPTY_ANSWER, sources: [], stoppedBy: 'broken' })
   })
 })
 

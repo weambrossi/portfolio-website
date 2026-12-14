@@ -23,11 +23,14 @@ export async function answer(question, { client, model, registry = REGISTRY, max
   const started = Date.now()
   const system = `${SYSTEM}\n\n${dated}${spoken ? `\n\n${SPOKEN}` : ''}`
   const r = await runLoop({ question, system, client, model, registry, maxSteps, ctx, history: cleanHistory(history) })
-  // The model replies {"answer","sources"} (spec §15); a program answer (cap, empty) has no sources.
+  // The model replies {"answer","sources"} (spec §15); a program answer (cap, broken reply) has no sources.
   const { answer: text, sources } = r.stoppedBy === 'answer' ? parseReply(r.answer, SOURCE_INDEX) : { answer: r.answer, sources: [] }
   const yesterday = new Date(Date.parse(today) - 86_400_000).toISOString().slice(0, 10)
   // The history is deliberately not allowed text: a claim repeated from it still needs a source.
   const check = checkAnswer(text, r.trace, `${PROFILE_TEXT} ${question} ${dated} Yesterday was ${yesterday}.`)
   if (!check.supported) console.warn(`[chat] ${check.unsupported.length} unsupported claim(s)`) // not the text: it can echo the visitor's question
-  return { ...r, answer: text || r.answer, sources, model, check, seconds: Number(((Date.now() - started) / 1000).toFixed(2)) }
+  for (const t of r.trace) {
+    if (t.broken) console.warn(`[chat] broken reply at step ${t.step}: finish=${t.finish} tokens=${t.tokens} reasoning=${t.reasoningTokens}`)
+  }
+  return { ...r, answer: text, sources, model, check, seconds: Number(((Date.now() - started) / 1000).toFixed(2)) }
 }

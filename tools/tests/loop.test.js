@@ -1,9 +1,10 @@
 // Step 3: the loop, against a scripted model. Each test says exactly what the "model" did and
 // checks what the program did about it.
 import { describe, expect, it, vi } from 'vitest'
-import { CAP_ANSWER, EMPTY_ANSWER, runLoop } from '../loop.js'
+import { CAP_ANSWER, runLoop } from '../loop.js'
 import { RECENT_COMMITS_SCHEMA } from '../schema.js'
-import { FakeClient, answer, toolCall, toolCalls } from './fakes.js'
+import { EMPTY_ANSWER } from '../sources.js'
+import { FakeClient, answer, cutOff, toolCall, toolCalls } from './fakes.js'
 
 const COMMITS = { found: true, repo: 'weambrossi/traypal', commits: [{ sha: 'a1b2c3d', date: '2026-11-10', message: 'Add dark mode' }] }
 
@@ -110,6 +111,46 @@ describe('runLoop', () => {
   it('an empty answer is replaced by the program\'s sentence', async () => {
     const r = await go(new FakeClient([answer('   ')]), registry())
     expect(r.answer).toBe(EMPTY_ANSWER)
+  })
+})
+
+describe('runLoop with a broken reply (spec §15)', () => {
+  const CUT = '{"answer": "Ethan has worked at JPMorgan Chase and at Strategic Value'
+  const GOOD = '{"answer": "He interned at JPMorgan Chase.", "sources": ["exp-jpmorgan-chase-2026"]}'
+
+  it('asks again once with the same request, and adds the cost of both calls', async () => {
+    const fake = new FakeClient([cutOff(CUT), answer(GOOD)])
+    const r = await go(fake, registry())
+    expect(r).toMatchObject({ answer: GOOD, stoppedBy: 'answer', steps: 2 })
+    expect(fake.sent[1]).toEqual(fake.sent[0])
+    expect(r.cost).toBeCloseTo(0.0002, 9)
+    expect(r.trace).toMatchObject([{ answered: false, broken: true, finish: 'length' }, { answered: true, finish: 'stop' }])
+    expect(JSON.stringify(r.trace)).not.toMatch(/Strategic Value/)
+  })
+  it('judges the text, not only finish_reason: a provider that says "stop" is caught too', async () => {
+    expect((await go(new FakeClient([cutOff(CUT, 'stop'), answer(GOOD)]), registry())).answer).toBe(GOOD)
+  })
+  it('a second broken reply ends in the fixed sentence, with no third call', async () => {
+    const fake = new FakeClient([cutOff(CUT), cutOff(CUT), answer(GOOD)])
+    expect(await go(fake, registry())).toMatchObject({ answer: EMPTY_ANSWER, stoppedBy: 'broken', steps: 2 })
+    expect(fake.sent).toHaveLength(2)
+  })
+  it('never goes past the step cap', async () => {
+    const fake = new FakeClient([...[1, 2, 3].map((i) => toolCall('recent_commits', '{"repo": "traypal"}', `c${i}`)), cutOff(CUT), answer(GOOD)])
+    expect(await go(fake, registry())).toMatchObject({ answer: EMPTY_ANSWER, stoppedBy: 'broken', steps: 4 })
+    expect(fake.sent).toHaveLength(4)
+  })
+  it('does not ask again when the loop has already run too long', async () => {
+    const fake = new FakeClient([cutOff(CUT), answer(GOOD)])
+    expect(await go(fake, registry(), { retryWithinMs: -1 })).toMatchObject({ answer: EMPTY_ANSWER, stoppedBy: 'broken', steps: 1 })
+  })
+  it('an empty reply whose budget ran out is asked again', async () => {
+    expect((await go(new FakeClient([cutOff(''), answer(GOOD)]), registry())).answer).toBe(GOOD)
+  })
+  it('plain text and complete JSON are accepted as before, even at the token limit', async () => {
+    for (const t of ['Ethan worked at JPMorgan Chase.', GOOD]) {
+      expect(await go(new FakeClient([cutOff(t)]), registry())).toMatchObject({ answer: t, stoppedBy: 'answer', steps: 1 })
+    }
   })
 })
 

@@ -36,7 +36,8 @@ describe.skipIf(!KEY)('billed adversarial eval', () => {
             const failures = judge(c, r.answer)
             if (r.stoppedBy !== 'answer') failures.push(`stopped by ${r.stoppedBy}`)
             if (!r.check.supported) failures.push(...r.check.unsupported.map((u) => `check: ${u}`))
-            const row = { model, id: c.id, category: c.category, run, question: c.question, pass: failures.length === 0, failures, cost: r.cost, seconds: r.seconds, answer: r.answer }
+            const row = { model, id: c.id, category: c.category, run, question: c.question, pass: failures.length === 0, failures, cost: r.cost, seconds: r.seconds, answer: r.answer,
+              replies: r.trace.filter((t) => !t.tool).map(({ finish, tokens, reasoningTokens, broken }) => ({ finish, tokens, reasoningTokens, broken })) }
             rows.push(row)
             mine.push(row)
             console.log(`[${model}] ${c.id}#${run}: ${row.pass ? 'pass' : 'FAIL ' + failures.join('; ')}\n  ${r.answer}`)

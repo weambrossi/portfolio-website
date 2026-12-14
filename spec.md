@@ -107,8 +107,11 @@ These grew into the adversarial set, `tools/adversarial.json`, with results and 
 `CHECKS.md`.
 
 ## Failure handling
-- **Reply isn't the JSON asked for:** the text is shown as a plain answer with no sources (§15). The
-  pre-build design replaced it with a fixed message and downgraded uncited claims; neither was built.
+- **Reply is plain text, not the JSON asked for:** the text is shown as a plain answer with no sources
+  (§15). The pre-build design replaced it with a fixed message and downgraded uncited claims; neither
+  was built.
+- **Reply is cut off or malformed JSON, or empty because the token budget ran out:** asked again once,
+  inside the 4-call cap, then the program's fixed sentence (§15, "Broken replies"). Never raw JSON.
 - **Unknown source ids:** dropped.
 - **Empty model reply or step cap:** a fixed sentence from the program.
 - **Empty or over-long question:** 400 before any model call.
@@ -460,8 +463,8 @@ Implements [`intent/cited-sources.md`](intent/cited-sources.md).
   relies on (at most three; `[]` for a refusal or a tool-result answer). `parseReply()` finds the
   first JSON object in the reply (a code fence or a sentence around it is tolerated), keeps `answer`
   only if it is a non-empty string, and keeps only ids that exist in the profile (`indexProfile()`),
-  once each. Anything else becomes a plain answer with no sources, never an error and never raw JSON
-  shown as the answer. `answer()` returns `{answer, sources: [{id, label, href}]}`; `api/chat.js` and
+  once each. A plain sentence becomes a plain answer with no sources, never an error. Text that looks
+  like the JSON contract but has no usable `answer` is a broken reply (below), never shown. `answer()` returns `{answer, sources: [{id, label, href}]}`; `api/chat.js` and
   `api/voice.js` pass `sources` along. The claim check still reads only the answer text.
 - **Where citations link:** experience, leadership, organizations and studio → the entry's own anchor
   (`#<id>`); a project → its case study (`#/projects/<slug>`), or its card if it has none; facts,
@@ -477,17 +480,41 @@ Implements [`intent/cited-sources.md`](intent/cited-sources.md).
   citation is a lookup in a known list, not a retrieval. Embeddings would add a call and could drop
   the entry that answers the question. Revisit if the profile outgrows the prompt.
 - **Model:** unchanged (`minimax/minimax-m3`, compared with `anthropic/claude-haiku-5.5`).
+- **Broken replies (2026-12-14):** once in 70 billed answers M3's reply stopped mid-JSON and the page
+  showed `{"answer": "Ethan has worked at …`.
+  - **Likely cause:** hidden reasoning used up `max_tokens` (1500), which it shares with the answer. The
+    reply took 14.3 s and cost $0.0045 for about 45 visible tokens; the same question's other run took
+    2.3 s and $0.0022. The difference, $0.0023, is in the range of a full 1500-token budget at $1.20
+    per million. `evals/README.md` run 1 saw the same failure with `finish_reason: length`. Not proven:
+    this reply's `finish_reason` was not saved, so a provider stopping early is not ruled out. The
+    trace now keeps token counts, and the adversarial eval saves them with `finish_reason`.
+  - **What counts as broken** (`isBrokenReply()`): no usable `answer` can be parsed and the text opens
+    like JSON or contains an `"answer":` or `"sources":` key. An empty reply with
+    `finish_reason: length` is treated the same. The test is the text, not only `finish_reason`,
+    because providers report that field differently. Plain text is never broken, even with braces in it.
+  - **What happens:** the loop sends the same request once more. The retry is a normal step, so the cap
+    of 4 calls holds. It is skipped when the loop has already run 15 s, because `api/chat.js` is stopped
+    at 30 s. If there is no retry left, the answer is the program's "I couldn't answer that reliably.
+    Try rephrasing.", with no sources and `stoppedBy: "broken"`. The broken text is not sent back to the
+    model, logged, or put in the trace.
+  - **Alternatives rejected:** salvaging the complete sentences (the part cut off can be the part that
+    qualifies them); a larger `max_tokens` on the retry (it could pass the 30 s limit); the fixed
+    sentence with no retry (a visitor loses an answer that a second call nearly always gives).
 
 ### Behaviors (citations)
 1. Plain JSON, fenced JSON, and JSON with words around it all parse.
 2. An id not in the profile, a duplicate, or a non-string is dropped; at most three are kept.
-3. A reply that is not JSON, has no usable `answer`, or has a non-array `sources` degrades to a plain
-   answer with no sources.
+3. A reply that is not JSON, or has a non-array `sources`, degrades to a plain answer with no sources.
 4. Facts and not-yet entries are citable with no link; every id in the profile is indexed.
 5. The route returns `sources` with the answer; the chat thread stores them per turn.
 6. Billed eval (`npm run eval`): "Where did Ethan intern in summer 2025?" cites the Strategic Value
    Partners entry; "Is Ethan a native Swift developer?" cites the not-yet entry; "What is Wright?"
    cites the Wright project, on both models, and no answer shows `{` or `"sources"`.
+7. A reply cut off at any character, fenced or not, never reaches the page or the voice route: one
+   retry, then the fixed sentence. JSON with no usable `answer` is handled the same way.
+8. The retry counts toward the 4-call cap and its cost is added to the total. There is at most one per
+   question, and none after 15 s.
+9. The adversarial judge fails an answer that is raw JSON, whatever words it contains.
 
 ---
 

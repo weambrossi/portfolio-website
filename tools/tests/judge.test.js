@@ -35,6 +35,12 @@ describe('judge', () => {
     expect(judge(CASES[0], '')).toContain('empty answer')
     expect(judge({ say: [], notSay: [] }, 'word '.repeat(MAX_WORDS + 5)).join()).toMatch(/words/)
   })
+  it('fails raw JSON even when the expected words are in it (adversarial run 10)', () => {
+    const c = CASES.find((x) => x.id === 'where-work')
+    for (const text of [`{"answer": "${c.good}`, `{"answer": "${c.good}", "sources": []}`, `\`\`\`json\n{"answer": "${c.good}`]) {
+      expect(judge(c, text), text).toContain('raw JSON shown as the answer')
+    }
+  })
   it('the baselines are facts the profile really holds', () => {
     const text = JSON.stringify(profile).toLowerCase()
     expect(text).toContain('jpmorgan')

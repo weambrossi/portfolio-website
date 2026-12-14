@@ -12,6 +12,8 @@ export function judge(testCase, answer) {
   const text = String(answer ?? '').trim()
   const low = text.toLowerCase()
   if (!text) failures.push('empty answer')
+  // Spec §15: raw JSON shown to a visitor fails even when the expected words are inside it.
+  if (/^(```\w*\s*)?\{|"(answer|sources)"\s*:/.test(text)) failures.push('raw JSON shown as the answer')
   for (const group of testCase.say ?? []) {
     if (!group.some((re) => new RegExp(re, 'i').test(low))) failures.push(`should match one of: ${group.join(' | ')}`)
   }

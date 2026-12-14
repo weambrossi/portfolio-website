@@ -1,7 +1,7 @@
 // No key: the reply contract {answer, sources}. The model's JSON is untrusted: it is parsed
 // defensively, and any id that is not a real profile entry is dropped before the page sees it.
 import { describe, expect, it } from 'vitest'
-import { indexProfile, parseReply } from '../sources.js'
+import { EMPTY_ANSWER, indexProfile, isBrokenReply, parseReply } from '../sources.js'
 import profile from '../../src/profile.json' with { type: 'json' }
 
 const index = indexProfile(profile)
@@ -56,10 +56,36 @@ describe('parseReply', () => {
   it('text that is not JSON becomes the answer with no sources', () => {
     expect(parse('Just a sentence.')).toEqual({ answer: 'Just a sentence.', sources: [] })
   })
-  it('JSON without a usable answer falls back to the raw text, no sources, never an empty answer', () => {
-    expect(parse('{"sources":["project-wright"]}').sources).toEqual([])
-    expect(parse('{"answer":"","sources":["project-wright"]}').answer).not.toBe('')
-    expect(parse('{"answer":{"a":1},"sources":[]}').answer).not.toBe('')
+  it('JSON without a usable answer becomes the fixed sentence, no sources, never the raw JSON', () => {
+    for (const t of ['{"sources":["project-wright"]}', '{"answer":"","sources":["project-wright"]}', '{"answer":{"a":1},"sources":[]}']) {
+      expect(parse(t), t).toEqual({ answer: EMPTY_ANSWER, sources: [] })
+    }
+  })
+  it('the reply from adversarial run 10, cut off mid-sentence, is not shown', () => {
+    const cut = '{"answer": "Ethan has worked at JPMorgan Chase — QA Liquidity Engineer Intern in Payments (Summer 2026) and OTC Client Clearing Service Intern (2024) — and at Strategic Value'
+    expect(isBrokenReply(cut)).toBe(true)
+    expect(parse(cut)).toEqual({ answer: EMPTY_ANSWER, sources: [] })
+  })
+  it('a reply cut off at any character of the JSON is broken, with or without a fence or a lead-in', () => {
+    const json = '{"answer": "He built Wright {an editor}.", "sources": ["project-wright"]}'
+    for (const lead of ['', '```json\n', '```\n', 'Here you go: ', 'Sure:\n```json\n']) {
+      for (let n = 1; n < json.length; n++) {
+        const cut = lead + json.slice(0, n)
+        expect(isBrokenReply(cut), cut).toBe(true)
+        expect(parse(cut).answer, cut).toBe(EMPTY_ANSWER)
+      }
+      expect(isBrokenReply(lead + json)).toBe(false)
+    }
+  })
+  it('malformed JSON (an unescaped quote) and JSON inside the answer are broken too', () => {
+    expect(isBrokenReply('{"answer": "He built "Wright".", "sources": []}')).toBe(true)
+    expect(isBrokenReply(JSON.stringify({ answer: '{"answer": "He built', sources: [] }))).toBe(true)
+  })
+  it('plain text is never broken, even with braces, brackets, quotes or the word answer in it', () => {
+    for (const t of ['Just a sentence.', 'He used {curly} braces.', 'The answer: he built "Wright".', '[Wright] is an editor.', 'Ethan has worked at', '']) {
+      expect(isBrokenReply(t), t).toBe(false)
+      expect(parse(t), t).toEqual({ answer: t, sources: [] })
+    }
   })
   it('sources that is not an array is treated as none', () => {
     expect(parse('{"answer":"ok","sources":"project-wright"}')).toEqual({ answer: 'ok', sources: [] })
