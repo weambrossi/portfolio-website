@@ -345,7 +345,7 @@ and `api/voice.js`.
   `200 {transcript, answer, audio_b64, audio_type, cost: {stt, chat, tts, total}, seconds,
   check, tts_error}`.
 - The hero gets a microphone button next to the input (press to start, press again to stop,
-  60-second limit) and a file-picker fallback. The transcript is shown as the question, so the
+  60-second limit) and, if the microphone is declined, a note to type instead (a file picker until 2026-12-14). The transcript is shown as the question, so the
   visitor sees what was heard.
 - Dev: the Vite middleware serves `/api/voice` the way it serves `/api/chat`.
 

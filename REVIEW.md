@@ -62,6 +62,10 @@ was called.
 | 4 | minor | `DEPLOY.md` still says to merge two branches that are already merged. Pull requests #5 to #8 are still open and superseded |
 | 3 | minor | A studio film added without `public/studio/<id>.jpg` now shows an empty image, where it used to be skipped |
 
+**Update 2026-12-14:** every project now has its annotation, confirmed by Ethan in chat. The adversarial
+set was rerun on the submitted text (run 9, 34 / 35, `CHECKS.md`). `scripts/live-check.mjs` passed; the
+other open items above still stand unless `CHECKS.md` says otherwise.
+
 ### Not looked at
 
 `voice/`, `api/`, the tool loop and the guards were not re-reviewed; this branch does not change them.

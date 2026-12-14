@@ -146,7 +146,13 @@
       "links": [
         "https://wright-alpha.vercel.app",
         "https://github.com/weambrossi/wright"
-      ]
+      ],
+      "annotation": {
+        "what": "A word processor with an AI writing partner beside the page, built for my dad, who was writing a book by copying between his manuscript and ChatGPT. It saves facts about the story, asks a question when an important detail is missing, then drafts. It is not a multi-user product: the whole app sits behind one shared password.",
+        "why": "The AI lives inside the editor so it can read the manuscript and the saved story facts, instead of my dad re-explaining the book to a chatbot each time. Claude Haiku handles grammar because that is a fast, structured pass; Sonnet handles chat, rewriting and prose, where quality matters more. Saved facts are picked by matching names and keywords rather than with a vector store: up to 40 facts are simply all sent, so a second database would add little for one book.",
+        "breaks": "On a long book the model does not see everything: past 24,000 characters it gets the opening plus the text around the cursor, so it can miss something from the middle. Past 40 saved facts, one that shares no words with the request can be left out. The pass that makes drafts sound less like AI returns the original draft if it fails, without telling the writer.",
+        "learned": "Where the AI sits and when it speaks up mattered as much as the model. I started with separate one-shot tools (grammar, rewrite, brainstorm, continue) and rebuilt them around a chat, so the writer can add instructions before anything changes. Then I made it ask questions before drafting, and a day later added a way to skip them: asking protects the story, but the writer has to be able to say 'just write.' What the AI invents after a skip is not saved as fact."
+      }
     },
     {
       "id": "project-curiodex",
@@ -165,7 +171,13 @@
         "Stack: Python, FastAPI and SQLite · Chroma with all-MiniLM-L6-v2 embeddings, run locally · React 19 and Mantine, built with Vite · pytest.",
         "Role: Solo, for CPSC 372 Database Fundamentals at Trinity College, Fall 2026. I designed the schema, the ten queries and the index, and built the app end to end.",
         "Outcome: Complete: every requirement of the course project is built and documented, from the ER diagram to a setup guide for a fresh machine. It runs locally and is not deployed."
-      ]
+      ],
+      "annotation": {
+        "what": "A web app where collectors catalog small objects with the story behind each one, see every past owner, trade them, and search by meaning. It was my solo project for CPSC 372. It runs locally and is not deployed, and it has no logins: you choose which collector you are acting as.",
+        "why": "SQLite holds the real records because it needs no server and rebuilds from SQL files. Chroma, a vector store, is there for one job keyword search cannot do: finding the compass for 'something my grandfather gave me' when no story uses those words. SQLite's full-text search was the alternative, but it matches words, not meaning. The embedding model runs locally, so there is no API key or cost.",
+        "breaks": "Anyone can act as anyone, and the server does not check ownership on every edit. The two stores can briefly disagree if Chroma saves and SQLite's final commit then fails; a Rebuild index button repairs it. Good search matches only score about 0.3 to 0.5, so weak results are noisy. The 3D scans are generated stand-ins, not real scans.",
+        "learned": "Passing tests did not mean it worked. While rehearsing my demo, I added a curio in the morning and tried to trade it, and the database refused: new ownership was set to start at noon, so the trade ended it before it began. The database constraint caught bad data that the tests had missed. The fix came with a test that fails on the old code."
+      }
     },
     {
       "id": "project-house-of-livvy",
@@ -188,7 +200,13 @@
         "Stack: Next.js 16 and React 19 on Vercel · three.js · OpenRouter image models (Nano Banana, Flux, GPT Image) · Python scripts for photo cleanup.",
         "Role: Solo: research, visual identity, design and code.",
         "Outcome: Live at liv-jewelers.vercel.app with 19 pieces, each with a still and an on-body shot."
-      ]
+      ],
+      "annotation": {
+        "what": "The storefront for a small made-to-order jewelry brand: 19 numbered pieces, a particle hologram on the home page, and a private studio that turns a photo of a piece into on-body images. There is no checkout, and the request form is not connected to anything yet.",
+        "why": "Requests instead of a cart, because every piece is made to order. The image studio runs only on my machine, so the public site has no admin page to attack and no API key to leak; approved images are saved as ordinary files. It can run several image models side by side and tracks what each image cost, so I can compare them on real pieces.",
+        "breaks": "The request form shows 'Request received' but sends nothing, so a real customer would wait for a reply that never comes. That has to be fixed before the brand relies on it. Prices were still placeholders when the catalog was built. On-body photos are AI-generated and can place a piece wrongly. Adding a piece means committing files and redeploying, so only a developer can do it.",
+        "learned": "Real content changed the project more than design did. In October the catalog was 12 slots with placeholder names, waiting on photos and details. In December I built it from the brand's own Instagram posts instead, which gave me 19 real pieces with names and descriptions, and showed that requests fit the business better than the checkout I had stubbed out."
+      }
     },
     {
       "id": "project-tucker",
@@ -206,8 +224,14 @@
         "Citations and the save gate: Every claim in a brief carries a marker tied to a recorded citation, labeled when the source was only a headline or a summary. Saving takes two steps: the agent can prepare a brief, but only a person can confirm it.",
         "Stack: Python 3.13 · the official MCP Python SDK, over stdio and HTTP · httpx and feedparser · pydantic · Claude Haiku and Sonnet through OpenRouter for the agent · pytest and ruff in CI · Railway.",
         "Role: A team of three: Joud Bitar, Lane Faison and me. I owned the news tools and the deployed server on Railway, which sits behind a bearer token so strangers can’t burn through the API quotas. Joud and Lane built the citation checks, the save gate, our own agent loop, and the eval.",
-        "Outcome: It runs in two hosts: Claude Code, where /brief <topic> drives the whole workflow, and our own agent loop with a step cap and a cost cap. The eval passed five of five tasks on both Haiku and Sonnet, and Sonnet cost about 13 times as much."
-      ]
+        "Outcome: It runs in two hosts: Claude Code, where /brief <topic> drives the whole workflow, and our own agent loop with a step cap and a cost cap. The five-task eval passed five of five on both Haiku and Sonnet, and Sonnet cost about 13 times as much. A harder ten-topic eval passed only three of ten on each, because the other briefs cited fewer than three outlets."
+      ],
+      "annotation": {
+        "what": "An MCP server that gives an AI agent four tools for reading the news (list the sources, get headlines, search, get an article), plus an agent that compares how outlets framed a story. The agent cannot browse the web freely, and only The Guardian returns full articles. I owned the news tools and the deployed server; Joud Bitar and Lane Faison built the rest.",
+        "why": "Official feeds only, because the sites block scraping. The server makes no model calls, so it adds no model cost and no second place for made-up claims. Railway because it was easy to deploy and keeps one process running, so fetched articles stay in memory. It needs a token so strangers can't burn through our API quotas.",
+        "breaks": "Search matches words, so an outlet that phrases a story differently is missed. The five-task eval passed on both models, but the harder ten-topic one passed only 3 of 10 on each, every time because the brief cited fewer than three outlets. Everyone shares one server process, and a restart wipes the articles it had fetched.",
+        "learned": "Secrets leak through places you are not looking. Our New York Times key showed up in the server's logs, because the HTTP library logged every full URL and the key was part of it. We silenced that logging and added a filter that redacts keys. I also learned that even a test deployment should sit behind a token."
+      }
     },
     {
       "id": "project-harkness",
@@ -228,24 +252,36 @@
         "The course library: The examiner grounds its questions in the course texts: the Sourcebook, the Wootton selections, the founding documents and public-domain works. A builder cuts each reading's pages out of the course PDFs, reads scanned pages with macOS Vision OCR, and writes a corpus of about 2.8 million characters. Each examiner turn gets the 16,000 characters most relevant to the current item and conversation. The texts are copyrighted, so they are never committed and never shown to students.",
         "Stack: Next.js 16, React, TypeScript and Tailwind · SQLite with Drizzle · OpenRouter (DeepSeek V4.1 Flash by default) · ElevenLabs voice and realtime transcription · Python, PyMuPDF and macOS Vision for the corpus · Vitest.",
         "Role: Solo. I built it for my own FYSM 168 section to prepare for the oral final."
-      ]
+      ],
+      "annotation": {
+        "what": "A practice partner for the oral final in FYSM 168. You pick your eight items and talk them through out loud with an AI examiner that has read the course texts. It asks questions and points you back to the reading; it does not give model answers, and it is built for one course only.",
+        "why": "Voice first, because the exam is a conversation. The course texts are far too long to send every turn, so each turn gets the roughly 16,000 characters most relevant to the current item. DeepSeek V4.1 Flash runs the examiner because it matched Claude Haiku 5.5 in a side-by-side test at about half the price. The texts are copyrighted, so they are never committed or shown to students.",
+        "breaks": "Passages are found by matching words, so a point made in different words can pull the wrong page. A few readings are not in the library, and there the examiner falls back on general knowledge. It stores everything in one SQLite file, so it can only run as a single instance.",
+        "learned": "Narrowing it made it useful. The first version was a general classroom simulator; four days later I rebuilt it around one exam and dropped most of those features. I also learned not to trust a browser feature because it works in Chrome: the microphone silently did nothing in Arc and Brave, so I replaced the built-in speech recognition with a transcription service."
+      }
     },
     {
       "id": "project-mpi-microbenchmarking",
       "title": "MPI Microbenchmarks",
       "type": "HPC · C",
-      "role": "Author",
+      "role": "Co-author, with Joud Bitar",
       "year": "2026",
       "status": "shipped",
       "links": [
         "https://github.com/weambrossi/MPI-Microbenchmarking"
       ],
-      "summary": "I wrote a small benchmark suite in C that measures how an MPI installation performs on the four communication primitives most distributed programs depend on: point-to-point latency, point-to-point bandwidth, broadcast, and all-reduce. It was my high-performance computing term project.",
+      "summary": "Joud Bitar and I wrote a small benchmark suite in C that measures how an MPI installation performs on the four communication primitives most distributed programs depend on: point-to-point latency, point-to-point bandwidth, broadcast, and all-reduce. It was our high-performance computing term project.",
       "details": [
         "What it measures: Each benchmark sweeps message size from 0 bytes up to 4 MiB in powers of two, repeats every measurement many times, and records process count, iterations, time, latency, and bandwidth to CSV.",
         "How it is built: The whole suite is a single C file with a Makefile and run scripts, small enough to read and explain line by line, and a separate script plots the CSVs as line plots. It is inspired by the OSU Micro-Benchmarks and the Intel MPI Benchmarks.",
         "What it is not: It characterises the cost of MPI communication on a given cluster; it does not speed up a particular application."
-      ]
+      ],
+      "annotation": {
+        "what": "A C program that times MPI communication: point-to-point latency and bandwidth, broadcast, and all-reduce, for messages from 0 bytes to 4 MiB, written to CSV. It was the CPSC 375 term project, built with Joud Bitar, and we ran it on Trinity's Pine cluster for our report. It measures communication cost; it does not make any program faster.",
+        "why": "One C file, modeled on the OSU and Intel benchmarks, so every line can be read and explained. Each test discards a warm-up first, because the first messages pay one-time setup costs, and averages many iterations, because a single small message takes about as long as the clock can resolve. Broadcast and all-reduce report the slowest process's time, since the operation is not done until everyone is.",
+        "breaks": "The numbers depend on where the processes land. In our bandwidth test both ran on the same machine, so we measured memory copies, not the network. The bandwidth test also stops the clock when the last send returns, without waiting for the receiver to confirm, so it can overstate the speed. The report's numbers come from single runs, and a few scatter and gather points are clear outliers.",
+        "learned": "To check a result against what the hardware can do. Our bandwidth peaked near 6 GB/s, but the cluster's 40 Gbps InfiniBand tops out around 5, so the data could not have been crossing the network: both processes were on one node. The number was real, but it did not measure what the test's name suggests."
+      }
     }
   ],
   "studio": [

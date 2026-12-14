@@ -127,6 +127,7 @@ body {
 
 .hero-chat-input,
 .hero-chat-question {
+  display: block;
   width: 100%;
   border: none;
   outline: none;
@@ -249,7 +250,7 @@ body {
   border-bottom: 1px solid var(--hairline);
 }
 
-/* Voice (spec §13): a quiet mic and clip button at the end of the input line */
+/* Voice (spec §13): a quiet mic button at the end of the input line */
 .hero-chat-input {
   padding-right: 4.5rem;
 }
@@ -268,7 +269,7 @@ body {
   top: calc(50% - 0.2rem);
 }
 
-/* The first prompt: the icons sit on their own line under the input,
+/* The first prompt: the mic sits on its own line under the input,
    nudged left so the mic glyph lines up with the text above */
 .hero-chat-form:not(.hero-chat-form--followup) .hero-chat-input {
   padding-right: 0;
@@ -281,8 +282,7 @@ body {
   margin-left: -0.5rem;
 }
 
-.hero-chat-mic,
-.hero-chat-clip {
+.hero-chat-mic {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -297,9 +297,7 @@ body {
 }
 
 .hero-chat-mic:hover,
-.hero-chat-clip:hover,
-.hero-chat-mic:focus-visible,
-.hero-chat-clip:focus-within {
+.hero-chat-mic:focus-visible {
   color: var(--ink);
   background: var(--hairline);
 }
@@ -315,21 +313,9 @@ body {
   animation: hero-mic-pulse 1.2s ease-in-out infinite;
 }
 
-.hero-chat-clip input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
+.hero-chat-mic-note {
+  font-size: 0.9rem;
+  color: var(--gray);
 }
 
 @keyframes hero-mic-pulse {
@@ -344,7 +330,7 @@ body {
 .hero-chat-caret {
   position: absolute;
   left: 0;
-  top: 50%;
+  top: 0.65em; /* the middle of the 1.3-line-height input, not of the form, which also holds the mic */
   width: 1.5px;
   height: 1.2em;
   background: var(--ink);

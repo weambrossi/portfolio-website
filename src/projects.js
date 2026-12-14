@@ -434,7 +434,7 @@ export const projectGroups = [
         {
           heading: 'Outcome',
           body: [
-            'It runs in two hosts: Claude Code, where /brief <topic> drives the whole workflow, and our own agent loop with a step cap and a cost cap. The eval passed five of five tasks on both Haiku and Sonnet, and Sonnet cost about 13 times as much.'
+            'It runs in two hosts: Claude Code, where /brief <topic> drives the whole workflow, and our own agent loop with a step cap and a cost cap. The five-task eval passed five of five on both Haiku and Sonnet, and Sonnet cost about 13 times as much. A harder ten-topic eval passed only three of ten on each, because the other briefs cited fewer than three outlets.'
           ]
         }
       ]

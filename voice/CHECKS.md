@@ -167,3 +167,6 @@ for the hosting decision.
 
 The browser check's turn above (clip upload, not the microphone) cost **$0.0047**: 0.6% transcription,
 10% chat, 89% speech. Speech is the bill. A shorter spoken answer is the lever, not a cheaper transcriber.
+
+**Update 2026-12-14:** the clip picker was removed from the hero. `voice/test_browser.py` now plays the clip
+through a simulated microphone; the results above are from the old clip-picker version.
