@@ -308,9 +308,9 @@ body {
 }
 
 .hero-chat-mic.is-recording {
-  color: #fff;
-  background: #c62828;
-  animation: hero-mic-pulse 1.2s ease-in-out infinite;
+  color: #c4544f;
+  background: #fbe4e2;
+  animation: hero-mic-pulse 1.8s ease-in-out infinite;
 }
 
 .hero-chat-mic-note {
@@ -319,7 +319,7 @@ body {
 }
 
 @keyframes hero-mic-pulse {
-  50% { box-shadow: 0 0 0 6px rgba(198, 40, 40, 0.18); }
+  50% { box-shadow: 0 0 0 4px rgba(196, 84, 79, 0.1); }
 }
 
 @keyframes hero-chat-fade-in {
@@ -502,6 +502,7 @@ body {
 .exp-card {
   display: flex;
   flex-direction: column;
+  scroll-margin-top: clamp(5rem, 9vh, 7rem); /* chat links land here (spec §24), clear of the fixed nav */
 }
 
 .exp-card-title {
