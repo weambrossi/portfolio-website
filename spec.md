@@ -637,6 +637,25 @@ Implements [`intent/how-it-works.md`](intent/how-it-works.md).
 
 ---
 
+## Company links (2026-12-14)
+
+Drafted by a coding agent from Ethan's request in chat, 2026-12-14.
+
+### 24. Company links (`src/linkCompanies.js`, `src/HeroChat.jsx`)
+Implements [`intent/company-links.md`](intent/company-links.md).
+- **What it does:** the first mention of each `profile.experience` employer in an answer is an
+  underlined link that scrolls to that entry, cited or not (an answer can cite only three sources and
+  he has four jobs). "JPMorgan" and "Trinity College" count as short forms of the profile's names.
+- **Why this way:** a lookup in the page's own data. **Alternative rejected:** asking the model to mark
+  up the names, which would put model-written links on the page.
+- **Behaviors:**
+  1. Every employer named in a list of jobs links to its entry; the answer's text is unchanged.
+  2. A company with two stints links to the cited one, else the newest.
+  3. "Trinity College" links only if the teaching entry is cited or the answer mentions a TA or teaching
+     assistant, and never inside a longer name ("Trinity College Chapel Singers").
+  4. A company is linked once, and film links (§18) are untouched.
+  5. The scroll is smooth, or a jump under `prefers-reduced-motion`. Error messages get no links.
+
 ## More projects (2026-12-08)
 
 Drafted by a coding agent from Ethan's request; not yet approved.
