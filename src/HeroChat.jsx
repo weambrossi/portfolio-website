@@ -2,6 +2,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { chatThread, historyFor, initialThread } from './chatThread.js'
 import { linkCompanies } from './linkCompanies.js'
 import { linkFilms } from './linkFilms.js'
+import { recognizerFor, startLiveSpeech } from './liveSpeech.js'
 
 // "Ask about me" in the hero (spec §8). Before the first question it is a bare input with a
 // blinking caret. After it, the hero fades to white: the question stays exactly where it was
@@ -14,6 +15,7 @@ export default function HeroChat({ onOpen }) {
   const [focused, setFocused] = useState(false)
   const inputRef = useRef(null) // whichever input is on screen: the hero one, then the follow-up
   const threadRef = useRef(null)
+  const stopRecordingRef = useRef(null) // set while the mic is recording
   const pending = thread.turns.some((t) => t.status === 'pending')
 
   // Type-to-chat: focus on load, and any printable key pressed while the hero is on screen
@@ -48,6 +50,8 @@ export default function HeroChat({ onOpen }) {
 
   const ask = async (e) => {
     e.preventDefault()
+    // Enter while recording means "done talking": send the recording, not the live preview (spec §23).
+    if (stopRecordingRef.current) return stopRecordingRef.current()
     const question = value.trim()
     if (!question || pending) return
     const id = (thread.turns.at(-1)?.id ?? 0) + 1
@@ -93,6 +97,15 @@ export default function HeroChat({ onOpen }) {
     }
   }
 
+  // Live words (spec §23): a preview in the input, kept scrolled to the newest word.
+  const showLive = (text) => {
+    setValue(text)
+    requestAnimationFrame(() => {
+      const input = inputRef.current
+      if (input) input.scrollLeft = input.scrollWidth
+    })
+  }
+
   const [first, ...rest] = thread.turns
 
   return (
@@ -117,7 +130,7 @@ export default function HeroChat({ onOpen }) {
           />
           {/* Stand-in caret while idle; the native one takes over on focus */}
           {!value && !focused && <span className="hero-chat-caret" aria-hidden="true" />}
-          <VoiceControls onAudio={askByVoice} disabled={pending} />
+          <VoiceControls onAudio={askByVoice} onLive={showLive} stopRef={stopRecordingRef} disabled={pending} />
         </form>
       )}
 
@@ -144,7 +157,7 @@ export default function HeroChat({ onOpen }) {
               autoComplete="off"
               spellCheck="false"
             />
-            <VoiceControls onAudio={askByVoice} disabled={pending} />
+            <VoiceControls onAudio={askByVoice} onLive={showLive} stopRef={stopRecordingRef} disabled={pending} />
           </form>
         </div>
       )}
@@ -206,17 +219,23 @@ const MAX_RECORDING_MS = 60_000 // spec §13: a held button can't run up a bill;
 
 // Press to record, press again to send (stops itself at 60 s). If the microphone is declined, a
 // short note points back to typing.
-function VoiceControls({ onAudio, disabled }) {
+function VoiceControls({ onAudio, onLive, stopRef, disabled }) {
   const [recording, setRecording] = useState(false)
   const [blocked, setBlocked] = useState(false)
   const recorderRef = useRef(null)
   const timerRef = useRef(null)
+  const endLiveRef = useRef(null)
   const supported = typeof window !== 'undefined' && 'MediaRecorder' in window && navigator.mediaDevices?.getUserMedia
 
-  useEffect(() => () => clearTimeout(timerRef.current), [])
+  useEffect(() => () => {
+    clearTimeout(timerRef.current)
+    endLiveRef.current?.()
+  }, [])
 
   const stop = () => {
     clearTimeout(timerRef.current)
+    endLiveRef.current?.()
+    stopRef.current = null
     if (recorderRef.current?.state === 'recording') recorderRef.current.stop()
     setRecording(false)
   }
@@ -238,6 +257,8 @@ function VoiceControls({ onAudio, disabled }) {
       recorderRef.current = recorder
       recorder.start()
       setRecording(true)
+      stopRef.current = stop
+      endLiveRef.current = startLiveSpeech(recognizerFor(window), onLive)
       timerRef.current = setTimeout(stop, MAX_RECORDING_MS)
     } catch {
       setBlocked(true) // microphone declined or unavailable

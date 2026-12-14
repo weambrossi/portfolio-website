@@ -55,6 +55,11 @@ Drafted with Claude Code at Ethan's request, 2026-11-15.
 
 **Approved by:** Ethan Ambrossi, 2026-11-15
 
+## Live words (added 2026-12-14)
+Visitors should see their words appear in the text box as they speak. It is a preview: the server's
+transcript still decides the question. Ethan chose this in chat on 2026-12-14, knowing that the
+browser's recognition may send audio to its vendor (Chrome usually uses Google). Details: spec §23.
+
 ## Spoken follow-ups (added 2026-12-14)
 A spoken "what about before that?" should be understood the way the same typed question is. The
 recording is sent with the visit's last three answered turns, under the rules typed questions already

@@ -386,7 +386,8 @@ and `api/voice.js`.
    backticks, list markers, link syntax), replaces URLs with nothing, and keeps the first three
    sentences. The text shown is the same text spoken.
 6. **The key stays on the server.** The page posts only the recording and this visit's recent turns
-   to `/api/voice`. No request from the browser carries an `Authorization` header or goes to
+   to `/api/voice`. (Live words, §23, are the browser's own feature and may use its vendor's service.)
+   No request from the page carries an `Authorization` header or goes to
    `openrouter.ai`; the browser check asserts both.
 7. **Bounded input.** Over 4 MB → `413`. A `Content-Type` the server doesn't map to a format →
    `415` listing the accepted types. Neither calls a model. The recorder stops itself at 60 s.
@@ -702,3 +703,25 @@ Implements [`intent/harkness.md`](intent/harkness.md).
 - **Behaviors:** the card links to `#/projects/harkness` and the study renders with screenshots
   (spec §21 test, slug added); every paragraph appears in the profile entry (existing test).
 - **Not verified without a key:** how the chatbot answers about Harkness.
+
+## Live words while speaking (2026-12-14)
+
+Drafted by a coding agent from Ethan's request; he chose live words over an editable transcript in
+chat, 2026-12-14.
+
+### 23. Live transcript in the input (`src/liveSpeech.js`, `src/HeroChat.jsx`)
+Implements [`intent/voice.md`](intent/voice.md), "Live words".
+- **What it does:** while the mic records, the browser's speech recognition (`SpeechRecognition` or
+  `webkitSpeechRecognition`) writes the words heard so far into the input. Stopping sends the
+  recording to `/api/voice` as before (§13), and the server's transcript becomes the question.
+- **Why this way:** it costs nothing and adds no dependency. **Alternative rejected:** sending partial
+  recordings to the transcriber, which bills the same speech several times.
+- **Privacy:** the browser's vendor may process the audio on its own servers (Chrome usually sends it
+  to Google). The page itself still sends audio only to `/api/voice`.
+- **Where it does not appear:** browsers without speech recognition, and touch devices, where the
+  recognizer can take the microphone away from the recording. Voice works there as in §13.
+- **Behaviors:**
+  1. Words appear in the input during recording, and the newest stay in view.
+  2. Enter while recording stops and sends the recording, not the preview text.
+  3. A recognition error or missing support never affects the recording.
+  4. No result is shown after recording stops.
