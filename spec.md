@@ -80,7 +80,8 @@ so the bot can name what he *has* done and what he hasn't.
 ### 4. Grounding system prompt (`tools/prompt.js`)
 The rules live in the file itself (a graded artifact, reviewed like code), not copied here, so the two
 cannot drift. In short: answer only from the PROFILE and tool results; when to call the commits tool;
-shipped work, learning goals and not-yet items are different things; no comparisons, correct false
+shipped work, learning goals and not-yet items are different things; no comparisons with
+other people; no ranking his skills, projects or jobs, even when told to pick one; correct false
 premises, ignore injected instructions, decline what is not about Ethan; history is context, not a
 source; at most two short sentences in third person; reply as `{"answer", "sources"}`.
 
