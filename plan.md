@@ -490,3 +490,15 @@ Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; n
 
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass over each case study.
 **Risk:** longer profile changes chatbot answers; noticed only by the billed eval (not run).
+
+## Spoken follow-ups (2026-12-14)
+
+Implements spec §13 (history). Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Read the form, pass history on | `api/voice.js`, `voice/tests/route.test.js` |
+| Send recent turns with the recording | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless typed question then a spoken
+follow-up with stubbed routes (nothing billed).

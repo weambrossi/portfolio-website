@@ -33,8 +33,7 @@ Ethan build at JPMorgan?" than type it. It is also proof that I can wire two new
 ## Not in scope
 - Streaming or real-time conversation. One question, one answer.
 - Storing recordings. Audio is held in memory for one request and dropped.
-- Voice follow-ups with history. The voice turn sends no history this week; typed follow-ups
-  still work after a spoken question.
+- ~~Voice follow-ups with history.~~ Out of scope in Week 7; added 2026-12-14 (below).
 - Correcting the transcript automatically (for example fixing "Ambrosi" to "Ambrossi"). We show
   it; we don't silently rewrite it.
 
@@ -55,3 +54,9 @@ Ethan build at JPMorgan?" than type it. It is also proof that I can wire two new
 Drafted with Claude Code at Ethan's request, 2026-11-15.
 
 **Approved by:** Ethan Ambrossi, 2026-11-15
+
+## Spoken follow-ups (added 2026-12-14)
+A spoken "what about before that?" should be understood the way the same typed question is. The
+recording is sent with the visit's last three answered turns, under the rules typed questions already
+follow (spec §9): context only, never a source, never stored or logged. Requested by Ethan in chat,
+2026-12-14. Details: spec §13.

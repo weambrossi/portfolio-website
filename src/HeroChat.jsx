@@ -68,21 +68,25 @@ export default function HeroChat({ onOpen }) {
     }
   }
 
-  // Voice (spec §13): the browser sends only the recording to our server, never to the provider.
-  const askByVoice = async (blob, type) => {
+  // Voice (spec §13): the page sends the recording, with the same recent turns as a typed question,
+  // to our server, never to the model provider.
+  const askByVoice = async (blob) => {
     if (pending) return
     const id = (thread.turns.at(-1)?.id ?? 0) + 1
+    const form = new FormData() // the browser writes the multipart Content-Type itself
+    form.append('audio', blob, 'question')
+    form.append('history', JSON.stringify(historyFor(thread))) // so a spoken follow-up resolves (spec §9)
     dispatch({ type: 'ask', question: '…' })
     setValue('')
     try {
-      const res = await fetch('/api/voice', { method: 'POST', headers: { 'Content-Type': type }, body: blob })
+      const res = await fetch('/api/voice', { method: 'POST', body: form })
       const data = await res.json().catch(() => ({}))
       if (typeof data.transcript === 'string') dispatch({ type: 'heard', id, question: data.transcript })
-      if (res.ok && data.answer) {
+      if (res.ok && data.answer && data.transcript) {
         dispatch({ type: 'answered', id, answer: data.answer, sources: data.sources })
         if (data.audio_b64) new Audio(`data:${data.audio_type ?? 'audio/mpeg'};base64,${data.audio_b64}`).play().catch(() => {})
-      } else {
-        dispatch({ type: 'failed', id, message: data.error ?? 'Something went wrong. Try again.' })
+      } else { // also when nothing was heard, so that turn never becomes history
+        dispatch({ type: 'failed', id, message: data.error ?? data.answer ?? 'Something went wrong. Try again.' })
       }
     } catch {
       dispatch({ type: 'failed', id, message: "I couldn't reach the chatbot. Check your connection and try again." })
@@ -229,7 +233,7 @@ function VoiceControls({ onAudio, disabled }) {
       recorder.onstop = () => {
         stream.getTracks().forEach((t) => t.stop())
         const type = (recorder.mimeType || mimeType || 'audio/webm').split(';')[0]
-        if (chunks.length) onAudio(new Blob(chunks, { type }), type)
+        if (chunks.length) onAudio(new Blob(chunks, { type }))
       }
       recorderRef.current = recorder
       recorder.start()
