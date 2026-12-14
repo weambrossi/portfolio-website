@@ -55,3 +55,8 @@ Ethan build at JPMorgan?" than type it. It is also proof that I can wire two new
 Drafted with Claude Code at Ethan's request, 2026-11-15.
 
 **Approved by:** Ethan Ambrossi, 2026-11-15
+
+## Live words (added 2026-12-14)
+Visitors should see their words appear in the text box as they speak. It is a preview: the server's
+transcript still decides the question. Ethan chose this in chat on 2026-12-14, knowing that the
+browser's recognition may send audio to its vendor (Chrome usually uses Google). Details: spec §23.

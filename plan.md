@@ -478,3 +478,17 @@ Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; n
 
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass over each case study.
 **Risk:** longer profile changes chatbot answers; noticed only by the billed eval (not run).
+
+## Live words while speaking (2026-12-14)
+
+Implements spec §23. Requested by Ethan in chat, 2026-12-14.
+
+| Step | Files |
+|---|---|
+| Recognition helper | `src/liveSpeech.js` (new), `voice/tests/liveSpeech.test.js` (new) |
+| Input and recorder | `src/HeroChat.jsx` |
+
+**Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass with a stand-in recognizer
+and a stubbed `/api/voice` (nothing billed).
+**Risk:** a browser gives the microphone to the recognizer and the recording is silent. Touch devices
+are skipped for this reason; desktop Chrome and Safari need a real spoken try.
