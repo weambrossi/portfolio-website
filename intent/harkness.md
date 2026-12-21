@@ -1,7 +1,7 @@
 # Intent: Harkness on the Projects section
 
 ## Goal
-Add Harkness, the FYSM 168 oral-exam practice app, to the Projects section with a card and a short
+Add Harkness, a study app where you learn by teaching AI students, to the Projects section with a card and a short
 case study, the same as the other projects.
 
 ## Who it is for
@@ -10,14 +10,19 @@ questions about Harkness and cite it.
 
 ## Constraints
 - Described only from the Harkness repository (README, commit history). Nothing aspirational.
-- The card cover is the South Park-style drawing of the course's professor (`kissel_southpark` in the
-  Harkness repository), which is also the examiner's avatar in the app.
-- Screenshots are of the real app: a copy run in mock mode with no API keys and a scratch database,
-  showing a real practice exchange copied from Ethan's local database.
+- No image or drawing of a real person (course rule). The card cover is the app's own mascot.
+- Screenshots are of the real app: a copy run in mock mode with no API keys and a scratch database. The
+  concepts come from Ethan's own class; the classroom name, three of the four students, the teacher's
+  line and the question were set up for the screenshots.
 - The case-study text lives in `src/profile.json`, so the bot and the page say the same thing.
-- No `annotation`: Ethan writes those himself.
 
 ## Not in scope
-- Hosting status: the README describes hosting on Fly.io, but the write-up does not claim it is live.
+- Hosting: the app runs locally only, and the write-up says so.
+
+## Changed 2026-12-21
+The first version described the FYSM 168 oral-exam app and used a caricature of its professor as the
+cover. The app was replaced on December 16, and the caricature broke the course rule on images of real
+people. The drawing, every screenshot showing it and the sentence describing it are gone from the site.
+They remain in this repository's history. Ethan asked for the current look in chat, 2026-12-21.
 
 **Approved by:** not yet. Drafted by a coding agent from Ethan's request, 2026-12-09.

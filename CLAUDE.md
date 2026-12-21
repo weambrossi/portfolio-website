@@ -46,3 +46,17 @@ See [`spec.md`](spec.md) and [`intent/`](intent/).
 
 ## Common mistakes
 Things the agent got wrong before and must not repeat. Add to this list as they happen.
+
+- Do not state a fact about Ethan that the profile does not hold, and check entries against each other:
+  it once said "native iOS app" beside a not-yet entry for native iOS, listed HPC as not-yet although
+  he had written the MPI suite, and left the 2026 role's type unstated, so the model guessed (PR #15).
+- Do not write a whole key-shaped string in a test; the gate's scan matches it (PR #14).
+- After changing dependencies, check `npm ci` works: the lock file was once out of sync (fcc41c1).
+- New server folders need Node globals in `eslint.config.js` (`voice/` produced 29 errors).
+- Never log what a visitor typed or said. The voice route did until PR #11.
+- Docs must name files that exist: spec and plan described `api/prompt.js` and `tests/` long after the
+  code lived in `tools/`.
+- Write the plan section before the code. Deploy and profile honesty merged without one.
+- No image, drawing or caricature of a real person, here or in a screenshot of another app (course rule).
+- Save an eval's output file before the next run overwrites it; never quote a failure without one.
+- When a project changes, recheck its profile entry: Harkness described a replaced app for five days.

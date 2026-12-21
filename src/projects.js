@@ -321,11 +321,11 @@ export const projectGroups = [
           images: [
             {
               src: '/projects/house-of-livvy/on-body.jpg',
-              alt: 'Product page for Round Solitaire Studs with an on-body shot'
+              alt: 'Product page for Round Solitaire Studs with an AI-generated on-body shot'
             }
           ],
           wide: true,
-          caption: 'A piece’s page, with an on-body shot marked “Digitally styled”.'
+          caption: 'A piece’s page, with an on-body shot marked “Digitally styled”. The person is AI-generated.'
         },
         {
           heading: 'The studio',
@@ -441,63 +441,62 @@ export const projectGroups = [
     }
   })],
   [fromProfile('harkness', {
-    ratio: '4 / 5',
+    ratio: '1 / 1',
     cover: {
-      image: '/projects/harkness/kissel.jpg',
-      alt: 'The Harkness examiner: a South Park-style drawing of a professor in glasses and a pinstripe suit',
-      position: 'center top'
+      image: '/projects/harkness/mascot.png',
+      alt: 'The Harkness mascot: a pixel-art computer with a smiling screen, holding a pencil'
     },
     study: {
-      lede: "Harkness is a practice partner for the oral final in FYSM 168, The Great Conversations, at Trinity College. Students pick the eight items they will bring to the exam, then talk them through out loud with an AI examiner that has read the course: it asks the exam's questions, follows up when an answer goes vague, and sends them back to the text instead of handing out answers.",
+      lede: "Harkness is a study app where you learn material by teaching it. You upload your notes, slides or PDFs, open a classroom, and explain the topic out loud or by typing to a table of AI students. They raise their hands, ask questions, and hint when something you said doesn't match the material. At the end you get a score and a short list of what to work on.",
       heroWide: true,
       hero: [
         {
-          src: '/projects/harkness/exam.jpg',
-          alt: 'The exam room: the cartoon examiner, his question about Plato’s cave, a student answer, and coaching in a side panel'
+          src: '/projects/harkness/class.jpg',
+          alt: 'A live class: four pixel-art students around an oval table, with Dev raising a hand'
         }
       ],
       blocks: [
         {
-          heading: 'Problem',
+          heading: "Problem",
           body: [
-            "The final is a 45-minute conversation about eight items from the semester, and the only way to practise talking about a text is to talk about it. Reading notes doesn't show where an answer goes thin. The exam brief itself warns against memorizing what an AI says, so Harkness never lectures: it asks, listens, and points back to the page."
+            "Rereading notes feels like studying, but it doesn't show what you can't explain. Harkness is built on the protégé effect: having to teach something exposes the gaps. The name comes from the Harkness table, an oval table where a small group learns by discussion."
           ]
         },
         {
-          heading: 'The examiner',
+          heading: "The class",
           body: [
-            "The examiner asks the brief's questions (why the item matters, what question it answers, the opposing view, how it changed you) and anchors each one in a specific moment of the text. In coaching mode, each answer gets two sentences of feedback and a retry; the fixes collect into a roadmap that ticks off when a later answer shows them. A mock exam runs straight through, with per-item feedback at the end. The examiner's avatar is a South Park-style drawing of the course's professor, whose jaw moves with the loudness of his voice."
+            "Each AI student has a name, a personality and a knowledge level, so Cleo gets lost when jargon isn't explained and Ben wants proof. After each pause, a fast model decides whether anyone raises a hand and what they ask. When the teacher gets something wrong, students are told to hint and never give the answer. If an answer doesn't clear up the confusion, the same student comes back with a follow-up."
           ]
         },
         {
           images: [
-            { src: '/projects/harkness/items.jpg', alt: 'My 8 items: three numbered items, each with its readings and an optional note on the angle' },
-            { src: '/projects/harkness/practice.jpg', alt: 'Practice exams: coaching or mock exam, the items to cover, and a length of 15, 30 or 45 minutes' }
+            { src: '/projects/harkness/question.jpg', alt: 'Dev, one of the AI students, asking a question in a dialogue box after being called on' },
+            { src: '/projects/harkness/home.jpg', alt: 'Harkness home: the class in session, and the next concepts to teach' }
           ],
-          caption: 'Picking the eight items, then choosing how to practise.'
+          caption: 'Calling on a student, and the home screen.'
         },
         {
-          heading: 'Talking, not typing',
+          heading: "The score",
           body: [
-            "Talk mode is the default. The examiner speaks through ElevenLabs, the student's answer streams to realtime transcription, and the turn is sent when they finish speaking. Students can talk over him, hold to think, or type instead. Each session remembers what earlier sessions found, so practice picks up where it left off."
+            "A stronger model grades the class afterwards against the uploaded material: accuracy, coverage, resolving confusion, and clarity. The report shows how the number adds up and starts with at most three things to fix. It measures understanding, not presentation."
           ]
         },
         {
-          heading: 'The course library',
+          heading: "How it started",
           body: [
-            "The examiner grounds its questions in the course texts: the Sourcebook, the Wootton selections, the founding documents and public-domain works. A builder cuts each reading's pages out of the course PDFs, reads scanned pages with macOS Vision OCR, and writes a corpus of about 2.8 million characters. Each examiner turn gets the 16,000 characters most relevant to the current item and conversation. The texts are copyrighted, so they are never committed and never shown to students."
+            "The first version was this classroom app. A few days later I rebuilt it as an oral-exam practice partner for FYSM 168, then brought the classroom back as the main app on December 16. The exam version is kept on its own branch."
           ]
         },
         {
-          heading: 'Stack',
+          heading: "Stack",
           body: [
-            'Next.js 16, React, TypeScript and Tailwind · SQLite with Drizzle · OpenRouter (DeepSeek V4.1 Flash by default) · ElevenLabs voice and realtime transcription · Python, PyMuPDF and macOS Vision for the corpus · Vitest.'
+            "Next.js 16, React, TypeScript and Tailwind · SQLite with Drizzle · OpenRouter (Claude Haiku 5.5 for the live class, Claude Sonnet 5.5 for reading material and scoring by default) · Whisper for speech, ElevenLabs for student voices · Excalidraw whiteboard · Vitest."
           ]
         },
         {
-          heading: 'Role',
+          heading: "Role",
           body: [
-            'Solo. I built it for my own FYSM 168 section to prepare for the oral final.'
+            "Solo. It runs on my own machine and is not deployed; there are no accounts."
           ]
         }
       ],
