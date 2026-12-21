@@ -378,6 +378,26 @@
       "id": "notyet-linux",
       "skill": "Linux (systems administration)",
       "why": "I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration."
+    },
+    {
+      "id": "notyet-model-training",
+      "skill": "Training or fine-tuning models",
+      "why": "I build on models through APIs. Prompts, grounding and evals have solved my problems so far, so I haven't trained or fine-tuned one."
+    },
+    {
+      "id": "notyet-java-backends",
+      "skill": "Java backends (Spring Boot)",
+      "why": "I've written Java for coursework, but the backends I've shipped in my own projects are TypeScript and Python. I started a Spring Boot project and never got past the setup."
+    },
+    {
+      "id": "notyet-aws-iac",
+      "skill": "AWS and infrastructure as code",
+      "why": "I chose managed platforms like Vercel, Supabase and Railway so I could spend my time on the product. Beyond one VPS, I haven't set up AWS or written infrastructure as code."
+    },
+    {
+      "id": "notyet-multi-node-performance",
+      "skill": "Multi-node performance work",
+      "why": "My MPI bandwidth test ran with both processes on one machine, so it measured memory copies, not the network. I haven't properly measured or tuned a program across machines."
     }
   ]
 }

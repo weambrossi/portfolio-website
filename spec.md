@@ -58,6 +58,13 @@ so the bot can name what he *has* done and what he hasn't.
 | AI integration (as a specialty) | Wright and TrayPal call model APIs in production, but I'm still learning the engineering discipline around it (grounding, structured output, evals) in CPSC 415, so I don't claim it as a mastered specialty. |
 | iOS development (native Swift / SwiftUI) | TrayPal's iOS app is Expo/React Native so it shares code with the web app; I haven't built a native Swift app. |
 | Linux (systems administration) | I run one VPS for TrayPal's menu scraper, but everything else I deploy is on managed platforms; I haven't gone deep on Linux administration. |
+| Training or fine-tuning models | I build on models through APIs. Prompts, grounding and evals have solved my problems so far, so I haven't trained or fine-tuned one. |
+| Java backends (Spring Boot) | I've written Java for coursework, but the backends I've shipped in my own projects are TypeScript and Python. I started a Spring Boot project and never got past the setup. |
+| AWS and infrastructure as code | I chose managed platforms like Vercel, Supabase and Railway so I could spend my time on the product. Beyond one VPS, I haven't set up AWS or written infrastructure as code. |
+| Multi-node performance work | My MPI bandwidth test ran with both processes on one machine, so it measured memory copies, not the network. I haven't properly measured or tuned a program across machines. |
+
+The last four were added 2026-12-21. A coding agent drafted them from Ethan's repositories, and Ethan
+chose them from seven suggestions in chat.
 
 ### 3. Chat function (`api/chat.js`, Vercel serverless function)
 - **What it does:** Receives `{question, history?}`, calls `answer()` (`tools/answer.js`), and returns
