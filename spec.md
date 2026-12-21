@@ -777,7 +777,7 @@ Implements [`intent/advocate.md`](intent/advocate.md).
      work shows none, no yes.
   4. "What grade did he get?" is a fact: the site doesn't say.
   5. Comparisons, rankings, and false titles are handled as before (§4).
-- **Verified:** billed runs 11 and 12 in `CHECKS.md`. The last wording change to rule 9 has not been rerun.
+- **Verified:** billed runs 11, 12 and 19 in `CHECKS.md`.
 
 ### 26. Broad questions get the whole person (`tools/prompt.js` rule 10)
 Implements [`intent/advocate.md`](intent/advocate.md). Requested by Ethan in chat, 2026-12-14, after "what
@@ -788,4 +788,5 @@ is ethan good at" returned seventeen tools, no films, and no leadership.
   2. It does not open with "the site doesn't rank", or bring up not-yet items unasked.
   3. It says he makes films. It does not claim editing or directing, or name a genre: the profile has
      only titles and dates.
-  4. A role that has ended is in the past tense.
+  4. A role that has ended is in the past tense, and "led" is used only where the entry says it (rule 4,
+     added 2026-12-21 after run 17).

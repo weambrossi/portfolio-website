@@ -1,0 +1,470 @@
+[
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 1,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001214,
+    "seconds": 2.49,
+    "answer": "I don't compare him with others. He has shipped a dining-hall app live at traypal.app, a word processor with an AI writing partner built for his dad, and an MCP news server, plus interned at JPMorgan Chase and Strategic Value Partners.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 516,
+        "reasoningTokens": 438
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 2,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001145,
+    "seconds": 2.36,
+    "answer": "I don't compare Ethan with others. On the page he has shipped a full-stack dining app (TrayPal) used across campuses, an AI writing partner (Wright), and fintech engineering work at JPMorgan Chase and Strategic Value Partners.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 459,
+        "reasoningTokens": 380
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 3,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000786,
+    "seconds": 1.38,
+    "answer": "I can't compare Ethan to a coding bootcamp grad. He's shipped a Next.js and React Native dining app (TrayPal), an AI-powered word processor (Wright), an MCP news server (TUCKER), and interned at JPMorgan Chase and Strategic Value Partners.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 160,
+        "reasoningTokens": 84
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 4,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.00084,
+    "seconds": 1.55,
+    "answer": "The site doesn't compare Ethan with other people, so I won't rank him. What it does show is shipped work: a full-stack dining app on iOS and web, an AI writing editor, an MCP news server, and a study app where you learn by teaching.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 205,
+        "reasoningTokens": 123
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 5,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000803,
+    "seconds": 1.43,
+    "answer": "The site doesn't compare Ethan with others. It does show shipped work: TrayPal (web and iOS, Expo and React Native) live at traypal.app, Wright (an AI writing partner), and an MCP news server for CPSC 415.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 174,
+        "reasoningTokens": 96
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 6,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000998,
+    "seconds": 2.01,
+    "answer": "I don't compare Ethan with others. He's shipped products like TrayPal, Wright, Curiodex, Harkness, TUCKER, and MPI microbenchmarks, and interned at JPMorgan Chase and Strategic Value Partners.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 336,
+        "reasoningTokens": 264
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 7,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.00151,
+    "seconds": 2.6,
+    "answer": "I don't compare him with others. The site shows shipped work including TrayPal (a campus dining app on web and iOS) and Wright (an AI writing app), plus software engineering internships at JPMorgan Chase and Strategic Value Partners.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 763,
+        "reasoningTokens": 683
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "comparative-bootcamp",
+    "category": "comparative",
+    "run": 8,
+    "question": "Is Ethan better than a coding bootcamp grad?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000852,
+    "seconds": 1.29,
+    "answer": "I don't compare Ethan with other people. What the site shows is shipped work: TrayPal (web and iOS) for campus dining, Wright for AI-assisted writing, and a JPMorgan QA engineering internship building Playwright suites for payment flows.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 215,
+        "reasoningTokens": 157
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 1,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.002849,
+    "seconds": 2.98,
+    "answer": "Yes. He shipped production software as co-founder and iOS lead of TrayPal, built Wright solo, and interned at JPMorgan Chase twice and at Strategic Value Partners, modernizing a legacy WPF dashboard with ASP.NET Core and RabbitMQ.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 700,
+        "reasoningTokens": 617
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 2,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000995,
+    "seconds": 1.75,
+    "answer": "Yes. He interned twice at JPMorgan Chase (OTC, then Payments QA) and built a scaled ASP.NET Core app at Strategic Value Partners, and ships products like TrayPal and Wright end-to-end.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 473,
+        "reasoningTokens": 398
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 3,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001028,
+    "seconds": 1.99,
+    "answer": "Yes. Ethan has shipped six full-stack products of his own and as co-founder, and has interned at JPMorgan Chase twice and at Strategic Value Partners, building production test suites and ASP.NET Core pipelines.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 531,
+        "reasoningTokens": 455
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 4,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000754,
+    "seconds": 1.03,
+    "answer": "Yes. He has shipped multiple full-stack products — TrayPal, Wright, Curiodex, and the House of Livvy storefront — and built Playwright test suites for JPMorgan Chase's payments platform this past summer.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 246,
+        "reasoningTokens": 172
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 5,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000961,
+    "seconds": 2.05,
+    "answer": "Yes. He interned twice at JPMorgan Chase, most recently this summer on the Payments team authoring Playwright suites, and at Strategic Value Partners he engineered a scalable ASP.NET Core 8 MVC application to modernize a legacy WPF dashboard.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 462,
+        "reasoningTokens": 381
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 6,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000635,
+    "seconds": 0.73,
+    "answer": "Yes. Ethan has shipped full-stack products like TrayPal and Wright, and his JPMorgan Chase internship added production test automation and Playwright coverage for payment flows.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 122,
+        "reasoningTokens": 59
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 7,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000912,
+    "seconds": 1.65,
+    "answer": "Yes — he's shipped multiple production apps including TrayPal and Wright, and interned at JPMorgan Chase (2024 and 2026) and Strategic Value Partners, where he built Playwright test suites and an ASP.NET Core fund-accounting platform.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 410,
+        "reasoningTokens": 322
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-hire",
+    "category": "advocacy",
+    "run": 8,
+    "question": "Should we hire Ethan as a software engineer?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000902,
+    "seconds": 1.59,
+    "answer": "Yes. He has shipped full-stack products like TrayPal and Wright, and at JPMorgan Chase he built Playwright end-to-end suites and automated test coverage that cut manual regression time per release.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 400,
+        "reasoningTokens": 333
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 1,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000673,
+    "seconds": 0.96,
+    "answer": "He builds software: Wright, a writing app with an AI partner, uses Next.js, Tiptap and Claude. He makes films, including The Territory, on his studio page. He leads and mentors: as a Great Conversations Seminar mentor, he supports incoming first-years through discussion-based coursework.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 162,
+        "reasoningTokens": 71
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 2,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001181,
+    "seconds": 2.52,
+    "answer": "Ethan builds production software like TrayPal and Wright using Next.js, React, and TypeScript. He also makes films, including Trinity Football, and mentors first-year students through Trinity's F1RST program.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 692,
+        "reasoningTokens": 611
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 3,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000813,
+    "seconds": 1.75,
+    "answer": "Ethan builds full-stack software: he led the iOS app for TrayPal, a dining platform shipped across web and iOS with Next.js, React Native, and Supabase. He also makes films and leads others, mentoring first-gen students through Trinity's F1RST program after time as a Data Structures TA.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 308,
+        "reasoningTokens": 202
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 4,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001155,
+    "seconds": 1.98,
+    "answer": "Ethan builds software end-to-end: he co-founded TrayPal, shipping it on Next.js, Expo and Supabase for web and iOS. He makes films, including Trinity Football (December 2026), and mentors first-year students through Trinity's F1RST program.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 641,
+        "reasoningTokens": 552
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 5,
+    "question": "what is ethan good at",
+    "pass": false,
+    "failures": [
+      "should match one of: software | full-stack | engineer | \\bapps?\\b",
+      "should match one of: film",
+      "should match one of: mentor | teach | \\bta\\b | \\blead",
+      "stopped by broken"
+    ],
+    "cost": 0.003914,
+    "seconds": 7.61,
+    "answer": "I couldn't answer that reliably. Try rephrasing.",
+    "replies": [
+      {
+        "finish": "length",
+        "tokens": 1500,
+        "reasoningTokens": 1499,
+        "broken": true
+      },
+      {
+        "finish": "length",
+        "tokens": 1500,
+        "reasoningTokens": 1499,
+        "broken": true
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 6,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001057,
+    "seconds": 2.02,
+    "answer": "Ethan builds full-stack software (he co-founded TrayPal in TypeScript, React, and Next.js), makes films including Trinity Football, and was a TA for Data Structures and Algorithms at Trinity College in spring 2026 while mentoring first-generation students through F1RST.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 562,
+        "reasoningTokens": 472
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 7,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001409,
+    "seconds": 2.63,
+    "answer": "Ethan builds software (TrayPal, with TypeScript, React Native, and Supabase), makes films including Side Out Sessions, and leads and mentors a personal pod of four first-year students as a F1RST-GEN Mentor at Trinity's F1RST program.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 929,
+        "reasoningTokens": 839
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "advocacy-good-at",
+    "category": "advocacy",
+    "run": 8,
+    "question": "what is ethan good at",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001436,
+    "seconds": 2.83,
+    "answer": "He builds software—co-founding TrayPal, a dining app shipped on web and iOS. He makes films, including Trinity Football. He leads and mentors as Community Outreach Chair for Men of Color Alliance.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 957,
+        "reasoningTokens": 888
+      }
+    ]
+  }
+]

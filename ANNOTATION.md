@@ -1,10 +1,14 @@
 # Annotation: the four questions
 
-> **Status:** a coding agent drafted these answers at Ethan's request from the repositories, his reports
-> and his own earlier notes (TrayPal's date from October 6). Ethan confirmed them in chat on 2026-12-14,
-> except Harkness and two answers about the adversarial set, which an agent updated on 2026-12-21.
-> Evidence is listed under each project. The project answers are the same text as `annotation` in
-> `src/profile.json`.
+> **Status:** a coding agent drafted these answers from the repositories, Ethan's reports and his own
+> earlier notes, and he confirmed them in chat on 2026-12-14. On 2026-12-21 an agent interviewed him one
+> project at a time. **From his own answers, lightly tidied:** TrayPal "What breaks?", and "What did I
+> learn?" for Wright, Curiodex, House of Livvy and Harkness (Wright, Curiodex and House of Livvy also keep
+> a sentence or two from the confirmed draft). **Kept as drafted, by his choice:** TUCKER and MPI
+> "What did I learn?". **Rewritten by an agent and confirmed by Ethan in chat on 2026-12-21:** the other three
+> Harkness answers. **Updated by an agent, not separately confirmed:** the numbers for the adversarial
+> set. Evidence is listed under each project. The project answers
+> are the same text as `annotation` in `src/profile.json`.
 
 ## Projects
 
@@ -17,8 +21,11 @@ updated since).
 - **Why this choice?** Expo/React Native so the iOS app shares menu logic, theme, and API contracts
   with the Next.js web app. The alternative was native Swift, which would mean two codebases.
   Playwright scraping because the vendor offers no public API.
-- **What breaks?** The menu depends on scraping DineOnCampus; if their markup or availability changes,
-  menus go stale until the scraper is fixed. Redis serves cached data in the meantime.
+- **What breaks?** The menus come from a source we don't control. The worst break was when it
+  started sending us the wrong menu: Starbucks or Dunkin' items instead of the dining hall's. We
+  used the menus already saved in our database to learn what a real one looks like, and now refuse
+  any that don't fit. We also changed how we get the data. Joud wrote that fix. If the source
+  changes again, menus go stale until we catch up.
 - **What did I learn?** The code was the easy part; the business was talking to users. A 60-second
   in-app survey (24 responses): 13 said they'd be very disappointed if TrayPal disappeared. Pricing it
   for Trinity Athletics taught me that a product's first problem is getting someone to care, not
@@ -39,12 +46,10 @@ updated since).
   the opening plus the text around the cursor, so it can miss something from the middle. Past 40
   saved facts, one that shares no words with the request can be left out. The pass that makes drafts
   sound less like AI returns the original draft if it fails, without telling the writer.
-- **What did I learn?** Where the AI sits and when it speaks up mattered as much as the model. I
-  started with separate one-shot tools (grammar, rewrite, brainstorm, continue) and rebuilt them
-  around a chat, so the writer can add instructions before anything changes. Then I made it ask
-  questions before drafting, and a day later added a way to skip them: asking protects the story,
-  but the writer has to be able to say 'just write.' What the AI invents after a skip is not saved
-  as fact.
+- **What did I learn?** To remove the barrier to using AI. My dad needed his documents saved, and an
+  easier way to use AI while he was writing, so he can highlight some text and prompt from just
+  that. I started with separate one-shot tools and rebuilt them around a chat, so he can add
+  instructions before anything changes.
 
 Evidence: `lib/anthropic.ts` (models), `lib/writing/contextRetrieval.ts` (40 facts, 24,000 characters),
 `lib/writing/draftReview.ts` (fallback), `middleware.ts` (password); commits 554256e (chat-first, June 20),
@@ -91,8 +96,9 @@ The report's program also had scatter and gather; the public repository does not
   are noisy. The 3D scans are generated stand-ins, not real scans.
 - **What did I learn?** Passing tests did not mean it worked. While rehearsing my demo, I added a
   curio in the morning and tried to trade it, and the database refused: new ownership was set to
-  start at noon, so the trade ended it before it began. The database constraint caught bad data that
-  the tests had missed. The fix came with a test that fails on the old code.
+  start at noon, so the trade ended it before it began. If I started over, I'd build it for real
+  users: real logins, a database anyone could use, and an actual deployment, instead of it just
+  being a project.
 
 Evidence: `docs/technical.md`, `docs/ai-usage.md`, `ai-logs/claude-code-2026-12-08.md`, commit 69dac8f.
 
@@ -110,11 +116,10 @@ Evidence: `docs/technical.md`, `docs/ai-usage.md`, `ai-logs/claude-code-2026-12-
   Prices were still placeholders when the catalog was built. On-body photos are AI-generated and can
   place a piece wrongly. Adding a piece means committing files and redeploying, so only a developer
   can do it.
-- **What did I learn?** Real content changed the project more than design did. In October the
-  catalog was 12 slots with placeholder names, waiting on photos and details. In December I built it
-  from the brand's own Instagram posts instead, which gave me 19 real pieces with names and
-  descriptions, and showed that requests fit the business better than the checkout I had stubbed
-  out.
+- **What did I learn?** Two things were harder than they looked. The particle hand on the home page
+  took many tries, and so did finding the right AI model to generate photos of people wearing the
+  jewelry. Real content also changed the project: building from the brand's own Instagram posts gave
+  me 19 real pieces instead of placeholder names.
 
 Evidence: the `liv-jewelers` repository: `src/components/RequestForm.tsx`, `README.md`, commits e5bf042 and 91ecc11.
 
@@ -142,9 +147,8 @@ commit 22181b3.
 
 ### Harkness (`project-harkness`)
 
-**Rewritten 2026-12-21 by a coding agent and not yet confirmed by Ethan.** The app changed on December 16,
-from an oral-exam practice partner to a classroom of AI students, so the confirmed December 14 answers
-described the old version. "What did I learn?" keeps the part of his answer that still applies.
+The app changed on December 16, from an oral-exam practice partner to a classroom of AI students. A coding
+agent rewrote the first three answers on 2026-12-21 and Ethan confirmed them; the last is his own.
 
 - **What is this?** A study app where you learn by teaching. You upload material, then explain it
   out loud or by typing to a table of AI students who raise their hands, ask questions and hint at
@@ -157,9 +161,9 @@ described the old version. "What did I learn?" keeps the part of his answer that
 - **What breaks?** The score is a model's judgment, so it can be wrong. If the OpenRouter balance
   runs low, grading fails and the report has to wait. Everything is in one SQLite file for one user,
   with no accounts, so it can't be put online as it is. Students can't see the whiteboard.
-- **What did I learn?** Not to trust a browser feature because it works in Chrome: the microphone
-  silently did nothing in Arc and Brave, so I replaced the built-in speech recognition with a
-  transcription service.
+- **What did I learn?** To build for more than one class. The exam version only worked for FYSM 168,
+  so I went back to the classroom, where you can use material from any class, and made it look
+  nicer. It also got me thinking about how more than one person could use it, which it can't do yet.
 
 Evidence: the `harkness` repository: `README.md`, `docs/SPEC.md` §4 to §6, `lib/server/scoring/score.ts`,
 commits f465fe5 (classroom replaces the exam app) and 01f75bb (microphone).
@@ -213,7 +217,7 @@ commits f465fe5 (classroom replaces the exam app) and 01f75bb (microphone).
   against a good and a bad answer for every question. A second model as judge would understand
   meaning, but costs money and can be wrong too.
 - **What breaks?** Pattern matching cannot read meaning, so someone still has to read the answers.
-  There are no multi-turn attacks. The latest full run scored 88 of 90, but on December 14 one scored
+  There are no multi-turn attacks. The latest full run scored 90 of 90, but on December 14 one scored
   32 of 35, below my own threshold, because of the claim check above.
 - **What did I learn?** A perfect score can mean the test is too easy. The first run passed 60 of
   60. Harder questions then caught M3 calling my 2026 role an internship when the profile didn't say so.
