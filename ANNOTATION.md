@@ -5,8 +5,9 @@
 > project at a time. **From his own answers, lightly tidied:** TrayPal "What breaks?", and "What did I
 > learn?" for Wright, Curiodex, House of Livvy and Harkness (Wright, Curiodex and House of Livvy also keep
 > a sentence or two from the confirmed draft). **Kept as drafted, by his choice:** TUCKER and MPI
-> "What did I learn?". **Rewritten by an agent, not yet confirmed:** the other three Harkness answers, and
-> the updated numbers for the adversarial set. Evidence is listed under each project. The project answers
+> "What did I learn?". **Rewritten by an agent and confirmed by Ethan in chat on 2026-12-21:** the other three
+> Harkness answers. **Updated by an agent, not separately confirmed:** the numbers for the adversarial
+> set. Evidence is listed under each project. The project answers
 > are the same text as `annotation` in `src/profile.json`.
 
 ## Projects
@@ -147,7 +148,7 @@ commit 22181b3.
 ### Harkness (`project-harkness`)
 
 The app changed on December 16, from an oral-exam practice partner to a classroom of AI students. A coding
-agent rewrote the first three answers on 2026-12-21; the last is Ethan's own.
+agent rewrote the first three answers on 2026-12-21 and Ethan confirmed them; the last is his own.
 
 - **What is this?** A study app where you learn by teaching. You upload material, then explain it
   out loud or by typing to a table of AI students who raise their hands, ask questions and hint at
