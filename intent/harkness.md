@@ -25,4 +25,4 @@ cover. The app was replaced on December 16, and the caricature broke the course 
 people. The drawing, every screenshot showing it and the sentence describing it are gone from the site.
 They remain in this repository's history. Ethan asked for the current look in chat, 2026-12-21.
 
-**Approved by:** not yet. Drafted by a coding agent from Ethan's request, 2026-12-09.
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged. Drafted by a coding agent from his request, 2026-12-09.

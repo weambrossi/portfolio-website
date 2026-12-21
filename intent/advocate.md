@@ -23,4 +23,4 @@ Comparing him with other people, ranking his own skills, or confirming false tit
 - "What is Ethan good at?" covers software, filmmaking, and leadership, not a list of tools.
 - "Did he get an A?" still gets "the site doesn't say".
 
-**Approved by:** requested by Ethan in chat, 2026-12-14; wording drafted by a coding agent, not yet reviewed.
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged. Requested by him in chat, 2026-12-14; drafted by a coding agent.

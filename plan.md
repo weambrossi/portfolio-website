@@ -327,6 +327,8 @@ Branch `abuse-guards`. One feature, one PR. Tests first, then code, as before.
 | No key | `npm test`: limiter, budget, origin, key, log whitelist, both routes' refusals before any model call | $0 |
 | By hand | After deploy: 10 quick requests with `curl` get a 429; a request with a foreign `Origin` gets 403 | about $0.01 |
 
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
+
 ---
 
 ## Cited sources
@@ -351,6 +353,8 @@ Branch `cited-sources`. One feature, one PR; tests before the code they test.
   is dropped and the answer still shows.
 - **Why not scroll to the entry?** The page does not render from `profile.json` yet, so an entry has
   no anchor. That refactor is a PR of its own.
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
 
 ---
 
@@ -380,7 +384,10 @@ Order in history: live-check script and tests (75ef454), then config, hosting de
 (89dea6c). The gate then failed on a fake key in the test (fixed in PR #14).
 
 **Still open:** the four hosting.md checks are not recorded, and the key's limit and the firewall rule
-are not confirmed. **Approved by:** not approved.
+are not confirmed. (The four checks were recorded on 2026-12-14, `CHECKS.md`.)
+
+**Reviewed by:** Ethan Ambrossi, 2026-12-21 (in chat). This section was written after the work, so it
+records what was done; it was never a plan approved beforehand.
 
 ---
 
@@ -391,7 +398,10 @@ beforehand. It is not a plan anyone approved.** Intent: `intent/profile-honesty.
 
 Changed `src/profile.json`, the matching text in `src/Home.jsx` and `src/projects.js`, three
 adversarial cases, and added `tools/tests/profile.test.js`. The PR says the tests failed 4 of 8 before
-the edits; it is a single commit, so history does not show the red run. **Approved by:** not approved.
+the edits; it is a single commit, so history does not show the red run.
+
+**Reviewed by:** Ethan Ambrossi, 2026-12-21 (in chat). This section was written after the work, so it
+records what was done; it was never a plan approved beforehand.
 
 ---
 
@@ -425,7 +435,7 @@ nothing here is pushed.
 `npm test`, `npm run lint`, `npm run build`, and a headless browser pass over the built site with no
 API route (so no billed call is possible).
 
-**Approved by:** (pending: Ethan)
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
 
 ---
 
@@ -477,9 +487,11 @@ Implements spec §24. Requested by Ethan in chat, 2026-12-14.
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless click on each name with a stubbed
 `/api/chat` (nothing billed).
 
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
+
 ## More projects (2026-12-08)
 
-Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; not yet approved.
+Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent.
 
 | Step | Files |
 |---|---|
@@ -490,6 +502,8 @@ Implements spec §21 and `intent/more-projects.md`. Drafted by a coding agent; n
 
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless pass over each case study.
 **Risk:** longer profile changes chatbot answers; noticed only by the billed eval (not run).
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
 
 ## Live words while speaking (2026-12-14)
 
@@ -505,6 +519,8 @@ and a stubbed `/api/voice` (nothing billed).
 **Risk:** a browser gives the microphone to the recognizer and the recording is silent. Touch devices
 are skipped for this reason; desktop Chrome and Safari need a real spoken try.
 
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
+
 ## Spoken follow-ups (2026-12-14)
 
 Implements spec §13 (history). Requested by Ethan in chat, 2026-12-14.
@@ -516,6 +532,8 @@ Implements spec §13 (history). Requested by Ethan in chat, 2026-12-14.
 
 **Proof:** `npm test`, `npm run lint`, `npm run build`, and a headless typed question then a spoken
 follow-up with stubbed routes (nothing billed).
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
 
 ## Advocate (2026-12-14)
 
@@ -531,3 +549,5 @@ Implements spec §25 and `intent/advocate.md`. Requested by Ethan in chat, 2026-
 **Risk:** "take his side" loosens the flattery and missing-skill answers; noticed by the billed eval.
 
 **Added the same day (spec §26):** prompt rule 10 and the `advocacy-good-at` case, for broad questions.
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.

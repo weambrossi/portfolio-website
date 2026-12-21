@@ -11,4 +11,5 @@ them true.
    project is added as `project-mpi-microbenchmarking`.
 
 Out of scope: the page cards for projects (`src/projects.js` only had its iOS wording fixed).
-Approved by: pending Ethan (decisions came from Ethan via the parent session).
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged. The decisions were his.

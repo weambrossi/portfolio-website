@@ -21,4 +21,7 @@ A custom domain, analytics, and preview-deployment secrets beyond the production
 ## Open questions
 None.
 
-**Approved by:** (pending: Ethan, on the pull request)
+**Note, 2026-12-21:** the site now also has a custom domain, https://walterambrossi.com, added after this
+was written. The key's credit limit is still unconfirmed (`CHECKS.md`, "Deployment").
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.

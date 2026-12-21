@@ -33,4 +33,6 @@ questions about these projects and cite them.
 - Card title for the storefront: "House of Livvy" (the brand on the site) or "Liv Jewelers" (the
   repository name)?
 
-**Approved by:** not yet. Drafted by a coding agent from Ethan's request, 2026-12-08.
+**Note, 2026-12-21:** the three projects now have annotations (`ANNOTATION.md`).
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged. Drafted by a coding agent from his request, 2026-12-08.

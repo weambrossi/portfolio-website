@@ -21,3 +21,5 @@ A visitor who asks "Where has he worked?" and wants to read about one of the job
 - "He studies at Trinity College" gets no link: that is his school, not the job.
 
 Requested by Ethan in chat, 2026-12-14. Drafted by a coding agent.
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.

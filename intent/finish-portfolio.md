@@ -1,8 +1,7 @@
 # Intent: finish the portfolio for submission
 
 Drafted by a coding agent on 2026-12-05 from the assignment sheet and an audit of `main` (515e16a).
-Ethan asked for the portfolio to be made ready to test and submit; he has not read or corrected this
-file yet.
+Ethan asked for the portfolio to be made ready to test and submit.
 
 ## Goal
 `main` plus this branch has what the CPSC-415 portfolio sheet lists, as far as it can be done from
@@ -33,4 +32,4 @@ billed evals, and deploying.
 - Is ShellyCLI a real project? (Local `shelly-cli-*` folders are DSA Lab exercise checkouts.)
 - Ethan's learning goals beyond the one already written in the not-yet list.
 
-**Approved by:** (pending: Ethan)
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
