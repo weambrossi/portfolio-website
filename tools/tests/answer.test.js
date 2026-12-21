@@ -71,7 +71,8 @@ describe('the prompt takes his side (spec §25)', () => {
   })
   it('covers films and leadership on a broad question (spec §26)', () => {
     expect(SYSTEM).toMatch(/building software, filmmaking \(the studio entries\)/)
-    expect(SYSTEM).toMatch(/leading and teaching \(leadership, organizations/)
+    expect(SYSTEM).toMatch(/leading and mentoring \(leadership, organizations\)/)
+    expect(SYSTEM).toMatch(/was a TA/)
   })
 })
 

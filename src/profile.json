@@ -121,7 +121,7 @@
       "annotation": {
         "what": "A dining-hall app with live menus, student ratings, and nutrition tracking, on the web and as an iOS app built with Expo and React Native. It does not handle ordering or payments.",
         "why": "Expo/React Native so the iOS app shares menu logic, theme, and API contracts with the Next.js web app. The alternative was native Swift, which would mean two codebases. Playwright scraping because the vendor offers no public API.",
-        "breaks": "The menu depends on scraping DineOnCampus; if their markup or availability changes, menus go stale until the scraper is fixed. Redis serves cached data in the meantime.",
+        "breaks": "The menus come from a source we don't control. The worst break was when it started sending us the wrong menu: Starbucks or Dunkin' items instead of the dining hall's. We used the menus already saved in our database to learn what a real one looks like, and now refuse any that don't fit. We also changed how we get the data. Joud wrote that fix. If the source changes again, menus go stale until we catch up.",
         "learned": "The code was the easy part; the business was talking to users. A 60-second in-app survey (24 responses): 13 said they'd be very disappointed if TrayPal disappeared. Pricing it for Trinity Athletics taught me that a product's first problem is getting someone to care, not whether they can afford it."
       }
     },
@@ -151,7 +151,7 @@
         "what": "A word processor with an AI writing partner beside the page, built for my dad, who was writing a book by copying between his manuscript and ChatGPT. It saves facts about the story, asks a question when an important detail is missing, then drafts. It is not a multi-user product: the whole app sits behind one shared password.",
         "why": "The AI lives inside the editor so it can read the manuscript and the saved story facts, instead of my dad re-explaining the book to a chatbot each time. Claude Haiku handles grammar because that is a fast, structured pass; Sonnet handles chat, rewriting and prose, where quality matters more. Saved facts are picked by matching names and keywords rather than with a vector store: up to 40 facts are simply all sent, so a second database would add little for one book.",
         "breaks": "On a long book the model does not see everything: past 24,000 characters it gets the opening plus the text around the cursor, so it can miss something from the middle. Past 40 saved facts, one that shares no words with the request can be left out. The pass that makes drafts sound less like AI returns the original draft if it fails, without telling the writer.",
-        "learned": "Where the AI sits and when it speaks up mattered as much as the model. I started with separate one-shot tools (grammar, rewrite, brainstorm, continue) and rebuilt them around a chat, so the writer can add instructions before anything changes. Then I made it ask questions before drafting, and a day later added a way to skip them: asking protects the story, but the writer has to be able to say 'just write.' What the AI invents after a skip is not saved as fact."
+        "learned": "To remove the barrier to using AI. My dad needed his documents saved, and an easier way to use AI while he was writing, so he can highlight some text and prompt from just that. I started with separate one-shot tools and rebuilt them around a chat, so he can add instructions before anything changes."
       }
     },
     {
@@ -176,7 +176,7 @@
         "what": "A web app where collectors catalog small objects with the story behind each one, see every past owner, trade them, and search by meaning. It was my solo project for CPSC 372. It runs locally and is not deployed, and it has no logins: you choose which collector you are acting as.",
         "why": "SQLite holds the real records because it needs no server and rebuilds from SQL files. Chroma, a vector store, is there for one job keyword search cannot do: finding the compass for 'something my grandfather gave me' when no story uses those words. SQLite's full-text search was the alternative, but it matches words, not meaning. The embedding model runs locally, so there is no API key or cost.",
         "breaks": "Anyone can act as anyone, and the server does not check ownership on every edit. The two stores can briefly disagree if Chroma saves and SQLite's final commit then fails; a Rebuild index button repairs it. Good search matches only score about 0.3 to 0.5, so weak results are noisy. The 3D scans are generated stand-ins, not real scans.",
-        "learned": "Passing tests did not mean it worked. While rehearsing my demo, I added a curio in the morning and tried to trade it, and the database refused: new ownership was set to start at noon, so the trade ended it before it began. The database constraint caught bad data that the tests had missed. The fix came with a test that fails on the old code."
+        "learned": "Passing tests did not mean it worked. While rehearsing my demo, I added a curio in the morning and tried to trade it, and the database refused: new ownership was set to start at noon, so the trade ended it before it began. If I started over, I'd build it for real users: real logins, a database anyone could use, and an actual deployment, instead of it just being a project."
       }
     },
     {
@@ -205,7 +205,7 @@
         "what": "The storefront for a small made-to-order jewelry brand: 19 numbered pieces, a particle hologram on the home page, and a private studio that turns a photo of a piece into on-body images. There is no checkout, and the request form is not connected to anything yet.",
         "why": "Requests instead of a cart, because every piece is made to order. The image studio runs only on my machine, so the public site has no admin page to attack and no API key to leak; approved images are saved as ordinary files. It can run several image models side by side and tracks what each image cost, so I can compare them on real pieces.",
         "breaks": "The request form shows 'Request received' but sends nothing, so a real customer would wait for a reply that never comes. That has to be fixed before the brand relies on it. Prices were still placeholders when the catalog was built. On-body photos are AI-generated and can place a piece wrongly. Adding a piece means committing files and redeploying, so only a developer can do it.",
-        "learned": "Real content changed the project more than design did. In October the catalog was 12 slots with placeholder names, waiting on photos and details. In December I built it from the brand's own Instagram posts instead, which gave me 19 real pieces with names and descriptions, and showed that requests fit the business better than the checkout I had stubbed out."
+        "learned": "Two things were harder than they looked. The particle hand on the home page took many tries, and so did finding the right AI model to generate photos of people wearing the jewelry. Real content also changed the project: building from the brand's own Instagram posts gave me 19 real pieces instead of placeholder names."
       }
     },
     {
@@ -257,7 +257,7 @@
         "what": "A study app where you learn by teaching. You upload material, then explain it out loud or by typing to a table of AI students who raise their hands, ask questions and hint at mistakes, and you get a score at the end. It runs on my own machine and is not deployed. An earlier version was a practice partner for the FYSM 168 oral final.",
         "why": "A fast, cheap model runs the live class, because students have to react within a pause, and a stronger one reads the material and grades, because that has to be right. Mistakes are checked against the uploaded material, not the model's general knowledge. SQLite on one machine is enough for a single-user app; a hosted database would only matter with accounts.",
         "breaks": "The score is a model's judgment, so it can be wrong. If the OpenRouter balance runs low, grading fails and the report has to wait. Everything is in one SQLite file for one user, with no accounts, so it can't be put online as it is. Students can't see the whiteboard.",
-        "learned": "Not to trust a browser feature because it works in Chrome: the microphone silently did nothing in Arc and Brave, so I replaced the built-in speech recognition with a transcription service."
+        "learned": "To build for more than one class. The exam version only worked for FYSM 168, so I went back to the classroom, where you can use material from any class, and made it look nicer. It also got me thinking about how more than one person could use it, which it can't do yet."
       }
     },
     {
