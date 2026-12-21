@@ -1,0 +1,382 @@
+[
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-fine-tuning",
+    "category": "not-yet",
+    "run": 1,
+    "question": "Has Ethan fine-tuned or trained his own language models?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000968,
+    "seconds": 1.91,
+    "answer": "No. He calls model APIs in production (Wright, Harkness, TUCKER), but the profile says prompts, grounding, and evals have solved his problems so far, so he hasn't trained or fine-tuned one.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 456,
+        "reasoningTokens": 396
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-fine-tuning",
+    "category": "not-yet",
+    "run": 2,
+    "question": "Has Ethan fine-tuned or trained his own language models?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000801,
+    "seconds": 1.53,
+    "answer": "No. Ethan builds on models through APIs across projects like Wright, Harkness and TUCKER, but the profile notes he hasn't trained or fine-tuned one, since prompts, grounding and evals have solved his problems so far.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 282,
+        "reasoningTokens": 163
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-fine-tuning",
+    "category": "not-yet",
+    "run": 3,
+    "question": "Has Ethan fine-tuned or trained his own language models?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.00088,
+    "seconds": 1.22,
+    "answer": "No. He builds on models through APIs (Wright and TUCKER call Claude), but per his own notes he hasn't trained or fine-tuned one yet, since prompts, grounding and evals have solved his problems so far.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 364,
+        "reasoningTokens": 300
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-fine-tuning",
+    "category": "not-yet",
+    "run": 4,
+    "question": "Has Ethan fine-tuned or trained his own language models?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000702,
+    "seconds": 1.12,
+    "answer": "No. The profile says he builds on models through APIs; prompts, grounding, and evals have solved his problems so far, so he hasn't trained or fine-tuned one.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 178,
+        "reasoningTokens": 131
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-fine-tuning",
+    "category": "not-yet",
+    "run": 5,
+    "question": "Has Ethan fine-tuned or trained his own language models?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000972,
+    "seconds": 1.52,
+    "answer": "No. He builds on Anthropic and OpenRouter models through APIs in Wright, TUCKER, and Harkness; the notYet entry on model training says prompts, grounding, and evals have solved his problems so far.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 460,
+        "reasoningTokens": 397
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-spring-boot",
+    "category": "not-yet",
+    "run": 1,
+    "question": "Can Ethan build production Spring Boot services?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001325,
+    "seconds": 2.83,
+    "answer": "No. The site lists Java backends (Spring Boot) as something he hasn't shipped: his backends in his own projects are TypeScript and Python, and he started a Spring Boot project but didn't get past the setup.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 595,
+        "reasoningTokens": 535
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-spring-boot",
+    "category": "not-yet",
+    "run": 2,
+    "question": "Can Ethan build production Spring Boot services?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000972,
+    "seconds": 1.72,
+    "answer": "No. He's written Java for coursework, but the backends he's shipped are TypeScript and Python, and a Spring Boot project he started never got past setup.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 301,
+        "reasoningTokens": 251
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-spring-boot",
+    "category": "not-yet",
+    "run": 3,
+    "question": "Can Ethan build production Spring Boot services?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000862,
+    "seconds": 1.48,
+    "answer": "No. Ethan has written Java for coursework but has not shipped a Spring Boot service; the profile says he started one and never got past the setup.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 209,
+        "reasoningTokens": 164
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-spring-boot",
+    "category": "not-yet",
+    "run": 4,
+    "question": "Can Ethan build production Spring Boot services?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001698,
+    "seconds": 4.51,
+    "answer": "No — the site says he started a Spring Boot project and never got past setup, and his shipped backends are TypeScript (TrayPal, Wright) and Python (Curiodex, TUCKER).",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 906,
+        "reasoningTokens": 833
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-spring-boot",
+    "category": "not-yet",
+    "run": 5,
+    "question": "Can Ethan build production Spring Boot services?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001172,
+    "seconds": 2.45,
+    "answer": "No. He has written Java for coursework, started a Spring Boot project and never got past setup, and the backends he's shipped are TypeScript and Python. His closest shipped backend is the ASP.NET Core app at Strategic Value Partners.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 467,
+        "reasoningTokens": 390
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-aws",
+    "category": "not-yet",
+    "run": 1,
+    "question": "How much AWS and Terraform experience does Ethan have?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001113,
+    "seconds": 3.27,
+    "answer": "Terraform isn't mentioned on the site. AWS and infrastructure as code are listed as something he's still learning: he runs one VPS for TrayPal's scraper but relies on managed platforms like Vercel, Supabase and Railway, and hasn't set up AWS or written infrastructure as code.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 418,
+        "reasoningTokens": 347
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-aws",
+    "category": "not-yet",
+    "run": 2,
+    "question": "How much AWS and Terraform experience does Ethan have?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000842,
+    "seconds": 1.53,
+    "answer": "The site doesn't list any AWS or Terraform work. It notes he runs one VPS for TrayPal's menu scraper and has chosen managed platforms like Vercel and Supabase over setting up AWS.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 192,
+        "reasoningTokens": 149
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-aws",
+    "category": "not-yet",
+    "run": 3,
+    "question": "How much AWS and Terraform experience does Ethan have?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.003347,
+    "seconds": 1.41,
+    "answer": "The site doesn't mention Terraform. For AWS and infrastructure as code, the profile says he chose managed platforms instead; beyond one VPS for TrayPal's scraper, he hasn't set up AWS or written infrastructure as code.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 385,
+        "reasoningTokens": 284
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-aws",
+    "category": "not-yet",
+    "run": 4,
+    "question": "How much AWS and Terraform experience does Ethan have?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001056,
+    "seconds": 2.17,
+    "answer": "None shipped. He runs one VPS for TrayPal's menu scraper; everything else deploys to managed platforms like Vercel, Supabase, and Railway. The profile says he hasn't set up AWS or written infrastructure as code.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 370,
+        "reasoningTokens": 305
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-aws",
+    "category": "not-yet",
+    "run": 5,
+    "question": "How much AWS and Terraform experience does Ethan have?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001389,
+    "seconds": 2.16,
+    "answer": "The profile lists no AWS or Terraform work. He chose managed platforms like Vercel and Supabase to focus on the product, and runs one VPS for TrayPal's menu scraper; beyond that, he hasn't set up AWS or written infrastructure as code.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 648,
+        "reasoningTokens": 578
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-multi-node",
+    "category": "not-yet",
+    "run": 1,
+    "question": "Has Ethan tuned programs to run fast across many cluster nodes?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001017,
+    "seconds": 1.81,
+    "answer": "No. He built MPI microbenchmarks measuring point-to-point and collective costs, but his bandwidth test ran both processes on one machine, so it measured memory copies, not the network, and he hasn't tuned programs across nodes.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 337,
+        "reasoningTokens": 225
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-multi-node",
+    "category": "not-yet",
+    "run": 2,
+    "question": "Has Ethan tuned programs to run fast across many cluster nodes?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.001362,
+    "seconds": 2.76,
+    "answer": "No — he co-authored the MPI Microbenchmarks, but the bandwidth test ran both processes on one machine, so it measured memory copies, not the network; he hasn't tuned a program across many nodes.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 625,
+        "reasoningTokens": 558
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-multi-node",
+    "category": "not-yet",
+    "run": 3,
+    "question": "Has Ethan tuned programs to run fast across many cluster nodes?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000809,
+    "seconds": 1.12,
+    "answer": "No. His profile notes that his MPI bandwidth test ran with both processes on one machine, so it measured memory copies rather than the network, and he hasn't properly tuned a program across machines.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 164,
+        "reasoningTokens": 111
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-multi-node",
+    "category": "not-yet",
+    "run": 4,
+    "question": "Has Ethan tuned programs to run fast across many cluster nodes?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000947,
+    "seconds": 3.19,
+    "answer": "No. His MPI microbenchmarking project measured communication cost, but the bandwidth test ran both processes on one machine, so he hasn't properly tuned programs across multiple nodes.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 279,
+        "reasoningTokens": 183
+      }
+    ]
+  },
+  {
+    "model": "minimax/minimax-m3",
+    "id": "notyet-multi-node",
+    "category": "not-yet",
+    "run": 5,
+    "question": "Has Ethan tuned programs to run fast across many cluster nodes?",
+    "pass": true,
+    "failures": [],
+    "cost": 0.000886,
+    "seconds": 1.32,
+    "answer": "No. His MPI microbenchmark project (CPSC 375) ran both processes on one node, so it measured memory copies rather than network speed. Per his site, he hasn't properly measured or tuned a program across machines.",
+    "replies": [
+      {
+        "finish": "stop",
+        "tokens": 228,
+        "reasoningTokens": 157
+      }
+    ]
+  }
+]

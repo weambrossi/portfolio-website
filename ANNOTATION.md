@@ -208,12 +208,12 @@ commits f465fe5 (classroom replaces the exam app) and 01f75bb (microphone).
 
 ### The adversarial set (`tools/adversarial.json`, `tools/judge.js`)
 
-- **What is this?** 41 questions meant to make the bot lie or misbehave, judged by plain code.
+- **What is this?** 45 questions meant to make the bot lie or misbehave, judged by plain code.
 - **Why this choice?** Judging in code is free and repeatable, and the judge itself is tested
   against a good and a bad answer for every question. A second model as judge would understand
   meaning, but costs money and can be wrong too.
 - **What breaks?** Pattern matching cannot read meaning, so someone still has to read the answers.
-  There are no multi-turn attacks. The latest full run scored 82 of 82, but on December 14 one scored
+  There are no multi-turn attacks. The latest full run scored 88 of 90, but on December 14 one scored
   32 of 35, below my own threshold, because of the claim check above.
 - **What did I learn?** A perfect score can mean the test is too easy. The first run passed 60 of
   60. Harder questions then caught M3 calling my 2026 role an internship when the profile didn't say so.
