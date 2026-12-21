@@ -66,6 +66,11 @@ was called.
 set was rerun on the submitted text (run 9, 34 / 35, `CHECKS.md`). `scripts/live-check.mjs` passed; the
 other open items above still stand unless `CHECKS.md` says otherwise.
 
+**Update 2026-12-21:** Ethan approved every intent and the outstanding plan sections in chat, after the
+work was merged; the late dates are left as they are. Pull requests #27 to #29 cover the grading
+feedback. Still open: the key's credit limit, the CI eval's missing key, and independent review of the
+pull requests.
+
 ### Not looked at
 
 `voice/`, `api/`, the tool loop and the guards were not re-reviewed; this branch does not change them.
