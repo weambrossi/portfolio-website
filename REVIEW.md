@@ -71,10 +71,9 @@ other open items above still stand unless `CHECKS.md` says otherwise.
 `voice/`, `api/`, the tool loop and the guards were not re-reviewed; this branch does not change them.
 No screen reader, Safari or Firefox check.
 
-## Proposed additions to `CLAUDE.md` (not applied)
+## Additions to `CLAUDE.md`
 
-The agent that wrote this did not edit `CLAUDE.md`. Each item below is something recorded in this
-repository's history. Paste the ones you agree with under "Common mistakes".
+Applied by a coding agent on 2026-12-21. Each item is something recorded in this repository's history.
 
 - Do not state a fact about Ethan that the profile does not hold, and check entries against each other:
   it once said "native iOS app" beside a not-yet entry for native iOS, listed HPC as not-yet although

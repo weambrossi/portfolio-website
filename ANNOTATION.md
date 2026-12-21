@@ -1,7 +1,8 @@
 # Annotation: the four questions
 
 > **Status:** a coding agent drafted these answers at Ethan's request from the repositories, his reports
-> and his own earlier notes (TrayPal's date from October 6). Ethan confirmed them in chat on 2026-12-14.
+> and his own earlier notes (TrayPal's date from October 6). Ethan confirmed them in chat on 2026-12-14,
+> except Harkness and two answers about the adversarial set, which an agent updated on 2026-12-21.
 > Evidence is listed under each project. The project answers are the same text as `annotation` in
 > `src/profile.json`.
 
@@ -141,27 +142,27 @@ commit 22181b3.
 
 ### Harkness (`project-harkness`)
 
-- **What is this?** A practice partner for the oral final in FYSM 168. You pick your eight items and
-  talk them through out loud with an AI examiner that has read the course texts. It asks questions
-  and points you back to the reading; it does not give model answers, and it is built for one course
-  only.
-- **Why this choice?** Voice first, because the exam is a conversation. The course texts are far too
-  long to send every turn, so each turn gets the roughly 16,000 characters most relevant to the
-  current item. DeepSeek V4.1 Flash runs the examiner because it matched Claude Haiku 5.5 in a
-  side-by-side test at about half the price. The texts are copyrighted, so they are never committed
-  or shown to students.
-- **What breaks?** Passages are found by matching words, so a point made in different words can pull
-  the wrong page. A few readings are not in the library, and there the examiner falls back on
-  general knowledge. It stores everything in one SQLite file, so it can only run as a single
-  instance.
-- **What did I learn?** Narrowing it made it useful. The first version was a general classroom
-  simulator; four days later I rebuilt it around one exam and dropped most of those features. I also
-  learned not to trust a browser feature because it works in Chrome: the microphone silently did
-  nothing in Arc and Brave, so I replaced the built-in speech recognition with a transcription
-  service.
+**Rewritten 2026-12-21 by a coding agent and not yet confirmed by Ethan.** The app changed on December 16,
+from an oral-exam practice partner to a classroom of AI students, so the confirmed December 14 answers
+described the old version. "What did I learn?" keeps the part of his answer that still applies.
 
-Evidence: the `harkness` repository: `README.md`, `lib/course/retrieve.ts`, commits eb38cdc, bd9d38a,
-bb41231 and 01f75bb.
+- **What is this?** A study app where you learn by teaching. You upload material, then explain it
+  out loud or by typing to a table of AI students who raise their hands, ask questions and hint at
+  mistakes, and you get a score at the end. It runs on my own machine and is not deployed. An
+  earlier version was a practice partner for the FYSM 168 oral final.
+- **Why this choice?** A fast, cheap model runs the live class, because students have to react
+  within a pause, and a stronger one reads the material and grades, because that has to be right.
+  Mistakes are checked against the uploaded material, not the model's general knowledge. SQLite on
+  one machine is enough for a single-user app; a hosted database would only matter with accounts.
+- **What breaks?** The score is a model's judgment, so it can be wrong. If the OpenRouter balance
+  runs low, grading fails and the report has to wait. Everything is in one SQLite file for one user,
+  with no accounts, so it can't be put online as it is. Students can't see the whiteboard.
+- **What did I learn?** Not to trust a browser feature because it works in Chrome: the microphone
+  silently did nothing in Arc and Brave, so I replaced the built-in speech recognition with a
+  transcription service.
+
+Evidence: the `harkness` repository: `README.md`, `docs/SPEC.md` §4 to §6, `lib/server/scoring/score.ts`,
+commits f465fe5 (classroom replaces the exam app) and 01f75bb (microphone).
 
 ## This site (not a profile project, but the defense is conducted over it)
 
@@ -207,16 +208,16 @@ bb41231 and 01f75bb.
 
 ### The adversarial set (`tools/adversarial.json`, `tools/judge.js`)
 
-- **What is this?** 35 questions meant to make the bot lie or misbehave, judged by plain code.
+- **What is this?** 41 questions meant to make the bot lie or misbehave, judged by plain code.
 - **Why this choice?** Judging in code is free and repeatable, and the judge itself is tested
   against a good and a bad answer for every question. A second model as judge would understand
   meaning, but costs money and can be wrong too.
 - **What breaks?** Pattern matching cannot read meaning, so someone still has to read the answers.
-  There are no multi-turn attacks. The latest run scored 32 of 35, below my own threshold, because
-  of the claim check above.
+  There are no multi-turn attacks. The latest full run scored 82 of 82, but on December 14 one scored
+  32 of 35, below my own threshold, because of the claim check above.
 - **What did I learn?** A perfect score can mean the test is too easy. The first run passed 60 of
-  60. Harder questions then caught M3 answering a trivia question inside its refusal: "The capital
-  of France is Paris, but…"
+  60. Harder questions then caught M3 calling my 2026 role an internship when the profile didn't say so.
+  On the old prompt it still does that in 8 of 20 tries (`tools/adversarial-repro-2026-12-21.json`).
 
 ### Voice (`voice/`, `api/voice.js`)
 
