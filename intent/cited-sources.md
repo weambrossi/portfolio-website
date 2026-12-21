@@ -28,4 +28,7 @@ defense: a cited id is a claim I can check against `profile.json` in code.
 ## Open questions
 None.
 
-**Approved by:** (pending: Ethan, on the pull request)
+**Note, 2026-12-21:** the page now renders from `src/profile.json` (spec §17), so the constraint above
+about inline data describes the site when this was written. Citations now link to the entry itself.
+
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.

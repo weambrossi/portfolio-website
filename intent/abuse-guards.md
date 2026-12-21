@@ -30,4 +30,4 @@ indirectly: the chatbot stays up and stays on topic.
 ## Open questions
 None.
 
-**Approved by:** (pending: Ethan, on the pull request)
+**Approved by:** Ethan Ambrossi, 2026-12-21 (in chat), after the work was built and merged.
