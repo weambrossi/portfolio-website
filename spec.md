@@ -45,9 +45,8 @@ Implements [`intent/profile-chatbot.md`](intent/profile-chatbot.md) and, in part
   removes them from the page.
 
 #### Four-question annotation
-`project-traypal` has `annotation` in the profile. Wright and MPI Microbenchmarks **do not yet**:
-agent-written drafts are in [`ANNOTATION.md`](ANNOTATION.md) and move into the profile only after
-Ethan rewrites them.
+All seven projects have `annotation` in the profile, with the evidence in
+[`ANNOTATION.md`](ANNOTATION.md), which also says which answers Ethan has confirmed.
 
 ### 2. "Not yet" inventory (`notYet` in the profile)
 Skills and tools Ethan has deliberately not prioritized. The bot uses this list to answer "does he
@@ -724,9 +723,10 @@ Drafted by a coding agent from Ethan's request; not yet approved.
 Implements [`intent/harkness.md`](intent/harkness.md).
 - **What it does:** a `project-harkness` entry with `summary` and `details`, and a `study` in
   `src/projects.js`, so the card opens a case study. Text written from the Harkness README and commits.
-- **Cover:** `{ image }` with the professor drawing (`kissel.jpg`), ratio 4 / 5.
+- **Changed 2026-12-21:** rewritten for the classroom app that replaced the oral-exam app on December 16.
+- **Cover:** `{ image }` with the app's mascot (`mascot.png`), ratio 1 / 1. No real person is shown.
 - **Screenshots:** taken with Playwright from a copy of Harkness run with `AI_MOCK=1`, keys blanked
-  and a scratch `DATA_DIR`; the exam room shows a real coached exchange copied from the local database.
+  and a scratch database; the class and its question are a mock-mode demo.
 - **Behaviors:** the card links to `#/projects/harkness` and the study renders with screenshots
   (spec §21 test, slug added); every paragraph appears in the profile entry (existing test).
 - **Not verified without a key:** how the chatbot answers about Harkness.
